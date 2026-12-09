@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BandingJalan — Mood board arah brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · moodboard arah brand BandingJalan (eksplorasi arah, bukan halaman produk) · genre editorial
+   critique: empat arah bersaing berdampingan, satu CTA paling lantang per layar, tiket itinerary jadi signature P1
+   waive: bingkai layar ponsel adalah mock konten aplikasi, bukan dekorasi jendela browser */
+/* Shared scale (tokens halaman netral) */
+:root{
+  --page-bg:#F5F3EE; --page-ink:#23231F; --page-muted:#6B6A63; --page-card:#FFFFFF; --page-line:#E3DFD3;
+  --radius-page:16px; --measure:1180px;
+  font-size:16px;
+}
+html,body{overflow-x:clip;background:var(--page-bg);color:var(--page-ink);margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid #0E6B5C;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+
+.wrap{max-width:var(--measure);margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem;overflow-wrap:break-word}
+.lede{color:var(--page-muted);max-width:44rem;margin:0 0 1.5rem}
+nav.quick{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 2.5rem}
+nav.quick a{background:var(--page-card);border:1px solid var(--page-line);border-radius:999px;padding:.45rem .9rem;text-decoration:none;font-weight:600;font-size:.9rem}
+nav.quick a:hover{border-color:var(--page-ink)}
+
+/* ---------- Proposal token blocks ---------- */
+.proposal{border-radius:24px;padding:2rem 1.5rem 2.25rem;margin:0 0 3rem;border:1px solid var(--page-line)}
+.proposal h2{font-size:1.6rem;margin:0 0 .35rem;line-height:1.25;overflow-wrap:break-word}
+.vibe{margin:0 0 1.25rem;max-width:40rem}
+.sig{font-weight:700}
+
+.p1{--bg:#FFF9F0;--ink:#173F35;--primary:#0E6B5C;--cta:#FF7A45;--card:#FFFFFF;--soft:#E3F0EB;--muted:#5F7A72;--line:#E7DFCE;--radius:18px;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif}
+.p2{--bg:#FAF6EF;--ink:#1C2B3A;--primary:#1C2B3A;--cta:#D96C33;--card:#FFFFFF;--soft:#EFE7D7;--muted:#68707A;--line:#E5DCCB;--radius:6px;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif}
+.p2 h2,.p2 .phone-title{font-family:"Fraunces",serif}
+.p3{--bg:#F2F7EE;--ink:#17301F;--primary:#2FA84F;--cta:#FF6B5B;--card:#FFFFFF;--soft:#FFF3C4;--muted:#5C7563;--line:#D8E6CF;--radius:24px;background:var(--bg);color:var(--ink);font-family:"Outfit",sans-serif}
+.p4{--bg:#F4EFE6;--ink:#22392F;--primary:#234236;--cta:#C96F4A;--card:#FFFCF6;--soft:#E4E9DA;--muted:#6E7F74;--line:#E0D8C6;--radius:20px;background:var(--bg);color:var(--ink);font-family:"Manrope",sans-serif}
+
+/* ---------- Specimen + palette ---------- */
+.meta-grid{display:grid;grid-template-columns:1fr;gap:1.25rem;margin:0 0 1.75rem}
+@media (min-width:860px){ .meta-grid{grid-template-columns:1.1fr .9fr} }
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.25rem}
+.panel h3{margin:0 0 .6rem;font-size:.95rem}
+.spec-aa{font-size:3.2rem;line-height:1;font-weight:800;margin:0}
+.spec-head{font-size:1.35rem;font-weight:800;line-height:1.3;margin:.6rem 0 .35rem}
+.spec-body{color:var(--muted);margin:0;font-size:.95rem}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.6rem}
+.sw{border-radius:12px;padding:.55rem .65rem;font-size:.75rem;font-weight:700;min-height:3.4rem;display:flex;flex-direction:column;justify-content:flex-end}
+.sw span{font-weight:500;opacity:.85}
+
+/* ---------- Phone screen mocks ---------- */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;align-items:start}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:34px;padding:.65rem;box-shadow:0 10px 28px rgba(23,63,53,.08)}
+.scr{background:var(--bg);border-radius:26px;padding:1rem 1rem 1.1rem;min-height:430px}
+.scr h4{margin:.2rem 0 .8rem;font-size:1.05rem;line-height:1.3}
+.scr-stack{display:flex;flex-direction:column;gap:.7rem}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem}
+.mcard .t{font-weight:800;margin:0}
+.mcard .s{color:var(--muted);font-size:.85rem;margin:.15rem 0 0}
+.rowline{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+.amt{font-weight:800;white-space:nowrap}
+.chip{display:inline-block;background:var(--soft);color:var(--ink);border-radius:999px;padding:.18rem .65rem;font-size:.78rem;font-weight:700}
+.chip.cta-chip{background:var(--cta);color:#fff}
+.btn{display:block;text-align:center;background:var(--cta);color:#fff;font-weight:800;border-radius:999px;padding:.7rem 1rem;margin-top:.2rem}
+.btn.secondary{background:var(--card);color:var(--primary);border:2px solid var(--primary)}
+.meter{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:.45rem 0 .3rem}
+.meter i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.meter.sunny i{background:#FFC531}
+.small-note{color:var(--muted);font-size:.8rem;margin:.2rem 0 0}
+.tabbar{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.55rem .9rem;margin-top:1rem;font-size:.78rem;font-weight:700;color:var(--muted)}
+.tabbar .on{color:var(--primary)}
+
+/* ticket */
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.ticket-top{padding:1rem 1.1rem .8rem}
+.perf{border-top:2px dashed var(--line);position:relative;margin:0 1.1rem}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.perf::before{left:-1.65rem}.perf::after{right:-1.65rem}
+.ticket-bot{padding:.8rem 1.1rem 1rem}
+
+/* explore rows (P2) */
+.explore-row{display:flex;justify-content:space-between;align-items:baseline;padding:.85rem .2rem;border-bottom:1px solid var(--line)}
+.explore-row .place{font-family:"Fraunces",serif;font-size:1.25rem;font-weight:700}
+.explore-row .region{color:var(--muted);font-size:.82rem}
+
+/* timeline (P4) */
+.tl{border-left:3px solid var(--soft);margin:.4rem 0 .4rem .4rem;padding-left:1.1rem;display:flex;flex-direction:column;gap:1rem}
+.tl .ev{position:relative}
+.tl .ev::before{content:"";position:absolute;left:-1.42rem;top:.3rem;width:12px;height:12px;border-radius:50%;background:var(--cta);border:2px solid var(--card)}
+.tl time{color:var(--muted);font-size:.8rem;font-weight:700}
+.tl p{margin:.1rem 0 0;font-weight:700}
+
+/* steps (P3) */
+.steps{display:flex;flex-direction:column;gap:.55rem}
+.step{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.55rem 1rem;font-weight:700}
+.step .state{font-size:.8rem;color:var(--muted);font-weight:600}
+
+/* ---------- Shared sections ---------- */
+section.shared{background:var(--page-card);border:1px solid var(--page-line);border-radius:24px;padding:1.75rem 1.5rem;margin:0 0 3rem}
+section.shared h2{margin:0 0 .4rem;font-size:1.4rem}
+.two{display:grid;grid-template-columns:1fr;gap:1.25rem}
+@media (min-width:860px){ .two{grid-template-columns:1fr 1fr} }
+.mock{background:#F8F6F0;border:1px solid var(--page-line);border-radius:var(--radius-page);padding:1.1rem 1.25rem}
+.mock h3{margin:0 0 .5rem;font-size:1rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.7rem .6rem;border-bottom:1px solid var(--page-line);vertical-align:top}
+th{font-size:.95rem}
+footer{color:var(--page-muted);font-size:.88rem;max-width:46rem}
+footer p{margin:.4rem 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>BandingJalan — mood board arah brand</h1>
+  <p class="lede">Empat arah visual untuk full-app. Referensi: Wanderlog (satu CTA lantang per layar, onboarding contoh trip, progress terlihat), Polarsteps (suasana jurnal yang tenang), pola tiket boarding pass. Angka pada mock adalah data nyata dari sesi uji aplikasi sendiri, bukan klaim produk.</p>
+
+  <nav class="quick" aria-label="Lompat ke proposal">
+    <a href="#p1">1 Nusantara Modern</a>
+    <a href="#p2">2 Editorial Journal</a>
+    <a href="#p3">3 Playful Weekend</a>
+    <a href="#p4">4 Calm Alam Minimal</a>
+    <a href="#bandingkan">Tabel perbandingan</a>
+  </nav>
+
+  <!-- ============ P1 ============ -->
+  <section class="proposal p1" id="p1">
+    <h2>1 — Nusantara Modern</h2>
+    <p class="vibe">Teal dalam dan koral hangat di atas krem. Rapi, familiar, tetap Indonesia. Signature-nya <span class="sig">itinerary berbentuk tiket</span> dengan garis perforasi.</p>
+    <div class="meta-grid">
+      <div class="panel">
+        <h3>Tipografi — Plus Jakarta Sans</h3>
+        <p class="spec-aa">Aa</p>
+        <p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Satu keluarga sans untuk semua layar: judul tegas, angka besar, label kalimat biasa yang mudah dibaca orang tua sekalipun.</p>
+      </div>
+      <div class="panel">
+        <h3>Palet</h3>
+        <div class="swatches">
+          <div class="sw" style="background:#0E6B5C;color:#fff">Teal utama<span>#0E6B5C</span></div>
+          <div class="sw" style="background:#FF7A45;color:#fff">Koral CTA<span>#FF7A45</span></div>
+          <div class="sw" style="background:#FFF9F0;color:#173F35;border:1px solid #E7DFCE">Krem latar<span>#FFF9F0</span></div>
+          <div class="sw" style="background:#173F35;color:#fff">Tinta<span>#173F35</span></div>
+          <div class="sw" style="background:#E3F0EB;color:#173F35">Teal lembut<span>#E3F0EB</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="screens">
+      <div class="phone"><div class="scr">
+        <h4>Beranda</h4>
+        <div class="scr-stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">KeluargaSabtu</p><span class="chip">kuliner</span></div>
+            <p class="s">4 orang</p>
+            <p class="s">Budget Rp800.000</p>
+            <p class="s">2 destinasi dibanding</p>
+          </div>
+          <span class="btn">Trip baru</span>
+        </div>
+        <div class="tabbar"><span class="on">Beranda</span><span>Jelajah</span><span>Riwayat</span><span>Profil</span></div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4>Bandingkan destinasi</h4>
+        <div class="scr-stack">
+          <div class="mcard">
+            <div class="rowline"><p class="t">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="width:16%"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp672.000</p>
+            <p class="s">123,6 km dari Bogor</p>
+            <span class="chip cta-chip">Cocok 100%</span>
+          </div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="width:6%"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip">Cocok 0%</span>
+          </div>
+          <span class="btn">Pilih ini</span>
+        </div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4>Itinerary pilihan</h4>
+        <div class="ticket">
+          <div class="ticket-top">
+            <p class="t" style="font-weight:800;font-size:1.1rem;margin:0">Kota Bandung</p>
+            <p class="s" style="color:var(--muted);font-size:.85rem;margin:.2rem 0 0">13 Des 2026 — dari Kota Bogor</p>
+          </div>
+          <div class="perf"></div>
+          <div class="ticket-bot">
+            <div class="rowline"><span>Bensin (perkiraan)</span><span class="amt">Rp103.000</span></div>
+            <div class="rowline"><span>Farmhouse Lembang</span><span class="amt">Rp25.000</span></div>
+            <div class="rowline" style="margin-top:.5rem;border-top:1px solid var(--line);padding-top:.5rem"><span style="font-weight:800">Total</span><span class="amt">Rp128.000</span></div>
+            <p class="small-note">123,6 km — 1 j 33 mnt tanpa macet</p>
+          </div>
+        </div>
+        <p class="small-note">Tersimpan offline. Tiket ini yang dibuka saat hari-H.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ P2 ============ -->
+  <section class="proposal p2" id="p2">
+    <h2>2 — Editorial Journal</h2>
+    <p class="vibe">Kertas hangat, tinta navy, aksen oranye terbakar. Serif untuk judul tempat agar terasa seperti majalah perjalanan. Signature-nya <span class="sig">daftar jelajah ala majalah</span>.</p>
+    <div class="meta-grid">
+      <div class="panel">
+        <h3>Tipografi — Fraunces + Plus Jakarta Sans</h3>
+        <p class="spec-aa" style="font-family:'Fraunces',serif">Aa</p>
+        <p class="spec-head" style="font-family:'Fraunces',serif">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Judul serif memberi karakter “jurnal keluarga”. Body tetap Jakarta Sans agar formulir dan angka tetap jelas.</p>
+      </div>
+      <div class="panel">
+        <h3>Palet</h3>
+        <div class="swatches">
+          <div class="sw" style="background:#1C2B3A;color:#fff">Navy tinta<span>#1C2B3A</span></div>
+          <div class="sw" style="background:#D96C33;color:#fff">Oranye terbakar<span>#D96C33</span></div>
+          <div class="sw" style="background:#FAF6EF;color:#1C2B3A;border:1px solid #E5DCCB">Kertas<span>#FAF6EF</span></div>
+          <div class="sw" style="background:#8FA58B;color:#fff">Sage<span>#8FA58B</span></div>
+          <div class="sw" style="background:#EFE7D7;color:#1C2B3A">Pasir lembut<span>#EFE7D7</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="screens">
+      <div class="phone"><div class="scr">
+        <h4 class="phone-title">Beranda</h4>
+        <div class="scr-stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard">
+            <div class="rowline"><p class="t" style="font-family:'Fraunces',serif;font-size:1.15rem">KeluargaSabtu</p><span class="chip">kuliner</span></div>
+            <p class="s">4 orang</p>
+            <p class="s">Budget Rp800.000</p>
+            <p class="s">2 destinasi dibanding</p>
+          </div>
+          <span class="btn">Trip baru</span>
+        </div>
+        <div class="tabbar"><span class="on">Beranda</span><span>Jelajah</span><span>Riwayat</span><span>Profil</span></div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4 class="phone-title">Bandingkan destinasi</h4>
+        <div class="scr-stack">
+          <div class="mcard">
+            <div class="rowline"><p class="t" style="font-family:'Fraunces',serif">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="width:16%"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp672.000</p>
+            <span class="chip cta-chip">Cocok 100%</span>
+          </div>
+          <div class="mcard">
+            <div class="rowline"><p class="t" style="font-family:'Fraunces',serif">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="width:6%"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip">Cocok 0%</span>
+          </div>
+          <span class="btn">Pilih ini</span>
+        </div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4 class="phone-title">Jelajah akhir pekan</h4>
+        <div>
+          <div class="explore-row"><span class="place">Bandung</span><span class="region">Jawa Barat</span></div>
+          <div class="explore-row"><span class="place">Cibodas</span><span class="region">Kabupaten Cianjur</span></div>
+          <div class="explore-row"><span class="place">Lembang</span><span class="region">Bandung Barat</span></div>
+          <div class="explore-row"><span class="place">Bogor</span><span class="region">Jawa Barat</span></div>
+        </div>
+        <p class="small-note">Preset membawa koordinat. Jarak dan biaya dihitung setelah ditambahkan.</p>
+        <span class="btn secondary" style="margin-top:1rem">Tambah ke trip</span>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ P3 ============ -->
+  <section class="proposal p3" id="p3">
+    <h2>3 — Playful Weekend</h2>
+    <p class="vibe">Paling berani: daun hijau, kuning cerah, karang muda. Bentuk membulat besar dan tracker kesiapan yang terasa seperti permainan. Signature-nya <span class="sig">meter budget + langkah kesiapan</span>.</p>
+    <div class="meta-grid">
+      <div class="panel">
+        <h3>Tipografi — Outfit</h3>
+        <p class="spec-aa">Aa</p>
+        <p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Huruf geometris yang ramah dan chunky. Cocok untuk momen keluarga yang santai, kuat di tombol dan angka.</p>
+      </div>
+      <div class="panel">
+        <h3>Palet</h3>
+        <div class="swatches">
+          <div class="sw" style="background:#2FA84F;color:#fff">Daun<span>#2FA84F</span></div>
+          <div class="sw" style="background:#FFC531;color:#17301F">Kuning cerah<span>#FFC531</span></div>
+          <div class="sw" style="background:#FF6B5B;color:#fff">Karang<span>#FF6B5B</span></div>
+          <div class="sw" style="background:#F2F7EE;color:#17301F;border:1px solid #D8E6CF">Langit pucat<span>#F2F7EE</span></div>
+          <div class="sw" style="background:#17301F;color:#fff">Tinta<span>#17301F</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="screens">
+      <div class="phone"><div class="scr">
+        <h4>Beranda</h4>
+        <div class="scr-stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">KeluargaSabtu</p><span class="chip" style="background:#FFF3C4">kuliner</span></div>
+            <p class="s">4 orang</p>
+            <p class="s">Budget Rp800.000</p>
+            <p class="s">2 destinasi dibanding</p>
+          </div>
+          <span class="btn">Trip baru</span>
+        </div>
+        <div class="tabbar"><span class="on">Beranda</span><span>Jelajah</span><span>Riwayat</span><span>Profil</span></div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4>Kesiapan trip</h4>
+        <div class="steps">
+          <div class="step"><span>Kota asal</span><span class="state">Selesai</span></div>
+          <div class="step"><span>Destinasi</span><span class="state">2 ditambahkan</span></div>
+          <div class="step"><span>Bandingkan</span><span class="state">Siap dipilih</span></div>
+          <div class="step"><span>Pilih pemenang</span><span class="state">Belum</span></div>
+        </div>
+        <p class="small-note">Satu langkah aktif menonjol tiap waktu. Berikutnya: pilih pemenang.</p>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4>Sisa budget trip</h4>
+        <div class="mcard">
+          <p class="t" style="font-size:1.5rem;margin:0">Rp672.000</p>
+          <p class="s">dari budget Rp800.000 untuk KeluargaSabtu</p>
+          <div class="meter sunny"><i style="width:84%"></i></div>
+          <p class="s">Bandung terpilih memakai Rp128.000 (16%)</p>
+        </div>
+        <div class="mcard">
+          <div class="rowline"><span>Bensin (perkiraan)</span><span class="amt">Rp103.000</span></div>
+          <div class="rowline"><span>Farmhouse Lembang</span><span class="amt">Rp25.000</span></div>
+        </div>
+        <span class="btn">Lihat itinerary</span>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ P4 ============ -->
+  <section class="proposal p4" id="p4">
+    <h2>4 — Calm Alam Minimal</h2>
+    <p class="vibe">Sage, pinus, dan pasir. Paling tenang dan lapang, ala jurnal perjalanan. Signature-nya <span class="sig">itinerary garis waktu vertikal</span>.</p>
+    <div class="meta-grid">
+      <div class="panel">
+        <h3>Tipografi — Manrope</h3>
+        <p class="spec-aa">Aa</p>
+        <p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Sans humanis yang lembut. Banyak ruang kosong, kontras rendah, enak dibaca lama.</p>
+      </div>
+      <div class="panel">
+        <h3>Palet</h3>
+        <div class="swatches">
+          <div class="sw" style="background:#234236;color:#fff">Pinus<span>#234236</span></div>
+          <div class="sw" style="background:#7A9B76;color:#fff">Sage<span>#7A9B76</span></div>
+          <div class="sw" style="background:#F4EFE6;color:#22392F;border:1px solid #E0D8C6">Pasir<span>#F4EFE6</span></div>
+          <div class="sw" style="background:#C96F4A;color:#fff">Tanah liat<span>#C96F4A</span></div>
+          <div class="sw" style="background:#E4E9DA;color:#22392F">Daun pucat<span>#E4E9DA</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="screens">
+      <div class="phone"><div class="scr">
+        <h4>Beranda</h4>
+        <div class="scr-stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">KeluargaSabtu</p><span class="chip">kuliner</span></div>
+            <p class="s">4 orang</p>
+            <p class="s">Budget Rp800.000</p>
+            <p class="s">2 destinasi dibanding</p>
+          </div>
+          <span class="btn">Trip baru</span>
+        </div>
+        <div class="tabbar"><span class="on">Beranda</span><span>Jelajah</span><span>Riwayat</span><span>Profil</span></div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4>Bandingkan destinasi</h4>
+        <div class="scr-stack">
+          <div class="mcard">
+            <div class="rowline"><p class="t">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="width:16%"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp672.000</p>
+            <span class="chip cta-chip">Cocok 100%</span>
+          </div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="width:6%"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip">Cocok 0%</span>
+          </div>
+          <span class="btn">Pilih ini</span>
+        </div>
+      </div></div>
+      <div class="phone"><div class="scr">
+        <h4>Sabtu di Bandung</h4>
+        <div class="tl">
+          <div class="ev"><time>Berangkat</time><p>Dari Kota Bogor — 123,6 km</p></div>
+          <div class="ev"><time>Tiba dan jelajah</time><p>Farmhouse Lembang</p><p class="small-note">Estimasi Rp25.000 per tiket masuk, biaya organisator</p></div>
+          <div class="ev"><time>Perkiraan bensin</time><p>Rp103.000 untuk pulang pergi</p></div>
+          <div class="ev"><time>Total rencana</time><p>Rp128.000 dari budget Rp800.000</p></div>
+        </div>
+        <p class="small-note">Konsep garis waktu: urutan hari-H tanpa jam yang dikarang sebagai fakta.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ Shared borrowables ============ -->
+  <section class="shared">
+    <h2>Yang bisa dipinjam dari semua arah</h2>
+    <p style="color:var(--page-muted);margin:0 0 1.25rem;max-width:42rem">Pola berikut netral dan bisa masuk ke proposal mana pun.</p>
+    <div class="two">
+      <div class="mock">
+        <h3>Onboarding contoh trip</h3>
+        <p style="margin:0;color:var(--page-muted)">Akun baru langsung melihat trip contoh terisi: dua destinasi, satu pemenang, satu itinerary. Pengguna belajar dari benda nyata, bukan layar kosong.</p>
+        <p style="margin:.7rem 0 0;font-weight:700">Trip saya — KeluargaSabtu</p>
+        <p style="margin:.2rem 0 0;color:var(--page-muted)">Bandung Rp128.000 terpilih. Dibuka offline kapan saja.</p>
+      </div>
+      <div class="mock">
+        <h3>Satu CTA lantang per layar</h3>
+        <p style="margin:0;color:var(--page-muted)">Setiap layar punya satu tombol warna aksen yang dominan. Keputusan pemenang, tambah destinasi, dan simpan menjadi gerakan utama yang tidak pernah bersaing.</p>
+        <p style="margin:.7rem 0 0;font-weight:700">Bandingkan → Pilih ini → Simpan pilihan</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Comparison ============ -->
+  <section class="shared" id="bandingkan">
+    <h2>Tabel perbandingan</h2>
+    <table>
+      <thead><tr><th>Proposal</th><th>Warna utama</th><th>Tipografi</th><th>Signature</th><th>Terinspirasi</th><th>Risiko</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1 Nusantara Modern</strong></td><td>Teal #0E6B5C + koral #FF7A45</td><td>Plus Jakarta Sans</td><td>Tiket itinerary perforasi</td><td>Boarding pass, Wanderlog</td><td>Paling aman. Kurang “wow” di judul.</td></tr>
+        <tr><td><strong>2 Editorial Journal</strong></td><td>Navy + oranye terbakar</td><td>Fraunces + Jakarta Sans</td><td>Jelajah majalah</td><td>Polarsteps, editorial</td><td>Serif di layar kecil perlu ukuran besar.</td></tr>
+        <tr><td><strong>3 Playful Weekend</strong></td><td>Daun + kuning + karang</td><td>Outfit</td><td>Meter budget + tracker</td><td>Wanderlog progress, game</td><td>Terlalu ramai untuk formulir panjang.</td></tr>
+        <tr><td><strong>4 Calm Alam Minimal</strong></td><td>Pinus + sage + pasir</td><td>Manrope</td><td>Garis waktu jurnal</td><td>Polarsteps</td><td>CTA tanah liat kalah lantang dari koral.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <p><strong>Rekomendasi awal:</strong> Proposal 1, dengan tracker kesiapan Proposal 3 sebagai pinjaman di dashboard.</p>
+    <p>Sumber riset: breakdown desain Wanderlog (designli), pola itinerary tiket ala boarding pass, konsensus tipografi Plus Jakarta Sans (Tokotype) dari pencarian 2026. Tidak ada foto pada mood board ini: ubin tipografi dan blok warna mewakili suasana sampai aset foto asli tersedia.</p>
+    <p>Langkah berikut: pilih nomor proposal (atau campurannya), lalu nilai itu mengisi bagian branding pada BandingJalan-FullApp-Spec.md.</p>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BandingJalan — Mood board batch 2, 10 arah liar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=JetBrains+Mono:wght@500;700&family=Karla:wght@400;700;800&family=Poppins:wght@600;700;800&family=Shippori+Mincho:wght@600;700&family=Shrikhand&family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · mood board batch 2 (eksplorasi arah liar, bukan halaman produk) — sepuluh proposal interaktif
+   critique: tiap proposal punya playground hidup (tilt, slider, rute, bentuk) bukan gambar statis; satu CTA lantang per layar
+   waive: animasi dekoratif batch ini (dash rute, marquee, sunburst, blob) diminta eksplisit oleh user; tetap tanpa animasi layout width/height/top/left
+   waive: bingkai ponsel adalah mock konten aplikasi; teks chrome Q9 memakai gradien perak sebagai material, bukan gradien ungu-biru */
+:root{
+  --page-bg:#EFEBE2; --page-ink:#211F1B; --page-muted:#6E695E; --page-card:#FFFFFF; --page-line:#DDD6C6;
+  --measure:1220px; font-size:16px;
+}
+html,body{overflow-x:clip;background:var(--page-bg);color:var(--page-ink);margin:0;padding:0}
+body{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid #B03A2E;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  .meter i{transform:scaleX(var(--fill,0))!important}
+  .enso path{stroke-dashoffset:0!important}
+}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+
+.wrap{max-width:var(--measure);margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 .5rem;overflow-wrap:break-word}
+.lede{color:var(--page-muted);max-width:46rem;margin:0 0 1rem}
+.howto{background:var(--page-card);border:1px solid var(--page-line);border-radius:14px;padding:.9rem 1.1rem;max-width:52rem;margin:0 0 1.5rem;font-size:.95rem}
+nav.quick{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 2.5rem}
+nav.quick a{background:var(--page-card);border:1px solid var(--page-line);border-radius:999px;padding:.45rem .9rem;text-decoration:none;font-weight:600;font-size:.9rem}
+nav.quick a:hover{border-color:var(--page-ink)}
+
+/* ===== proposal scaffold ===== */
+.proposal{border-radius:28px;padding:2rem 1.5rem 2.25rem;margin:0 0 3rem;border:1px solid var(--page-line);position:relative;overflow:hidden}
+.prop-head{display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.25rem}
+.badge{background:var(--cta);color:#fff;font-weight:800;border-radius:12px;padding:.35rem .7rem;font-size:.9rem;white-space:nowrap}
+.p-dark .badge{color:#0B1020}
+.proposal h2{font-size:1.65rem;margin:0;line-height:1.25;overflow-wrap:break-word}
+.vibe{margin:.3rem 0 0;max-width:44rem}
+.sig{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.meta-grid{display:grid;grid-template-columns:1fr;gap:1.1rem;margin:0 0 1.6rem;position:relative;z-index:2}
+@media (min-width:860px){ .meta-grid{grid-template-columns:1.1fr .9fr} }
+.panel{background:var(--card);border:var(--bw,1px) solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;box-shadow:var(--shadow,none)}
+.panel h3{margin:0 0 .55rem;font-size:.95rem}
+.spec-aa{font-size:3rem;line-height:1.05;font-weight:800;margin:0}
+.spec-head{font-size:1.25rem;font-weight:800;line-height:1.3;margin:.55rem 0 .3rem;overflow-wrap:break-word}
+.spec-body{color:var(--muted);margin:0;font-size:.92rem}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:.55rem}
+.sw{border-radius:10px;padding:.5rem .6rem;font-size:.72rem;font-weight:700;min-height:3.2rem;display:flex;flex-direction:column;justify-content:flex-end}
+.sw span{font-weight:500;opacity:.85}
+
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:1.3rem;align-items:start;position:relative;z-index:2}
+.phone{background:var(--card);border:var(--bw,1px) solid var(--line);border-radius:36px;padding:.6rem;box-shadow:var(--shadow,0 12px 30px rgba(20,20,20,.10))}
+.phone.tilt{transform-style:preserve-3d;will-change:transform}
+.scr{background:var(--bg);border-radius:28px;padding:1rem;min-height:420px;color:var(--ink);overflow:hidden}
+.scr h4{margin:.15rem 0 .8rem;font-size:1.02rem;line-height:1.3}
+.stack{display:flex;flex-direction:column;gap:.7rem}
+.mcard{background:var(--card);border:var(--bw,1px) solid var(--line);border-radius:var(--radius);padding:.85rem 1rem;box-shadow:var(--shadow-sm,none)}
+.mcard .t{font-weight:800;margin:0}
+.mcard .s{color:var(--muted);font-size:.85rem;margin:.15rem 0 0}
+.rowline{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+.amt{font-weight:800;white-space:nowrap}
+.chip{display:inline-block;background:var(--soft);color:var(--ink);border-radius:999px;padding:.18rem .65rem;font-size:.78rem;font-weight:700}
+.btn{display:block;text-align:center;background:var(--cta);color:#fff;font-weight:800;border-radius:var(--radius);padding:.72rem 1rem;cursor:pointer;border:var(--bw,1px) solid transparent;width:100%;font:inherit;font-weight:800}
+.btn:active{transform:translate(2px,2px)}
+.p-dark .btn{color:#0B1020}
+.btn.ghost{background:var(--card);color:var(--primary);border:var(--bw,2px) solid var(--primary)}
+.meter{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:.45rem 0 .3rem;border:var(--bw,1px) solid var(--line)}
+.meter i{display:block;height:100%;background:var(--primary);border-radius:999px;transform:scaleX(var(--fill,0));transform-origin:left center;transition:transform .8s ease}
+.picked{outline:3px solid var(--cta);outline-offset:2px}
+.pickedtag{opacity:0;transform:translateY(4px);transition:opacity .3s ease,transform .3s ease}
+.picked .pickedtag{opacity:1;transform:none}
+.small{color:var(--muted);font-size:.8rem;margin:.25rem 0 0}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.inview{opacity:1;transform:none}
+
+/* token blocks */
+.q1{--bg:#0B1020;--ink:#E9EDF7;--primary:#5EEAD4;--cta:#FF8A65;--card:rgba(255,255,255,.07);--soft:rgba(255,255,255,.12);--muted:#9AA3B8;--line:rgba(255,255,255,.16);--radius:20px;--bw:1px;background:#0B1020;color:var(--ink);font-family:"Space Grotesk",sans-serif}
+.q2{--bg:#FFF3E4;--ink:#141310;--primary:#141310;--cta:#FF90E8;--card:#FFFFFF;--soft:#FFE57A;--muted:#5A554B;--line:#141310;--radius:4px;--bw:3px;--shadow:8px 8px 0 #141310;--shadow-sm:5px 5px 0 #141310;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",sans-serif}
+.q3{--bg:#F7E8C9;--ink:#4A2C1A;--primary:#C85A2E;--cta:#B5442C;--card:#FFF7E6;--soft:#F2DDA6;--muted:#8A6A4F;--line:#E3C893;--radius:16px;background:var(--bg);color:var(--ink);font-family:"Karla",sans-serif}
+.q3 .scr{position:relative}
+.q4{--bg:#F6F1E7;--ink:#2B2B28;--primary:#7C8A5A;--cta:#B03A2E;--card:#FCF9F2;--soft:#EAE2D0;--muted:#8B8574;--line:#D8CFBE;--radius:10px;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Shippori Mincho",serif}
+.q5{--bg:#FFFFFF;--ink:#111111;--primary:#111111;--cta:#E30613;--card:#FFFFFF;--soft:#F0F0F0;--muted:#666666;--line:#111111;--radius:0px;--bw:1px;background:var(--bg);color:var(--ink);font-family:"Archivo",sans-serif}
+.q6{--bg:#07090F;--ink:#E6EDF3;--primary:#22D3EE;--cta:#F472B6;--card:#0E1420;--soft:#16202F;--muted:#8B98A9;--line:#1E2A3A;--radius:18px;background:var(--bg);color:var(--ink);font-family:"JetBrains Mono",monospace}
+.q7{--bg:#FBF6EC;--ink:#3A3A35;--primary:#7FB5B0;--cta:#D96C57;--card:#FFFEF9;--soft:#EFE7D3;--muted:#8A8578;--line:#EADFC8;--radius:22px;background:var(--bg);color:var(--ink);font-family:"Karla",sans-serif}
+.q8{--bg:#F4F1EA;--ink:#1A1A1A;--primary:#1D4E9E;--cta:#D0342C;--card:#FFFFFF;--soft:#EAE4D6;--muted:#6E6A5E;--line:#1A1A1A;--radius:0px;--bw:2px;background:var(--bg);color:var(--ink);font-family:"Poppins",sans-serif}
+.q9{--bg:#EDEDF2;--ink:#23242B;--primary:#5B8DEF;--cta:#FF7AC6;--card:#FFFFFF;--soft:#E3E6F5;--muted:#7A7C88;--line:#D9DBE4;--radius:28px;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",sans-serif}
+.q10{--bg:#F3EDDC;--ink:#33402A;--primary:#5F7350;--cta:#B4552D;--card:#FBF7EA;--soft:#E9E2CC;--muted:#7C7A66;--line:#D8CFAE;--radius:8px;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",serif}
+
+/* Q1 aurora blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(58px);opacity:.55;pointer-events:none}
+.q1 .b1{width:340px;height:340px;background:#14B8A6;top:-120px;left:-80px;animation:drift 11s ease-in-out infinite alternate}
+.q1 .b2{width:300px;height:300px;background:#FF8A65;bottom:-140px;right:-60px;animation:drift 14s ease-in-out infinite alternate-reverse}
+.q1 .b3{width:240px;height:240px;background:#2E7CF6;top:35%;left:55%;opacity:.35;animation:drift 17s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(46px,30px) scale(1.14)}}
+.glasscard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:.9rem 1rem;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* Q2 marquee + brutal */
+.marquee{overflow:hidden;border:3px solid #141310;background:#FFC900;padding:.5rem 0;margin-bottom:1.2rem;position:relative;z-index:2}
+.marquee-track{display:inline-flex;gap:2.5rem;white-space:nowrap;font-weight:800;font-size:1.05rem;animation:slide 16s linear infinite;padding-right:2.5rem}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.q2 .btn{box-shadow:4px 4px 0 #141310}
+.q2 .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 #141310}
+
+/* Q3 sunburst */
+.sunwrap{position:absolute;width:520px;height:520px;right:-190px;top:-210px;border-radius:50%;overflow:hidden;opacity:.5;pointer-events:none}
+.sunburst{width:100%;height:100%;background:repeating-conic-gradient(from 0deg,#E3A72F 0deg 9deg,#F7E8C9 9deg 18deg);animation:spin 46s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.q3 .spec-head{font-family:"Shrikhand",serif;font-weight:400;letter-spacing:.01em}
+.q3 h2{font-family:"Shrikhand",serif;font-weight:400}
+
+/* Q4 zen */
+.vertical{writing-mode:vertical-rl;font-family:"Shippori Mincho",serif;letter-spacing:.35em;font-size:1.05rem}
+.enso{width:120px;height:120px}
+.enso path{fill:none;stroke:#2B2B28;stroke-width:7;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;transition:stroke-dashoffset 1.4s ease}
+.enso.inview path{stroke-dashoffset:26}
+
+/* Q5 swiss slider */
+.q5 input[type=range]{width:100%;accent-color:#E30613;height:28px}
+.bignum{font-size:2.6rem;font-weight:900;line-height:1;letter-spacing:-.02em}
+.gridlines{background-image:linear-gradient(to right,rgba(17,17,17,.07) 1px,transparent 1px);background-size:25% 100%}
+
+/* Q6 route */
+.route-path{fill:none;stroke:#22D3EE;stroke-width:3;stroke-dasharray:7 7;animation:dashmove 1.1s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-14}}
+.q6 .spec-head{color:#22D3EE}
+
+/* Q7 watercolor blobs */
+.wblob{position:absolute;border-radius:46% 54% 58% 42%/52% 44% 56% 48%;pointer-events:none;animation:floaty 9s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(-16px) rotate(5deg)}}
+.hand{font-family:"Caveat",cursive;font-size:1.35rem;color:#B4552D}
+
+/* Q8 bauhaus */
+.shapes{display:flex;gap:1rem;align-items:center;justify-content:center;padding:.4rem 0 .8rem}
+.shape{width:64px;height:64px;border:3px solid #1A1A1A;cursor:pointer;padding:0;flex:none}
+.shape.circle{border-radius:50%;background:#D0342C}
+.shape.square{background:#1D4E9E}
+.shape.tri{background:#F2C230;clip-path:polygon(50% 6%,96% 92%,4% 92%);border:none}
+.shape:active{transform:translateY(3px)}
+.bars{display:flex;flex-direction:column;gap:.5rem}
+.bar{height:16px;border:2px solid #1A1A1A;background:var(--soft);position:relative}
+.bar i{position:absolute;inset:0;transform:scaleX(var(--fill,0));transform-origin:left;background:var(--bc,#D0342C)}
+
+/* Q9 chrome + bubbles */
+.chrome{background:linear-gradient(180deg,#F7F8FA 0%,#C3C8D2 42%,#F2F4F7 56%,#8F96A3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bubble{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.35);box-shadow:inset -6px -8px 14px rgba(91,141,239,.25);pointer-events:none;animation:bob 7s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-18px)}}
+
+/* Q10 herbarium */
+.stamp{display:inline-block;border:3px double #B4552D;color:#B4552D;border-radius:8px;padding:.3rem .8rem;font-weight:700;letter-spacing:.14em;transform:rotate(-6deg);font-family:"Cormorant Garamond",serif;font-size:1.05rem}
+.q10 .spec-head{font-style:italic}
+.latin{font-style:italic;color:var(--muted)}
+
+/* shared sections */
+section.shared{background:var(--page-card);border:1px solid var(--page-line);border-radius:24px;padding:1.75rem 1.5rem;margin:0 0 3rem}
+section.shared h2{margin:0 0 .4rem;font-size:1.4rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.65rem .55rem;border-bottom:1px solid var(--page-line);vertical-align:top}
+footer{color:var(--page-muted);font-size:.88rem;max-width:48rem}
+footer p{margin:.4rem 0}
+</style>
+<noscript><style>.rv{opacity:1!important;transform:none!important}.enso path{stroke-dashoffset:26!important}</style></noscript>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>BandingJalan — mood board batch 2: 10 arah liar</h1>
+  <p class="lede">Sepuluh proposal baru yang jauh lebih berani dari batch pertama. Semua layar di bawah ini hidup: arahkan kursor ke ponsel untuk tilt 3D, klik “Pilih ini” untuk mencoba status terpilih, geser slider budget Swiss, ketuk bentuk Bauhaus, dan tunggu rute neon Q6 menggambar dirinya. Batch pertama yang tenang ada di <a href="BandingJalan-Moodboard.html">BandingJalan-Moodboard.html</a>.</p>
+  <p class="howto"><strong>Cara mencoba:</strong> semua animasi berhenti otomatis bila sistem Anda menyalakan reduced motion. Angka memakai data sesi uji aplikasi sendiri (trip KeluargaSabtu), bukan klaim pemasaran.</p>
+
+  <nav class="quick" aria-label="Lompat ke proposal">
+    <a href="#q1">Q1 Aurora Glass</a><a href="#q2">Q2 Neo-Brutalist</a><a href="#q3">Q3 Retro 70an</a><a href="#q4">Q4 Kyoto Zen</a><a href="#q5">Q5 Swiss Grid</a>
+    <a href="#q6">Q6 Neon Night Drive</a><a href="#q7">Q7 Watercolor Atlas</a><a href="#q8">Q8 Bauhaus</a><a href="#q9">Q9 Y2K Chrome</a><a href="#q10">Q10 Herbarium</a>
+    <a href="#bandingkan">Tabel perbandingan</a>
+  </nav>
+
+  <!-- ===== Q1 AURORA GLASS ===== -->
+  <section class="proposal q1" id="q1">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="prop-head"><span class="badge">Q1</span><div>
+      <h2>Aurora Glass</h2>
+      <p class="vibe">Mode malam kaca buram di atas aurora yang bergerak lambat. Mewah, sinematik, terasa premium. Signature: <span class="sig">ponsel miring mengikuti kursor di atas cahaya hidup</span>. Coba gerakkan kursor di atas ponselnya.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Space Grotesk</h3>
+        <p class="spec-aa">Aa</p><p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Sans teknis yang ramping, cocok untuk angka dan data perjalanan malam hari.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#0B1020;color:#E9EDF7;border:1px solid rgba(255,255,255,.2)">Malam aurora<span>#0B1020</span></div>
+        <div class="sw" style="background:#5EEAD4;color:#0B1020">Mint aurora<span>#5EEAD4</span></div>
+        <div class="sw" style="background:#FF8A65;color:#0B1020">Koral hangat<span>#FF8A65</span></div>
+        <div class="sw" style="background:#2E7CF6;color:#fff">Biru dalam<span>#2E7CF6</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone tilt rv"><div class="scr">
+        <h4>Beranda</h4><div class="stack">
+          <div class="glasscard"><p class="t" style="margin:0;font-weight:800">Kota asal</p><p class="s" style="color:var(--muted);font-size:.85rem;margin:.15rem 0 0">Kota Bogor — Jawa Barat</p></div>
+          <div class="glasscard"><div class="rowline"><p class="t" style="margin:0;font-weight:800">KeluargaSabtu</p><span class="chip">kuliner</span></div>
+            <p class="s" style="color:var(--muted);font-size:.85rem;margin:.15rem 0 0">4 orang — budget Rp800.000</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+        <p class="small" style="color:var(--muted)">Kartu kaca mengapung di atas dua aurora yang bergeser.</p>
+      </div></div>
+      <div class="phone tilt rv"><div class="scr">
+        <h4>Bandingkan — klik Pilih ini</h4><div class="stack">
+          <div class="glasscard" id="q1cardA"><div class="rowline"><p class="t" style="margin:0;font-weight:800">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="--fill:.16"></i></div><p class="s" style="color:var(--muted);font-size:.85rem;margin:0">Sesuai budget. Sisa Rp672.000</p>
+            <span class="chip pickedtag" style="background:#FF8A65;color:#0B1020;margin-top:.4rem">Terpilih</span></div>
+          <div class="glasscard" id="q1cardB"><div class="rowline"><p class="t" style="margin:0;font-weight:800">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="--fill:.06"></i></div><p class="s" style="color:var(--muted);font-size:.85rem;margin:0">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip pickedtag" style="background:#FF8A65;color:#0B1020;margin-top:.4rem">Terpilih</span></div>
+          <button class="btn pickbtn" type="button" data-card="q1cardA">Pilih Bandung</button>
+          <button class="btn ghost pickbtn" type="button" data-card="q1cardB" style="background:transparent;border-color:#5EEAD4;color:#5EEAD4">Pilih Cibodas</button>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q2 NEO-BRUTALIST ===== -->
+  <section class="proposal q2" id="q2">
+    <div class="prop-head"><span class="badge">Q2</span><div>
+      <h2>Neo-Brutalist Poster</h2>
+      <p class="vibe">Poster jalanan: border hitam tebal, bayangan keras yang bergeser saat ditekan, kuning poster dan merah muda neon. Signature: <span class="sig">marquee berjalan + tombol yang “tertekan” secara fisik</span>. Arahkan kursor ke marquee untuk menjedanya.</p>
+    </div></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>BANDINGKAN DESTINASI — PILIH PEMENANG — JALAN-JALAN —</span><span>BANDINGKAN DESTINASI — PILIH PEMENANG — JALAN-JALAN —</span></div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Archivo Black + Space Grotesk</h3>
+        <p class="spec-aa" style="font-family:'Archivo Black',sans-serif">Aa</p><p class="spec-head" style="font-family:'Archivo Black',sans-serif">PUTUSKAN DALAM 3 MENIT.</p>
+        <p class="spec-body">Judul poster satu-dua kata dengan huruf hitam tebal. Body tetap Space Grotesk.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#FFF3E4;color:#141310;border:3px solid #141310">Kertas poster<span>#FFF3E4</span></div>
+        <div class="sw" style="background:#FFC900;color:#141310;border:3px solid #141310">Kuning poster<span>#FFC900</span></div>
+        <div class="sw" style="background:#FF90E8;color:#141310;border:3px solid #141310">Merah muda neon<span>#FF90E8</span></div>
+        <div class="sw" style="background:#141310;color:#FFF3E4">Tinta<span>#141310</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <h4 style="font-family:'Archivo Black',sans-serif">BERANDA</h4><div class="stack">
+          <div class="mcard"><p class="t">Kota asal: Bogor</p><p class="s">Jawa Barat — jarak dihitung otomatis</p></div>
+          <div class="mcard" style="background:#FFE57A"><p class="t" style="font-family:'Archivo Black',sans-serif">KELUARGASABTU</p><p class="s">4 orang — budget Rp800.000 — 2 destinasi</p></div>
+          <button class="btn" type="button">TRIP BARU</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4 style="font-family:'Archivo Black',sans-serif">BANDINGKAN</h4><div class="stack">
+          <div class="mcard" id="q2cardA"><div class="rowline"><p class="t">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="--fill:.16"></i></div><p class="s">SESUAI. SISA Rp672.000</p><span class="chip pickedtag" style="background:#FF90E8">TERPILIH</span></div>
+          <div class="mcard" id="q2cardB"><div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="--fill:.06"></i></div><p class="s">SESUAI. SISA Rp750.000</p><span class="chip pickedtag" style="background:#FF90E8">TERPILIH</span></div>
+          <button class="btn pickbtn" type="button" data-card="q2cardA">PILIH YANG INI</button>
+          <button class="btn ghost pickbtn" type="button" data-card="q2cardB">PILIH CIBODAS</button>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q3 RETRO 70s ===== -->
+  <section class="proposal q3" id="q3">
+    <div class="sunwrap"><div class="sunburst"></div></div>
+    <div class="prop-head"><span class="badge">Q3</span><div>
+      <h2>Retro Nusantara 70an</h2>
+      <p class="vibe">Groovy dan hangat: sunburst berputar pelan di latar, oranye gosong, mustard, cokelat. Nostalgia perjalanan darat keluarga. Signature: <span class="sig">matahari berputar di belakang tiket</span>.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Shrikhand + Karla</h3>
+        <p class="spec-aa" style="font-family:'Shrikhand',serif;font-weight:400">Aa</p><p class="spec-head">Jalan-jalan dulu, hitung kemudian.</p>
+        <p class="spec-body">Shrikhand memberi lengkungan khas 70an untuk judul layar. Karla menjaga formulir tetap terbaca.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#C85A2E;color:#FFF7E6">Oranye gosong<span>#C85A2E</span></div>
+        <div class="sw" style="background:#E3A72F;color:#4A2C1A">Mustard<span>#E3A72F</span></div>
+        <div class="sw" style="background:#7A8450;color:#FFF7E6">Zaitun<span>#7A8450</span></div>
+        <div class="sw" style="background:#4A2C1A;color:#F7E8C9">Cokelat<span>#4A2C1A</span></div>
+        <div class="sw" style="background:#F7E8C9;color:#4A2C1A;border:1px solid #E3C893">Krim<span>#F7E8C9</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <h4 style="font-family:'Shrikhand',serif;font-weight:400;font-size:1.25rem">Beranda</h4><div class="stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard"><p class="t" style="font-family:'Shrikhand',serif;font-weight:400">KeluargaSabtu</p><p class="s">4 orang — budget Rp800.000</p><p class="s">2 destinasi lagi dibanding</p></div>
+          <button class="btn" type="button">Trip baru, yuk</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4 style="font-family:'Shrikhand',serif;font-weight:400;font-size:1.25rem">Tiket pilihanmu</h4>
+        <div class="mcard" id="q3cardA" style="background:#FFF7E6">
+          <p class="t" style="font-family:'Shrikhand',serif;font-weight:400;font-size:1.2rem">Kota Bandung</p>
+          <p class="s">13 Des 2026 — dari Bogor, 123,6 km</p>
+          <div class="rowline" style="margin-top:.5rem"><span>Bensin (perkiraan)</span><span class="amt">Rp103.000</span></div>
+          <div class="rowline"><span>Farmhouse Lembang</span><span class="amt">Rp25.000</span></div>
+          <div class="rowline"><span style="font-weight:800">Total</span><span class="amt" data-count="128000">Rp128.000</span></div>
+          <span class="chip pickedtag" style="background:#B5442C;color:#fff;margin-top:.4rem">Ini pilihanmu</span>
+        </div>
+        <button class="btn pickbtn" type="button" data-card="q3cardA" style="margin-top:.8rem">Pakai tiket ini</button>
+        <p class="small">Angka total menghitung naik saat layar ini masuk pandangan.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q4 KYOTO ZEN ===== -->
+  <section class="proposal q4" id="q4">
+    <div class="prop-head"><span class="badge">Q4</span><div>
+      <h2>Kyoto Zen</h2>
+      <p class="vibe">Kertas washi, tinta sumi, cap merah vermilion. Paling hening dan lapang dari semua arah. Signature: <span class="sig">teks vertikal + lingkaran enso yang menggambar dirinya</span>. Tunggu layar kanan masuk pandangan.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Shippori Mincho + Zen Kaku</h3>
+        <p style="font-family:'Shippori Mincho',serif;font-size:2.2rem;line-height:1.2;margin:0" lang="ja">週末の旅</p>
+        <p class="spec-head" style="font-family:'Shippori Mincho',serif">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Serif Jepang untuk judul tempat memberi rasa tenang dan utuh. Aksara vertikal hanya ornamen suasana.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#F6F1E7;color:#2B2B28;border:1px solid #D8CFBE">Washi<span>#F6F1E7</span></div>
+        <div class="sw" style="background:#2B2B28;color:#F6F1E7">Sumi<span>#2B2B28</span></div>
+        <div class="sw" style="background:#B03A2E;color:#fff">Shu-iro<span>#B03A2E</span></div>
+        <div class="sw" style="background:#7C8A5A;color:#fff">Matcha<span>#7C8A5A</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <div class="rowline"><h4 style="font-family:'Shippori Mincho',serif">Beranda</h4><span class="vertical" lang="ja">週末の旅</span></div>
+        <div class="stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard"><p class="t" style="font-family:'Shippori Mincho',serif">KeluargaSabtu</p><p class="s">4 orang — budget Rp800.000</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <div class="rowline"><h4 style="font-family:'Shippori Mincho',serif">Keputusan</h4>
+          <svg class="enso" id="ensoQ4" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 12 A48 48 0 1 1 30 26"/></svg></div>
+        <div class="stack">
+          <div class="mcard" id="q4cardA"><div class="rowline"><p class="t">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <p class="s">Sesuai budget. Sisa Rp672.000</p><span class="chip pickedtag" style="background:#B03A2E;color:#fff">Terpilih</span></div>
+          <div class="mcard" id="q4cardB"><div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <p class="s">Sesuai budget. Sisa Rp750.000</p><span class="chip pickedtag" style="background:#B03A2E;color:#fff">Terpilih</span></div>
+          <button class="btn pickbtn" type="button" data-card="q4cardA">Pilih Bandung</button>
+        </div>
+        <p class="small">Satu gerakan tinta, satu keputusan. Tidak ada yang lain.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q5 SWISS GRID ===== -->
+  <section class="proposal q5" id="q5">
+    <div class="prop-head"><span class="badge">Q5</span><div>
+      <h2>Swiss Grid</h2>
+      <p class="vibe">Grid ketat, hairline hitam, satu merah. Semua angka besar dan dapat diverifikasi sekilas — favorit penguji yang memeriksa fungsi. Signature: <span class="sig">slider budget yang dapat digeser</span>. Geser slider di layar kanan.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Archivo</h3>
+        <p class="spec-aa">Aa</p><p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Grotesque netral dengan bobot tegas. Tidak ada ornamen; hierarki datang dari ukuran dan bobot saja.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#FFFFFF;color:#111;border:1px solid #111">Putih<span>#FFFFFF</span></div>
+        <div class="sw" style="background:#111111;color:#fff">Hitam<span>#111111</span></div>
+        <div class="sw" style="background:#E30613;color:#fff">Merah Swiss<span>#E30613</span></div>
+        <div class="sw" style="background:#F0F0F0;color:#111">Abu grid<span>#F0F0F0</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr gridlines">
+        <h4>01 Beranda</h4><div class="stack">
+          <div class="mcard"><p class="s" style="margin:0">Kota asal</p><p class="t" style="font-size:1.3rem">Bogor</p><p class="s">Jawa Barat</p></div>
+          <div class="mcard"><p class="t" style="font-size:1.3rem">KeluargaSabtu</p><p class="s">4 orang</p>
+            <p class="bignum" data-count="800000">Rp800.000</p><p class="s">budget trip</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4>02 Sesuaikan budget terpilih</h4>
+        <p class="small" style="margin-top:0">Geser untuk mensimulasikan total Bandung. Sisa budget berubah langsung.</p>
+        <p class="s" style="color:var(--muted);margin:.6rem 0 0">Total terpilih</p>
+        <p class="bignum" id="swissSpent" style="color:#E30613">Rp128.000</p>
+        <div class="meter" style="border-radius:0"><i id="swissMeter" style="--fill:.16;background:#E30613"></i></div>
+        <label for="budgetRange" style="font-weight:700;font-size:.9rem">Total Bandung</label>
+        <input type="range" id="budgetRange" min="0" max="800000" step="5000" value="128000">
+        <div class="rowline"><span>Sisa budget</span><span class="amt" id="swissLeft">Rp672.000</span></div>
+        <p class="small">Batas grup Rp800.000. Melebihi budget ditandai merah pada produk jadi.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q6 NEON NIGHT DRIVE ===== -->
+  <section class="proposal q6 p-dark" id="q6">
+    <div class="prop-head"><span class="badge">Q6</span><div>
+      <h2>Neon Night Drive</h2>
+      <p class="vibe">Dashboard mobil malam hari: gelap pekat, neon cyan untuk rute, merah muda untuk aksi. Signature: <span class="sig">rute yang menggambar dirinya dengan titik terang berjalan</span>. Tunggu sejenak di layar kanan.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Space Grotesk + JetBrains Mono</h3>
+        <p class="spec-aa" style="font-family:'JetBrains Mono',monospace">Aa</p><p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Mono untuk angka dan koordinat membuat layar terasa seperti instrumentasi kendaraan.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#07090F;color:#E6EDF3;border:1px solid #1E2A3A">Asphalt<span>#07090F</span></div>
+        <div class="sw" style="background:#22D3EE;color:#07090F">Neon cyan<span>#22D3EE</span></div>
+        <div class="sw" style="background:#F472B6;color:#07090F">Neon pink<span>#F472B6</span></div>
+        <div class="sw" style="background:#A3E635;color:#07090F">Lime<span>#A3E635</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <h4>// BERANDA</h4><div class="stack">
+          <div class="mcard"><p class="t">origin: KOTA BOGOR</p><p class="s">jawa barat — osrm tanpa macet</p></div>
+          <div class="mcard"><p class="t">KELUARGASABTU</p><p class="s">4 orang — budget Rp800.000</p>
+            <p class="s" style="color:#22D3EE">2 kandidat aktif</p></div>
+          <button class="btn" type="button">+ TRIP BARU</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4>// RUTE KE BANDUNG</h4>
+        <svg viewBox="0 0 360 150" style="width:100%;height:auto" aria-label="Ilustrasi rute neon dari Bogor ke Bandung">
+          <path id="routePath" class="route-path" d="M18 118 C 90 40, 150 138, 215 74 S 315 52, 344 96"/>
+          <circle cx="18" cy="118" r="5" fill="#A3E635"/>
+          <circle cx="344" cy="96" r="5" fill="#F472B6"/>
+          <circle id="routeDot" cx="18" cy="118" r="6" fill="#22D3EE"/>
+          <text x="10" y="140" fill="#8B98A9" font-size="11" font-family="JetBrains Mono,monospace">BOGOR</text>
+          <text x="296" y="140" fill="#8B98A9" font-size="11" font-family="JetBrains Mono,monospace">BANDUNG</text>
+        </svg>
+        <div class="stack">
+          <div class="mcard" id="q6cardA"><div class="rowline"><p class="t">bandung :: Rp128.000</p><span class="chip pickedtag" style="background:#F472B6;color:#07090F">TERPILIH</span></div>
+            <p class="s">123,6 km — 1 j 33 mnt (tanpa macet)</p></div>
+          <button class="btn pickbtn" type="button" data-card="q6cardA">SET AS WINNER</button>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q7 WATERCOLOR ATLAS ===== -->
+  <section class="proposal q7" id="q7">
+    <div class="wblob" style="width:260px;height:260px;background:rgba(127,181,176,.35);top:-90px;right:-70px"></div>
+    <div class="wblob" style="width:200px;height:200px;background:rgba(227,182,85,.35);bottom:-70px;left:-60px;animation-delay:-4s"></div>
+    <div class="wblob" style="width:150px;height:150px;background:rgba(228,166,160,.4);top:42%;left:44%;animation-delay:-2s"></div>
+    <div class="prop-head"><span class="badge">Q7</span><div>
+      <h2>Watercolor Atlas</h2>
+      <p class="vibe">Peta cat air di atas kertas: sapuan teal, rose, dan ochre yang melayang lembut. Paling puitis. Signature: <span class="sig">cat air hidup + catatan tulis tangan pensil</span>.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Karla + Caveat (anotasi)</h3>
+        <p class="spec-aa">Aa</p><p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Body Karla yang bersih, dengan catatan Caveat sesekali seperti coretan di pinggir peta.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#7FB5B0;color:#fff">Teal cat air<span>#7FB5B0</span></div>
+        <div class="sw" style="background:#E4A6A0;color:#3A3A35">Rose wash<span>#E4A6A0</span></div>
+        <div class="sw" style="background:#E3B655;color:#3A3A35">Ochre<span>#E3B655</span></div>
+        <div class="sw" style="background:#FBF6EC;color:#3A3A35;border:1px solid #EADFC8">Kertas<span>#FBF6EC</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <h4>Beranda trip-mu</h4><div class="stack">
+          <div class="mcard"><p class="t">Mulai dari Kota Bogor</p><p class="s">jarak ke semua destinasi dihitung dari sini</p></div>
+          <div class="mcard"><p class="t">KeluargaSabtu</p><p class="s">4 orang — budget Rp800.000</p>
+            <p class="hand" style="margin:.3rem 0 0">dua destinasi sudah masuk peta</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4>Bandingkan di peta</h4><div class="stack">
+          <div class="mcard" id="q7cardA"><div class="rowline"><p class="t">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="--fill:.16"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp672.000</p>
+            <p class="hand" style="margin:.2rem 0 0">pilihan keluarga!</p>
+            <span class="chip pickedtag" style="background:#D96C57;color:#fff;margin-top:.3rem">Terpilih</span></div>
+          <div class="mcard" id="q7cardB"><div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="--fill:.06"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip pickedtag" style="background:#D96C57;color:#fff;margin-top:.3rem">Terpilih</span></div>
+          <button class="btn pickbtn" type="button" data-card="q7cardA">Tandai Bandung</button>
+          <button class="btn ghost pickbtn" type="button" data-card="q7cardB">Tandai Cibodas</button>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q8 BAUHAUS ===== -->
+  <section class="proposal q8" id="q8">
+    <div class="prop-head"><span class="badge">Q8</span><div>
+      <h2>Bauhaus Geometric</h2>
+      <p class="vibe">Lingkaran, segitiga, persegi dalam merah biru kuning pada kertas tulang. Komposisi adalah dekorasinya. Signature: <span class="sig">bentuk primer yang dapat diketuk untuk berganti warna</span>. Ketuk bentuknya.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Poppins</h3>
+        <p class="spec-aa">Aa</p><p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Geometris dan membulat sempurna, seirama dengan bentuk-bentuk primernya.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#D0342C;color:#fff">Merah primer<span>#D0342C</span></div>
+        <div class="sw" style="background:#1D4E9E;color:#fff">Biru primer<span>#1D4E9E</span></div>
+        <div class="sw" style="background:#F2C230;color:#1A1A1A">Kuning primer<span>#F2C230</span></div>
+        <div class="sw" style="background:#F4F1EA;color:#1A1A1A;border:2px solid #1A1A1A">Kertas<span>#F4F1EA</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <h4>Beranda</h4>
+        <div class="shapes" aria-label="Bentuk yang dapat diketuk">
+          <button class="shape circle" type="button" aria-label="Lingkaran, ketuk untuk ganti warna"></button>
+          <button class="shape square" type="button" aria-label="Persegi, ketuk untuk ganti warna"></button>
+          <button class="shape tri" type="button" aria-label="Segitiga, ketuk untuk ganti warna"></button>
+        </div>
+        <div class="stack">
+          <div class="mcard"><p class="t">Kota asal — Bogor</p><p class="s">titik mulai semua rute</p></div>
+          <div class="mcard"><p class="t">KeluargaSabtu</p><p class="s">4 orang — budget Rp800.000</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4>Bandingkan sebagai komposisi</h4>
+        <div class="mcard" id="q8cardA">
+          <div class="rowline"><p class="t">Bandung</p><span class="amt">Rp128.000</span></div>
+          <div class="bars" style="margin-top:.5rem">
+            <div class="bar" style="--bc:#D0342C"><i style="--fill:.16"></i></div>
+            <div class="bar" style="--bc:#1D4E9E"><i style="--fill:.84"></i></div>
+            <div class="bar" style="--bc:#F2C230"><i style="--fill:.5"></i></div>
+          </div>
+          <p class="s">porsi budget, jarak, kecocokan sebagai batang warna</p>
+          <span class="chip pickedtag" style="background:#D0342C;color:#fff;margin-top:.3rem">Terpilih</span>
+        </div>
+        <button class="btn pickbtn" type="button" data-card="q8cardA" style="margin-top:.8rem">Pilih Bandung</button>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q9 Y2K CHROME ===== -->
+  <section class="proposal q9" id="q9">
+    <div class="bubble" style="width:110px;height:110px;top:26px;right:34px"></div>
+    <div class="bubble" style="width:56px;height:56px;top:170px;right:150px;animation-delay:-2s"></div>
+    <div class="bubble" style="width:76px;height:76px;bottom:60px;left:22px;animation-delay:-4s"></div>
+    <div class="prop-head"><span class="badge">Q9</span><div>
+      <h2>Y2K Chrome Bubbles</h2>
+      <p class="vibe">Krom cair, gelembung, dan sudut sangat membulat. Paling futuristik dan riang. Signature: <span class="sig">judul krom mengilap + gelembung melayang</span>. Ponselnya juga bisa dimiringkan.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Unbounded + Space Grotesk</h3>
+        <p class="spec-aa chrome" style="font-family:'Unbounded',sans-serif">Aa</p>
+        <p class="spec-head chrome" style="font-family:'Unbounded',sans-serif;font-size:1.15rem">Bandingkan, putuskan, jalan.</p>
+        <p class="spec-body" style="color:var(--muted)">Unbounded untuk momen krom satu-dua kata. Body Space Grotesk menjaga keterbacaan.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#EDEDF2;color:#23242B;border:1px solid #D9DBE4">Perak muda<span>#EDEDF2</span></div>
+        <div class="sw" style="background:#FF7AC6;color:#fff">Pink bubble<span>#FF7AC6</span></div>
+        <div class="sw" style="background:#5EE6E0;color:#23242B">Aqua bubble<span>#5EE6E0</span></div>
+        <div class="sw" style="background:#23242B;color:#fff">Tinta<span>#23242B</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone tilt rv"><div class="scr">
+        <h4 class="chrome" style="font-family:'Unbounded',sans-serif;font-size:1.05rem">BERANDA</h4><div class="stack">
+          <div class="mcard"><p class="t">Kota asal kamu</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard"><div class="rowline"><p class="t">KeluargaSabtu</p><span class="chip" style="background:#5EE6E0">kuliner</span></div>
+            <p class="s">4 orang — budget Rp800.000 — 2 destinasi</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div></div>
+      <div class="phone tilt rv"><div class="scr">
+        <h4 class="chrome" style="font-family:'Unbounded',sans-serif;font-size:1.05rem">BANDINGKAN</h4><div class="stack">
+          <div class="mcard" id="q9cardA"><div class="rowline"><p class="t">Kota Bandung</p><span class="amt">Rp128.000</span></div>
+            <div class="meter"><i style="--fill:.16"></i></div><p class="s">Sesuai budget. Sisa Rp672.000</p>
+            <span class="chip pickedtag" style="background:#FF7AC6;color:#fff;margin-top:.3rem">Terpilih</span></div>
+          <div class="mcard" id="q9cardB"><div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i style="--fill:.06"></i></div><p class="s">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip pickedtag" style="background:#FF7AC6;color:#fff;margin-top:.3rem">Terpilih</span></div>
+          <button class="btn pickbtn" type="button" data-card="q9cardA">Pilih Bandung</button>
+          <button class="btn ghost pickbtn" type="button" data-card="q9cardB">Pilih Cibodas</button>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Q10 HERBARIUM ===== -->
+  <section class="proposal q10" id="q10">
+    <div class="prop-head"><span class="badge">Q10</span><div>
+      <h2>Herbarium Botanical Plate</h2>
+      <p class="vibe">Pelat spesimen botani abad ke-19: kertas krem, serif italic untuk nama latin, cap arsip. Signature: <span class="sig">setiap destinasi diperlakukan sebagai spesimen terkatalog</span> dengan nomor arsip dan cap tersimpan.</p>
+    </div></div>
+    <div class="meta-grid">
+      <div class="panel"><h3>Tipografi — Cormorant Garamond</h3>
+        <p class="spec-aa" style="font-weight:600">Aa</p><p class="spec-head">Bandingkan destinasi, putuskan dalam 3 menit.</p>
+        <p class="spec-body">Serif klasik dengan italic untuk nama tempat. Terasa arsip dan abadi, paling “museum” dari semua arah.</p></div>
+      <div class="panel"><h3>Palet</h3><div class="swatches">
+        <div class="sw" style="background:#F3EDDC;color:#33402A;border:1px solid #D8CFAE">Kertas pelat<span>#F3EDDC</span></div>
+        <div class="sw" style="background:#5F7350;color:#fff">Pakuan<span>#5F7350</span></div>
+        <div class="sw" style="background:#33402A;color:#F3EDDC">Tinta daun<span>#33402A</span></div>
+        <div class="sw" style="background:#B4552D;color:#fff">Cap arsip<span>#B4552D</span></div>
+      </div></div>
+    </div>
+    <div class="screens">
+      <div class="phone rv"><div class="scr">
+        <h4 style="font-weight:700">Pelat I — Beranda</h4>
+        <svg viewBox="0 0 200 110" style="width:150px;height:auto;display:block;margin:.2rem auto .6rem" aria-hidden="true">
+          <path d="M100 104 C98 70 102 40 100 12" fill="none" stroke="#5F7350" stroke-width="3"/>
+          <path d="M100 84 C76 78 58 64 50 44 M100 84 C124 78 142 64 150 44 M100 62 C80 56 66 44 60 28 M100 62 C120 56 134 44 140 28 M100 42 C86 36 76 26 72 14 M100 42 C114 36 124 26 128 14" fill="none" stroke="#5F7350" stroke-width="2.5"/>
+        </svg>
+        <div class="stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="latin">Bogoria, Jawa Barat</p><p class="s">titik awal pengamatan</p></div>
+          <div class="mcard"><p class="t">KeluargaSabtu</p><p class="s">4 pengamat — budget Rp800.000</p></div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div></div>
+      <div class="phone rv"><div class="scr">
+        <h4 style="font-weight:700">Pelat II — Perbandingan spesimen</h4>
+        <div class="stack">
+          <div class="mcard" id="q10cardA">
+            <p class="s" style="margin:0">No. 001 — terpilih</p>
+            <div class="rowline"><p class="t latin" style="font-size:1.15rem">Bandungia kulineris</p><span class="amt">Rp128.000</span></div>
+            <p class="s">Kota Bandung — sisa budget Rp672.000</p>
+            <span class="stamp pickedtag" style="margin-top:.4rem">TERSIMPAN</span>
+          </div>
+          <div class="mcard" id="q10cardB">
+            <p class="s" style="margin:0">No. 002</p>
+            <div class="rowline"><p class="t latin" style="font-size:1.15rem">Cibodas manualis</p><span class="amt">Rp50.000</span></div>
+            <p class="s">Cibodas — sisa budget Rp750.000</p>
+            <span class="stamp pickedtag" style="margin-top:.4rem">TERSIMPAN</span>
+          </div>
+          <button class="btn pickbtn" type="button" data-card="q10cardA">Arsipkan sebagai pilihan</button>
+        </div>
+        <p class="small">Nama latin di sini ilustrasi suasana pelat; nama asli tetap ditampilkan pada produk jadi.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ===== Comparison ===== -->
+  <section class="shared" id="bandingkan">
+    <h2>Tabel perbandingan batch 2</h2>
+    <table>
+      <thead><tr><th>Arah</th><th>Suasana</th><th>Interaksi khas</th><th>Paling cocok untuk</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Q1 Aurora Glass</strong></td><td>Malam premium berkaca</td><td>Tilt 3D, aurora bergerak, glassmorphism</td><td>Dashboard “wow” dan demo pembuka</td></tr>
+        <tr><td><strong>Q2 Neo-Brutalist</strong></td><td>Poster jalanan lantang</td><td>Marquee, tombol bayangan keras</td><td>Keberanian dan daya ingat brand</td></tr>
+        <tr><td><strong>Q3 Retro 70an</strong></td><td>Groovy perjalanan darat lama</td><td>Sunburst berputar, angka menghitung</td><td>Keluarga Indonesia, nostalgia hangat</td></tr>
+        <tr><td><strong>Q4 Kyoto Zen</strong></td><td>Hening, washi, sumi</td><td>Enso menggambar, teks vertikal</td><td>Kontras tenang untuk formulir panjang</td></tr>
+        <tr><td><strong>Q5 Swiss Grid</strong></td><td>Ketat, grid, terukur</td><td>Slider budget langsung</td><td>Keterbacaan penguji dan data</td></tr>
+        <tr><td><strong>Q6 Neon Night Drive</strong></td><td>Asphalt dan neon</td><td>Rute menggambar + titik berjalan</td><td>Tema perjalanan dan jarak tempuh</td></tr>
+        <tr><td><strong>Q7 Watercolor Atlas</strong></td><td>Cat air di kertas peta</td><td>Blob melayang, catatan tulis tangan</td><td>Explore yang puitis dan personal</td></tr>
+        <tr><td><strong>Q8 Bauhaus</strong></td><td>Komposisi bentuk primer</td><td>Bentuk dapat diketuk berganti warna</td><td>Identitas grafis yang sangat khas</td></tr>
+        <tr><td><strong>Q9 Y2K Chrome</strong></td><td>Krom dan gelembung</td><td>Teks krom, bubble melayang, tilt</td><td>Audiens muda dan media sosial</td></tr>
+        <tr><td><strong>Q10 Herbarium</strong></td><td>Pelat botani arsip</td><td>Cap tersimpan, katalog spesimen</td><td>Itinerary sebagai dokumen abadi</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--page-muted);margin:1rem 0 0">Batch 1 yang lebih tenang ada di <a href="BandingJalan-Moodboard.html">BandingJalan-Moodboard.html</a>. Sampai saat ini ada 14 arah di meja.</p>
+  </section>
+
+  <footer>
+    <p><strong>Cara memilih:</strong> sebut nomor (mis. “Q6”, “campur Q5 untuk compare dan Q1 untuk dashboard”), atau minta variasi lanjutan dari satu arah (mis. Q1 versi terang, Q2 dengan kartu tiket).</p>
+    <p>Referensi yang dipakai: tipografi Swiss International dan Bauhaus; glassmorphism dan aurora blobs pada produk konsumen gelap; neo-brutalisme web modern; palet perjalanan darat 1970an; estetika washi dan enso; chrome Y2K; pelat herbarium histories. Tidak ada foto; semua permukaan dibuat dengan CSS dan SVG.</p>
+  </footer>
+
+</div>
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  /* reveal on view */
+  var rvEls = document.querySelectorAll(".rv");
+  var enso = document.getElementById("ensoQ4");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("inview"); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.25});
+    rvEls.forEach(function(el){ io.observe(el); });
+    if (enso) {
+      var io2 = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) { enso.classList.add("inview"); io2.disconnect(); } });
+      }, {threshold: 0.4});
+      io2.observe(enso);
+    }
+  } else {
+    rvEls.forEach(function(el){ el.classList.add("inview"); });
+    if (enso) enso.classList.add("inview");
+  }
+
+  /* count-up rupiah */
+  function fmt(n){ return "Rp" + Math.round(n).toLocaleString("id-ID"); }
+  var counters = document.querySelectorAll("[data-count]");
+  function runCount(el){
+    var target = parseFloat(el.getAttribute("data-count"));
+    if (reduced) { el.textContent = fmt(target); return; }
+    var start = null, dur = 1100;
+    function step(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ("IntersectionObserver" in window) {
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting) { runCount(e.target); cio.unobserve(e.target); } });
+    }, {threshold: 0.5});
+    counters.forEach(function(el){ cio.observe(el); });
+  } else { counters.forEach(runCount); }
+
+  /* pick-to-select inside a phone */
+  document.querySelectorAll(".pickbtn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var card = document.getElementById(btn.getAttribute("data-card"));
+      if (!card) return;
+      var phone = card.closest(".scr");
+      if (phone) phone.querySelectorAll(".picked").forEach(function(c){ c.classList.remove("picked"); });
+      card.classList.add("picked");
+    });
+  });
+
+  /* 3D tilt phones */
+  if (finePointer && !reduced) {
+    document.querySelectorAll(".phone.tilt").forEach(function(ph){
+      ph.addEventListener("pointermove", function(ev){
+        var r = ph.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width - 0.5;
+        var py = (ev.clientY - r.top) / r.height - 0.5;
+        ph.style.transform = "perspective(900px) rotateY(" + (px * 12).toFixed(2) + "deg) rotateX(" + (-py * 10).toFixed(2) + "deg)";
+      });
+      ph.addEventListener("pointerleave", function(){ ph.style.transform = ""; });
+    });
+  }
+
+  /* Swiss budget slider */
+  var range = document.getElementById("budgetRange");
+  if (range) {
+    var spent = document.getElementById("swissSpent");
+    var left = document.getElementById("swissLeft");
+    var meter = document.getElementById("swissMeter");
+    var BUDGET = 800000;
+    function sync(){
+      var v = parseInt(range.value, 10);
+      spent.textContent = fmt(v);
+      var rem = BUDGET - v;
+      left.textContent = fmt(rem);
+      left.style.color = rem < 0 ? "#E30613" : "";
+      meter.style.setProperty("--fill", Math.max(0, Math.min(v / BUDGET, 1)));
+    }
+    range.addEventListener("input", sync);
+    sync();
+  }
+
+  /* Bauhaus shape color cycling */
+  var bauhaus = ["#D0342C", "#1D4E9E", "#F2C230", "#1A1A1A", "#5F7350"];
+  document.querySelectorAll(".q8 .shape").forEach(function(s){
+    s.addEventListener("click", function(){
+      var cur = s.style.background;
+      var idx = bauhaus.indexOf(cur.toUpperCase());
+      var next = bauhaus[(idx + 1) % bauhaus.length] || bauhaus[0];
+      s.style.background = next;
+      s.style.transition = reduced ? "none" : "background .3s ease";
+    });
+  });
+
+  /* Neon route travelling dot */
+  var path = document.getElementById("routePath");
+  var dot = document.getElementById("routeDot");
+  if (path && dot && !reduced) {
+    var len = path.getTotalLength();
+    var t0 = null;
+    function tick(ts){
+      if (!t0) t0 = ts;
+      var p = ((ts - t0) / 5200) % 1;
+      var pt = path.getPointAtLength(p * len);
+      dot.setAttribute("cx", pt.x);
+      dot.setAttribute("cy", pt.y);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

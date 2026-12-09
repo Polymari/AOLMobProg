@@ -1,0 +1,245 @@
+package com.bandingjalan.app.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bandingjalan.app.AppContainer
+import com.bandingjalan.app.data.PresetDestination
+import com.bandingjalan.app.data.api.dto.GeocodingPlace
+import com.bandingjalan.app.data.db.TripGroupEntity
+import com.bandingjalan.app.domain.hasDuplicateName
+import kotlinx.coroutines.launch
+
+/** What the user tapped "Tambah ke trip" on, pending a trip pick. */
+private sealed interface PendingAdd {
+    val displayName: String
+
+    data class Preset(val preset: PresetDestination) : PendingAdd {
+        override val displayName: String get() = preset.name
+    }
+
+    data class Place(val place: GeocodingPlace) : PendingAdd {
+        override val displayName: String get() = place.name.orEmpty()
+    }
+}
+
+/**
+ * Explore (FA-FR-04): geocoding search + presets grouped by tag. Every item
+ * adds via "Tambah ke trip" → trip picker sheet (groups list; empty state
+ * prompts group creation). Duplicate names warn first (FR-16).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExploreScreen(
+    container: AppContainer,
+    onBack: () -> Unit,
+    onCreateGroup: () -> Unit,
+) {
+    val viewModel: ExploreViewModel = viewModel(
+        factory = SimpleViewModelFactory {
+            ExploreViewModel(container.tripGroupRepository, container.candidateRepository)
+        },
+    )
+    val groups by viewModel.groups.collectAsState()
+    val results by viewModel.searchResults.collectAsState()
+    val searching by viewModel.searching.collectAsState()
+    val busy by viewModel.busy.collectAsState()
+    val message by viewModel.message.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    var query by remember { mutableStateOf("") }
+    var pending by remember { mutableStateOf<PendingAdd?>(null) }
+    var sheetOpen by remember { mutableStateOf(false) }
+    var duplicateName by remember { mutableStateOf<String?>(null) }
+    var duplicateGroup by remember { mutableStateOf<TripGroupEntity?>(null) }
+
+    fun executeAdd(group: TripGroupEntity) {
+        when (val item = pending) {
+            is PendingAdd.Preset -> viewModel.addPreset(group.id, item.preset)
+            is PendingAdd.Place -> viewModel.addPlace(group.id, item.place)
+            null -> Unit
+        }
+        pending = null
+        sheetOpen = false
+    }
+
+    fun pickGroup(group: TripGroupEntity) {
+        val item = pending ?: return
+        scope.launch {
+            val names = viewModel.candidateNames(group.id)
+            if (hasDuplicateName(names, item.displayName)) {
+                duplicateName = item.displayName
+                duplicateGroup = group
+                sheetOpen = false
+            } else {
+                executeAdd(group)
+            }
+        }
+    }
+
+    Scaffold(topBar = { ScreenTopBar("Jelajahi", onBack) }) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
+        ) {
+            item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text("Cari destinasi (mis. Bandung)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row {
+                    OutlinedButton(
+                        onClick = { viewModel.search(query) },
+                        enabled = !searching && query.isNotBlank(),
+                    ) { Text("Cari") }
+                    if (searching) {
+                        CircularProgressIndicator(modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
+                results.forEach { place ->
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = listOfNotNull(place.name, place.admin1, place.country)
+                                    .joinToString(" — "),
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    pending = PendingAdd.Place(place)
+                                    sheetOpen = true
+                                },
+                                enabled = !busy,
+                            ) { Text("Tambah ke trip") }
+                        }
+                    }
+                }
+                ErrorMessage(message)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            // ---- Preset catalog grouped by primary tag ----
+            viewModel.presetGroups.forEach { (tag, presets) ->
+                item { SectionTitle(tag) }
+                items(presets.size) { index ->
+                    val preset = presets[index]
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(preset.name, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                preset.admin1,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    pending = PendingAdd.Preset(preset)
+                                    sheetOpen = true
+                                },
+                                enabled = !busy,
+                            ) { Text("Tambah ke trip") }
+                        }
+                    }
+                }
+            }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
+        }
+    }
+
+    // ---- Trip picker sheet ----
+    if (sheetOpen) {
+        val sheetState = rememberModalBottomSheetState()
+        ModalBottomSheet(
+            onDismissRequest = { sheetOpen = false },
+            sheetState = sheetState,
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text("Tambah ke trip", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                if (groups.isEmpty()) {
+                    Text("Belum ada trip. Buat trip dulu untuk menambahkan destinasi.")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            sheetOpen = false
+                            onCreateGroup()
+                        },
+                    ) { Text("Buat trip baru") }
+                } else {
+                    groups.forEach { group ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(group.name, style = MaterialTheme.typography.titleSmall)
+                                TextButton(onClick = { pickGroup(group) }) { Text("Tambahkan ke sini") }
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+
+    // ---- FR-16 duplicate warning (warn, never block) ----
+    val dupName = duplicateName
+    val dupGroup = duplicateGroup
+    if (dupName != null && dupGroup != null) {
+        AlertDialog(
+            onDismissRequest = {
+                duplicateName = null
+                duplicateGroup = null
+                pending = null
+            },
+            title = { Text("Destinasi sudah ada") },
+            text = { Text("\"$dupName\" sudah ada di \"${dupGroup.name}\". Tetap tambah salinan lain?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        duplicateName = null
+                        duplicateGroup = null
+                        executeAdd(dupGroup)
+                    },
+                ) { Text("Tetap tambah") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        duplicateName = null
+                        duplicateGroup = null
+                        pending = null
+                    },
+                ) { Text("Batal") }
+            },
+        )
+    }
+}

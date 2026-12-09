@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BandingJalan — Mood board interaktif 14 arah</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fraunces:wght@600;700&family=Outfit:wght@500;700;800&family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&family=Archivo:wght@800;900&family=JetBrains+Mono:wght@500;700&family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · moodboard interaktif 14 arah BandingJalan (eksplorasi arah, bukan halaman produk) · genre editorial
+   critique: playground live dengan token per proposal, satu signature per arah, animasi hanya transform/opacity/width-meter yang diminta pengguna
+   waive: bingkai layar adalah mock konten aplikasi; scramble papan keberangkatan dimatikan pada reduced-motion */
+:root{
+  --page-bg:#F5F3EE; --page-ink:#23231F; --page-muted:#6B6A63; --page-card:#FFFFFF; --page-line:#E3DFD3;
+  --accent:#0E6B5C; --radius-page:16px; --measure:1220px;
+}
+html,body{overflow-x:clip;background:var(--page-bg);color:var(--page-ink);margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.js .rv{opacity:0;transform:translateY(18px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+
+.wrap{max-width:var(--measure);margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:2.1rem;line-height:1.2;margin:0 0 .5rem;overflow-wrap:break-word}
+.lede{color:var(--page-muted);max-width:46rem;margin:0 0 2rem}
+h2{font-size:1.45rem;margin:0 0 .4rem;overflow-wrap:break-word}
+.sub{color:var(--page-muted);margin:0 0 1.2rem;max-width:42rem}
+
+/* ---------- Playground ---------- */
+.lab{display:grid;grid-template-columns:1fr;gap:2rem;margin:0 0 3.5rem}
+@media(min-width:960px){ .lab{grid-template-columns:1.05fr .95fr} }
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+.chips button{background:var(--page-card);border:1px solid var(--page-line);border-radius:999px;padding:.45rem .85rem;font-weight:700;font-size:.85rem;cursor:pointer}
+.chips button:hover{border-color:var(--page-ink)}
+.chips button.sel{background:var(--page-ink);color:#fff;border-color:var(--page-ink)}
+.swrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.swrow button{border:1px solid var(--page-line);border-radius:10px;padding:.5rem .7rem;font-size:.78rem;font-weight:700;cursor:pointer;color:#fff;min-width:104px;text-align:left}
+.swrow button span{display:block;font-weight:500;opacity:.85}
+.pgname{font-size:1.15rem;font-weight:800;margin:0 0 .2rem}
+.pgdesc{color:var(--page-muted);margin:0 0 1rem;font-size:.95rem}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem}
+.filters button{background:transparent;border:1px solid var(--page-line);border-radius:999px;padding:.4rem .85rem;font-weight:700;font-size:.85rem;cursor:pointer}
+.filters button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.hint{color:var(--page-muted);font-size:.85rem;margin:.8rem 0 0}
+
+/* themed phone (tokens set by JS) */
+.phone{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:34px;padding:.65rem;box-shadow:0 14px 34px rgba(20,30,25,.14);transition:background .5s ease,color .5s ease;max-width:380px;margin:0 auto;width:100%}
+.scr{background:var(--bg,#fff);border-radius:26px;padding:1rem;min-height:470px;color:var(--ink,#111);font-family:var(--font,inherit)}
+.scr h4{margin:.2rem 0 .8rem;font-family:var(--display,var(--font));font-weight:var(--whead,800);font-size:var(--hsize,1.05rem);letter-spacing:var(--htrack,normal);line-height:1.25}
+.stack{display:flex;flex-direction:column;gap:.7rem}
+.mcard{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:var(--radius,18px);padding:.85rem 1rem}
+.mcard .t{font-family:var(--display,var(--font));font-weight:var(--whead,800);margin:0}
+.specimen{display:flex;align-items:center;gap:.8rem;margin:0 0 .95rem;border-bottom:1px dashed var(--line,#ddd);padding-bottom:.7rem}
+.specimen .aa{font-family:var(--display,var(--font));font-weight:var(--whead,800);font-size:2.6rem;line-height:1}
+.specimen .sample{font-family:var(--display,var(--font));font-weight:var(--whead,800);font-size:1.02rem;line-height:1.3;display:block}
+.specimen .fn{font-size:.75rem;color:var(--muted,#666);font-weight:700}
+.mcard .s{color:var(--muted,#666);font-size:.85rem;margin:.15rem 0 0}
+.rowline{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem}
+.amt{font-family:var(--display,var(--font));font-weight:var(--whead,800);white-space:nowrap}
+.chip{display:inline-block;background:var(--soft,#eee);color:var(--ink,#111);border-radius:999px;padding:.18rem .65rem;font-size:.78rem;font-weight:700}
+.chip.hot{background:var(--cta,#111);color:#fff}
+.btn{display:block;text-align:center;background:var(--cta,#111);color:#fff;font-family:var(--display,var(--font));font-weight:var(--whead,800);border-radius:999px;padding:.7rem 1rem;border:0;width:100%;cursor:pointer}
+.meter{height:12px;border-radius:999px;background:var(--soft,#eee);overflow:hidden;margin:.45rem 0 .3rem}
+.meter i{display:block;height:100%;width:0;background:var(--primary,#111);border-radius:999px;transition:width 1s ease}
+.tabbar{display:flex;justify-content:space-between;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:999px;padding:.55rem .9rem;margin-top:1rem;font-size:.78rem;font-weight:700;color:var(--muted,#666)}
+.tabbar .on{color:var(--primary,#111)}
+.tabs{display:flex;gap:.4rem;margin:0 0 .9rem}
+.tabs button{border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--muted,#666);border-radius:999px;padding:.35rem .8rem;font-weight:700;font-size:.82rem;cursor:pointer}
+.tabs button.sel{background:var(--primary,#111);color:var(--card,#fff);border-color:var(--primary,#111)}
+.ticket{border:1px solid var(--line,#ddd);border-radius:var(--radius,18px);overflow:hidden;background:var(--card,#fff)}
+.ticket-top{padding:1rem 1.1rem .7rem}
+.perf{border-top:2px dashed var(--line,#ddd);margin:0 1.1rem}
+.ticket-bot{padding:.7rem 1.1rem 1rem}
+.note{color:var(--muted,#666);font-size:.8rem}
+.hidden{display:none!important}
+.tilt{transform-style:preserve-3d;will-change:transform}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,200%);background:var(--page-ink);color:#fff;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.9rem;transition:transform .35s ease;z-index:50}
+.toast.show{transform:translate(-50%,0)}
+
+/* ---------- Gallery cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.4rem}
+.card{border-radius:22px;border:1px solid var(--page-line);padding:1.2rem;background:var(--c-bg,#fff);color:var(--c-ink,#111);font-family:var(--c-font,inherit);position:relative}
+.card.hide{display:none}
+.card h3{margin:0 0 .3rem;font-size:1.12rem;line-height:1.3;font-family:var(--c-display,var(--c-font));font-weight:var(--c-whead,800)}
+.card .vibe{margin:0 0 .8rem;font-size:.92rem;opacity:.82}
+.card .meta{font-size:.82rem;font-weight:700;margin:0 0 .8rem}
+.palette{display:flex;gap:.4rem;margin:0 0 .9rem}
+.palette button{flex:1;height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.12);cursor:pointer;color:#fff;font-size:.62rem;font-weight:700;padding:0 .2rem}
+.palette button.darktext{color:#222}
+.mini{border-radius:16px;min-height:170px;padding:.9rem;overflow:hidden;position:relative}
+.mini .mt{font-weight:800;margin:0 0 .25rem}
+.mini .ms{font-size:.82rem;opacity:.75;margin:0}
+.mini .mcard{background:var(--c-card,#fff);border:1px solid var(--c-line,#ddd);border-radius:14px;padding:.7rem .85rem;margin-top:.6rem;color:var(--c-ink,#111)}
+.apply{margin-top:.9rem;width:100%;background:var(--c-ink,#111);color:var(--c-bg,#fff);border:0;border-radius:999px;padding:.6rem 1rem;font-weight:800;cursor:pointer}
+.apply:hover{opacity:.88}
+.moodtag{position:absolute;top:1rem;right:1rem;font-size:.72rem;font-weight:800;border:1px solid currentColor;border-radius:999px;padding:.15rem .6rem;opacity:.75}
+
+/* signature bits */
+.route-path{stroke-dasharray:6 5}
+.disc{width:86px;height:86px;border-radius:50%;background:#211713;border:3px solid #3B2A20;position:relative;margin:.4rem 0}
+.disc::after{content:"";position:absolute;inset:29px;border-radius:50%;background:#C75B26}
+.disc.spin{animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flipwrap{perspective:700px}
+.flipinner{position:relative;transition:transform .7s ease;transform-style:preserve-3d}
+.flipinner.flipped{transform:rotateY(180deg)}
+.flipside{backface-visibility:hidden}
+.flipside.back{position:absolute;inset:0;transform:rotateY(180deg)}
+.board{background:#171A1F;color:#F5B544;border-radius:14px;padding:.8rem 1rem;font-family:"JetBrains Mono",monospace}
+.board .brow{display:flex;justify-content:space-between;font-size:.85rem;padding:.28rem 0;border-bottom:1px solid #2A2E36}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:8px;padding:.1rem .5rem;font-weight:900;transform:rotate(-6deg)}
+.riso{position:relative;font-weight:700}
+.riso::before{content:attr(data-text);position:absolute;left:4px;top:3px;color:#FF5A26;z-index:-1}
+.riso::after{content:attr(data-text);position:absolute;left:-3px;top:-2px;color:#136A6A;opacity:.75;z-index:-2}
+.tl{border-left:3px solid var(--c-soft,#ddd);margin:.5rem 0 .3rem .4rem;padding-left:1.1rem;display:flex;flex-direction:column;gap:.85rem}
+.tl .ev{position:relative}
+.tl .ev::before{content:"";position:absolute;left:-1.42rem;top:.3rem;width:12px;height:12px;border-radius:50%;background:var(--c-cta,#111);border:2px solid var(--c-card,#fff)}
+.tl time{font-size:.78rem;font-weight:700;opacity:.65}
+.tl p{margin:.05rem 0 0;font-weight:700;font-size:.92rem}
+.blob{position:absolute;border-radius:50%;filter:blur(26px);opacity:.55}
+.glass{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:.75rem .9rem;backdrop-filter:blur(6px);position:relative}
+.neon{border:2px solid #FF5C7A;border-radius:14px;padding:.8rem 1rem;transition:box-shadow .3s ease}
+.neon:hover{box-shadow:0 0 18px #FF5C7A,0 0 42px rgba(255,176,77,.5)}
+.hard{border:3px solid #141414;box-shadow:7px 7px 0 #141414;background:#fff;color:#141414;border-radius:10px;padding:.8rem 1rem}
+.outline-txt{font-family:"Archivo",sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px #141414}
+.timetable .tr{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding:.4rem 0;font-weight:700}
+.timetable .big{font-size:1.5rem;font-weight:800}
+.motif{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 4 L44 24 L24 44 L4 24 Z' fill='none' stroke='%23C99A2C' stroke-width='2'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23A84B2A'/%3E%3C/svg%3E");background-size:48px;height:52px;border-radius:10px;border:1px solid #E7D9BE}
+.plate{background:#fff;border:1px solid #D9CFB8;border-radius:6px;padding:.8rem 1rem;color:#33412E}
+.plate dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:.5rem 0 0;font-size:.82rem}
+.plate dt{color:#8A7A5C;font-weight:700}
+.plate dd{margin:0;font-weight:700}
+.steps{display:flex;flex-direction:column;gap:.5rem}
+.step{display:flex;justify-content:space-between;background:var(--c-card,#fff);border:1px solid var(--c-line,#ddd);border-radius:999px;padding:.5rem 1rem;font-weight:700;font-size:.9rem}
+.step .st{font-size:.78rem;opacity:.65;font-weight:600}
+.explore-row{display:flex;justify-content:space-between;align-items:baseline;padding:.6rem .1rem;border-bottom:1px solid var(--c-line,#ddd)}
+.explore-row .pl{font-family:"Fraunces",serif;font-size:1.2rem;font-weight:700}
+.explore-row .rg{font-size:.8rem;opacity:.65}
+
+section.shared{background:var(--page-card);border:1px solid var(--page-line);border-radius:24px;padding:1.75rem 1.5rem;margin:3rem 0 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.6rem .55rem;border-bottom:1px solid var(--page-line);vertical-align:top}
+footer{color:var(--page-muted);font-size:.88rem;max-width:46rem;margin-top:2.5rem}
+footer p{margin:.4rem 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>BandingJalan — mood board interaktif</h1>
+<p class="lede">Empat belas arah brand. Klik kartu mana pun untuk menerapkannya ke playground, klik swatch warna untuk menyalin hex, dan gerakkan kursor di atas telepon untuk kemiringan 3D. Semua angka adalah data sesi uji aplikasi sendiri.</p>
+
+<h2>Playground langsung</h2>
+<p class="sub">Satu layar yang berubah total mengikuti token proposal terpilih: warna, font, radius, dan gaya tombol.</p>
+<div class="lab">
+  <div>
+    <div class="chips" id="chips" role="group" aria-label="Pilih proposal"></div>
+    <p class="pgname" id="pgName"></p>
+    <p class="pgdesc" id="pgDesc"></p>
+    <div class="swrow" id="pgSwatches" aria-label="Palet proposal terpilih"></div>
+    <p style="font-weight:800;margin:.4rem 0 .5rem">Filter suasana galeri</p>
+    <div class="filters" id="filters">
+      <button data-f="all" class="sel">Semua</button>
+      <button data-f="tenang">Tenang</button>
+      <button data-f="rapi">Rapi</button>
+      <button data-f="berani">Berani</button>
+      <button data-f="hangat">Hangat</button>
+      <button data-f="gelap">Gelap</button>
+    </div>
+    <p class="hint">Interaksi di galeri bawah: putar rute, balik kartu herbarium, putar vinyl, acak papan keberangkatan, hover kartu neon dan riso.</p>
+  </div>
+  <div class="phone tilt" id="playPhone">
+    <div class="scr">
+      <div class="specimen"><span class="aa">Aa</span><span><span class="sample">Bandingkan destinasi</span><span class="fn" id="pgFontName"></span></span></div>
+      <div class="tabs" role="tablist" aria-label="Layar playground">
+        <button data-tab="home" class="sel">Beranda</button>
+        <button data-tab="compare">Bandingkan</button>
+        <button data-tab="ticket">Tiket</button>
+      </div>
+      <div id="tab-home">
+        <h4>Beranda</h4>
+        <div class="stack">
+          <div class="mcard"><p class="t">Kota asal</p><p class="s">Kota Bogor — Jawa Barat</p></div>
+          <div class="mcard"><p class="t">Profil kendaraan</p><p class="s">12,0 km/L — bensin Rp10.000/L</p></div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">KeluargaSabtu</p><span class="chip">kuliner</span></div>
+            <p class="s">4 orang — budget Rp800.000</p>
+          </div>
+          <button class="btn" type="button">Trip baru</button>
+        </div>
+      </div>
+      <div id="tab-compare" class="hidden">
+        <h4>Bandingkan destinasi</h4>
+        <div class="stack">
+          <div class="mcard">
+            <div class="rowline"><p class="t">Kota Bandung</p><span class="amt" id="countAmt">Rp0</span></div>
+            <div class="meter"><i data-w="16"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp672.000</p>
+            <span class="chip hot">Cocok 100%</span>
+          </div>
+          <div class="mcard">
+            <div class="rowline"><p class="t">CibodasManual</p><span class="amt">Rp50.000</span></div>
+            <div class="meter"><i data-w="6"></i></div>
+            <p class="s">Sesuai budget. Sisa Rp750.000</p>
+            <span class="chip">Cocok 0%</span>
+          </div>
+          <button class="btn" type="button">Pilih ini</button>
+        </div>
+      </div>
+      <div id="tab-ticket" class="hidden">
+        <h4>Itinerary pilihan</h4>
+        <div class="ticket">
+          <div class="ticket-top"><p class="t" style="font-weight:800;font-size:1.1rem;margin:0">Kota Bandung</p><p class="s" style="color:var(--muted);font-size:.85rem;margin:.2rem 0 0">13 Des 2026 — dari Kota Bogor</p></div>
+          <div class="perf"></div>
+          <div class="ticket-bot">
+            <div class="rowline"><span>Bensin (perkiraan)</span><span class="amt">Rp103.000</span></div>
+            <div class="rowline"><span>Farmhouse Lembang</span><span class="amt">Rp25.000</span></div>
+            <div class="rowline" style="margin-top:.5rem;border-top:1px solid var(--line);padding-top:.5rem"><span style="font-weight:800">Total</span><span class="amt">Rp128.000</span></div>
+            <p class="note">123,6 km — 1 j 33 mnt tanpa macet</p>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on">Beranda</span><span>Jelajah</span><span>Riwayat</span><span>Profil</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>Galeri 14 arah</h2>
+<p class="sub">Asli nomor 1–4 dari mood board pertama, lalu sepuluh arah baru nomor 5–14.</p>
+<div class="grid" id="grid"></div>
+
+<section class="shared rv">
+  <h2>Tabel perbandingan</h2>
+  <table>
+    <thead><tr><th>#</th><th>Proposal</th><th>Suasana</th><th>Tipografi</th><th>Signature</th></tr></thead>
+    <tbody id="matrix"></tbody>
+  </table>
+</section>
+
+<footer>
+  <p><strong>Cara memilih:</strong> klik “Terapkan” pada kartu, lalu putar tab Beranda / Bandingkan / Tiket di playground. Sebut nomornya, atau campuran seperti “5 untuk peta, 1 untuk tiket”.</p>
+  <p>Riset: Wanderlog, Polarsteps, pola tiket boarding pass, survei topografi, papan keberangkatan bandara, label specimen herbarium, cetak risograph, dan papan vinyl roadtrip. Tidak ada foto; semua permukaan dibuat dari token warna dan tipografi.</p>
+  <p>Gerakan dihormati dari sistem: bila <em>prefers-reduced-motion</em> aktif, animasi mati dan saldo langsung tampil penuh.</p>
+</footer>
+</div>
+<div class="toast" id="toast">Hex tersalin</div>
+
+<script>
+const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+/* token sets: bg ink primary cta card soft muted line radius font */
+const THEMES = [
+ {n:"1 Nusantara Modern", mood:"hangat rapi", type:"Plus Jakarta Sans", desc:"Teal + koral di atas krem. Tiket perforasi untuk itinerary.", vars:{bg:"#FFF9F0",ink:"#173F35",primary:"#0E6B5C",cta:"#FF7A45",card:"#FFFFFF",soft:"#E3F0EB",muted:"#5F7A72",line:"#E7DFCE",radius:"18px",font:"'Plus Jakarta Sans',sans-serif"}, hexes:[["Teal utama","#0E6B5C",1],["Koral CTA","#FF7A45",1],["Krem","#FFF9F0",0],["Tinta","#173F35",1]]},
+ {n:"2 Editorial Journal", mood:"tenang", type:"Fraunces + Jakarta Sans", desc:"Kertas, navy, oranye terbakar. Judul serif ala majalah.", vars:{bg:"#FAF6EF",ink:"#1C2B3A",primary:"#1C2B3A",cta:"#D96C33",card:"#FFFFFF",soft:"#EFE7D7",muted:"#68707A",line:"#E5DCCB",radius:"8px",font:"'Plus Jakarta Sans',sans-serif"}, hexes:[["Navy tinta","#1C2B3A",1],["Oranye terbakar","#D96C33",1],["Kertas","#FAF6EF",0],["Sage","#8FA58B",1]]},
+ {n:"3 Playful Weekend", mood:"berani hangat", type:"Outfit", desc:"Daun, kuning, karang. Meter budget dan tracker kesiapan.", vars:{bg:"#F2F7EE",ink:"#17301F",primary:"#2FA84F",cta:"#FF6B5B",card:"#FFFFFF",soft:"#FFF3C4",muted:"#5C7563",line:"#D8E6CF",radius:"24px",font:"'Outfit',sans-serif"}, hexes:[["Daun","#2FA84F",1],["Kuning","#FFC531",0],["Karang","#FF6B5B",1],["Langit pucat","#F2F7EE",0]]},
+ {n:"4 Calm Alam Minimal", mood:"tenang", type:"Manrope", desc:"Pinus, sage, pasir. Itinerary garis waktu jurnal.", vars:{bg:"#F4EFE6",ink:"#22392F",primary:"#234236",cta:"#C96F4A",card:"#FFFCF6",soft:"#E4E9DA",muted:"#6E7F74",line:"#E0D8C6",radius:"20px",font:"'Manrope',sans-serif"}, hexes:[["Pinus","#234236",1],["Sage","#7A9B76",1],["Pasir","#F4EFE6",0],["Tanah liat","#C96F4A",1]]},
+ {n:"5 Topographic Survey", mood:"rapi tenang", type:"Space Grotesk + Mono", desc:"Peta kontur dan penanda survei. Rute Bogor→Bandung digambar sebagai garis putus.", vars:{bg:"#F3EFE3",ink:"#17352E",primary:"#2E6B54",cta:"#E4572E",card:"#FBF8EF",soft:"#E4DFC8",muted:"#6B705C",line:"#D8D2B8",radius:"10px",font:"'Space Grotesk',sans-serif"}, hexes:[["Penanda","#E4572E",1],["Hutan","#2E6B54",1],["Kertas peta","#F3EFE3",0],["Tinta survei","#17352E",1]]},
+ {n:"6 Batik Coral", mood:"hangat", type:"Plus Jakarta Sans 800", desc:"Motif batik geometris, indigo lilin, emas dan bata. Pita pola di kepala layar.", vars:{bg:"#FBF3E4",ink:"#33241A",primary:"#2B3A67",cta:"#A84B2A",card:"#FFFDF6",soft:"#F1E3C2",muted:"#7A6552",line:"#E7D9BE",radius:"14px",font:"'Plus Jakarta Sans',sans-serif"}, hexes:[["Indigo","#2B3A67",1],["Bata","#A84B2A",1],["Emas","#C99A2C",0],["Akar","#33241A",1]]},
+ {n:"7 Pasar Malam Neon", mood:"gelap berani", type:"Outfit", desc:"Papan nama pasar malam: gelap, neon koral dan tosca menyala saat hover.", vars:{bg:"#14181D",ink:"#F2EDE3",primary:"#39D0C4",cta:"#FF5C7A",card:"#1D232B",soft:"#2A323C",muted:"#9AA3AD",line:"#333B47",radius:"16px",font:"'Outfit',sans-serif"}, hexes:[["Neon koral","#FF5C7A",1],["Tosca neon","#39D0C4",1],["Arang","#14181D",1],["Amber","#FFB84D",0]]},
+ {n:"8 Swiss Transit", mood:"rapi", type:"Inter", desc:"Jadwal kereta: angka besar, garis tegas, kuning sinyal. Itinerary sebagai timetable.", vars:{bg:"#FFFFFF",ink:"#111111",primary:"#111111",cta:"#E30613",card:"#FFFFFF",soft:"#F2F2F2",muted:"#5A5A5A",line:"#111111",radius:"4px",font:"'Inter',sans-serif"}, hexes:[["Hitam","#111111",1],["Kuning sinyal","#FFD200",0],["Merah","#E30613",1],["Putih","#FFFFFF",0]]},
+ {n:"9 Risograph Print", mood:"berani hangat", type:"Space Grotesk", desc:"Cetak riso dengan salah daftar warna yang disengaja: teal dan oranye fluor saling geser.", vars:{bg:"#F7F1E3",ink:"#22333B",primary:"#136A6A",cta:"#FF5A26",card:"#FFFDF4",soft:"#F3E5C8",muted:"#6E6A5E",line:"#E2D5BC",radius:"12px",font:"'Space Grotesk',sans-serif"}, hexes:[["Teal riso","#136A6A",1],["Oranye fluor","#FF5A26",1],["Kertas pasar","#F7F1E3",0],["Tinta","#22333B",1]]},
+ {n:"10 Botanical Herbarium", mood:"tenang rapi", type:"Fraunces + Manrope", desc:"Label specimen museum: nomor plate, asal, jarak, catatan. Kartu bisa dibalik.", vars:{bg:"#FBF7EE",ink:"#33412E",primary:"#4A6741",cta:"#B26E4B",card:"#FFFFFF",soft:"#ECEAD8",muted:"#8A7A5C",line:"#D9CFB8",radius:"6px",font:"'Manrope',sans-serif"}, hexes:[["Daun","#4A6741",1],["Tanah liat","#B26E4B",1],["Kertas specimen","#FBF7EE",0],["Tinta daun","#33412E",1]]},
+ {n:"11 Brutalist Postcard", mood:"berani", type:"Archivo 900", desc:"Kartu pos kasar: border tebal, bayangan keras, stempel miring, huruf outline.", vars:{bg:"#FFF6E9",ink:"#141414",primary:"#2440FF",cta:"#FF4D00",card:"#FFFFFF",soft:"#FFC700",muted:"#5C554B",line:"#141414",radius:"10px",font:"'Archivo',sans-serif"}, hexes:[["Biru pos","#2440FF",1],["Oranye pos","#FF4D00",1],["Kuning perangko","#FFC700",0],["Hitam","#141414",1]]},
+ {n:"12 Glass Lake", mood:"gelap tenang", type:"Manrope", desc:"Kartu kaca di atas danau hijau pekat. Blob solid blur bergerak mengikuti kursor.", vars:{bg:"#0C3B36",ink:"#EAF4EE",primary:"#7FE0C3",cta:"#FFC98A",card:"#134A43",soft:"#1D5A50",muted:"#9DB8AC",line:"#2A6A5F",radius:"20px",font:"'Manrope',sans-serif"}, hexes:[["Danau dalam","#0C3B36",1],["Mint kaca","#7FE0C3",0],["Amber muda","#FFC98A",0],["Kartu danau","#134A43",1]]},
+ {n:"13 Roadtrip Mixtape", mood:"hangat", type:"Bricolage Grotesque", desc:"Itinerary sebagai daftar lagu Side A. Piringan vinyl berputar saat ditekan.", vars:{bg:"#F6EAD8",ink:"#3B2417",primary:"#C75B26",cta:"#2E5E4E",card:"#FFF9EE",soft:"#F0DEC2",muted:"#8A6F57",line:"#E2CCA6",radius:"16px",font:"'Bricolage Grotesque',sans-serif"}, hexes:[["Oranye kaset","#C75B26",1],["Vinyl","#211713",1],["Krem kaset","#F6EAD8",0],["Hijau trek","#2E5E4E",1]]},
+ {n:"14 Departure Board", mood:"gelap rapi", type:"JetBrains Mono + Jakarta", desc:"Papan keberangkatan bandara: kode BDO, status TERPILIH, teks berganti ala split-flap.", vars:{bg:"#101216",ink:"#F5EFE0",primary:"#F5B544",cta:"#F5B544",card:"#171A1F",soft:"#23262E",muted:"#8E939E",line:"#2A2E36",radius:"8px",font:"'JetBrains Mono',monospace"}, hexes:[["Amber papan","#F5B544",0],["Panel gelap","#171A1F",1],["Arang","#101216",1],["Tulang","#F5EFE0",0]]}
+];
+/* display token per proposal: [font-family, heading weight, heading size, tracking] */
+const DISPLAY = [
+ ["'Plus Jakarta Sans',sans-serif","800","1.05rem","normal"],
+ ["'Fraunces',serif","700","1.32rem","normal"],
+ ["'Outfit',sans-serif","800","1.25rem","normal"],
+ ["'Manrope',sans-serif","800","1.1rem","normal"],
+ ["'Space Grotesk',sans-serif","700","1.18rem","normal"],
+ ["'Plus Jakarta Sans',sans-serif","800","1.18rem","normal"],
+ ["'Outfit',sans-serif","800","1.3rem","normal"],
+ ["'Inter',sans-serif","800","1.15rem","-0.02em"],
+ ["'Space Grotesk',sans-serif","700","1.22rem","normal"],
+ ["'Fraunces',serif","700","1.32rem","normal"],
+ ["'Archivo',sans-serif","900","1.38rem","normal"],
+ ["'Manrope',sans-serif","800","1.15rem","normal"],
+ ["'Bricolage Grotesque',sans-serif","800","1.32rem","normal"],
+ ["'JetBrains Mono',monospace","700","1rem","normal"]
+];
+const SIGNATURES = [
+ {t:"Itinerary tiket", d:"Perforasi dan total di sobekan bawah.", body:t=>`<div class="ticket"><div class="ticket-top"><p class="t" style="font-weight:800;margin:0">Kota Bandung</p><p class="s" style="font-size:.82rem;opacity:.7;margin:.15rem 0 0">13 Des 2026</p></div><div class="perf"></div><div class="ticket-bot"><div class="rowline"><span>Total</span><span class="amt">Rp128.000</span></div></div></div>`},
+ {t:"Jelajah majalah", d:"Nama tempat serif besar, wilayah kecil.", body:t=>`<div>${["Bandung|Jawa Barat","Cibodas|Kab. Cianjur","Lembang|Bandung Barat"].map(r=>{const[a,b]=r.split("|");return `<div class="explore-row"><span class="pl">${a}</span><span class="rg">${b}</span></div>`}).join("")}</div>`},
+ {t:"Meter + tracker", d:"Sisa budget dan langkah kesiapan.", body:t=>`<div class="steps"><div class="step"><span>Kota asal</span><span class="st">Selesai</span></div><div class="step"><span>Destinasi</span><span class="st">2 ditambahkan</span></div><div class="step"><span>Pilih pemenang</span><span class="st">Berikutnya</span></div></div>`},
+ {t:"Garis waktu jurnal", d:"Hari-H sebagai catatan perjalanan.", body:t=>`<div class="tl"><div class="ev"><time>Berangkat</time><p>Dari Kota Bogor — 123,6 km</p></div><div class="ev"><time>Perkiraan bensin</time><p>Rp103.000 pulang pergi</p></div></div>`},
+ {t:"Peta kontur + rute", d:"Klik gambar untuk menggambar rute.", body:t=>`<svg viewBox="0 0 280 130" width="100%" height="130" aria-label="Peta kontur rute Bogor Bandung"><g fill="none" stroke="#2E6B54" opacity=".45">${[18,34,50,66,82].map(r=>`<circle cx="200" cy="42" r="${r}"/>`).join("")}<ellipse cx="60" cy="95" rx="70" ry="26"/></g><path id="routePath" d="M30 100 C90 70 130 95 170 62 S240 30 258 26" fill="none" stroke="#E4572E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="30" cy="100" r="5" fill="#17352E"/><circle cx="258" cy="26" r="5" fill="#E4572E"/><text x="18" y="122" font-size="12" font-weight="700" fill="#17352E">BOGOR</text><text x="222" y="18" font-size="12" font-weight="700" fill="#E4572E">BANDUNG</text></svg><button class="apply" type="button" data-act="route">Putar rute</button>`},
+ {t:"Pita motif batik", d:"Kepala layar bermotif, tiket berstempel.", body:t=>`<div class="motif"></div><div class="mcard"><div class="rowline"><span style="font-weight:800">Kota Bandung</span><span class="stamp">Terpilih</span></div><p class="ms">Total Rp128.000 — Sisa Rp672.000</p></div>`},
+ {t:"Kartu neon pasar malam", d:"Arahkan kursor: papan menyala.", body:t=>`<div class="neon"><p class="mt">Kota Bandung</p><p class="ms">Rp128.000 — sisa Rp672.000</p><p class="ms" style="color:#39D0C4;font-weight:700">Cocok 100%</p></div>`},
+ {t:"Timetable kereta", d:"Berangkat–tiba seperti jadwal stasiun.", body:t=>`<div class="timetable"><div class="tr"><span>Berangkat Bogor</span><span class="big">07.00</span></div><div class="tr"><span>Tiba Bandung</span><span class="big">08.33</span></div><div class="tr"><span>Jarak</span><span class="big">123,6 km</span></div></div>`},
+ {t:"Headline salah daftar", d:"Arahkan kursor: offset riso bergeser.", body:t=>`<p class="riso riso-hover" data-text="Bandung, Rp128.000" style="font-size:1.5rem;margin:.3rem 0">Bandung, Rp128.000</p><p class="ms">Dua lapis tinta teal dan oranye fluor.</p>`},
+ {t:"Plate herbarium", d:"Klik kartu untuk membalik ke catatan.", body:t=>`<div class="flipwrap" data-act="flip" role="button" tabindex="0" aria-label="Balik kartu specimen"><div class="flipinner"><div class="flipside plate"><p class="mt" style="margin:0">Plate 01 — Kota Bandung</p><dl><dt>Asal</dt><dd>API geocoding</dd><dt>Jarak</dt><dd>123,6 km</dd></dl></div><div class="flipside back plate"><p class="mt" style="margin:0">Catatan plate</p><dl><dt>Total</dt><dd>Rp128.000</dd><dt>Sumber</dt><dd>Preset + hitung bensin</dd></dl></div></div></div>`},
+ {t:"Kartu pos brutal", d:"Border tebal, bayangan keras, stempel.", body:t=>`<div class="hard"><div class="rowline"><span class="outline-txt">BANDUNG!</span><span class="stamp">POS</span></div><p style="margin:.4rem 0 0;font-weight:700">Total Rp128.000 — 123,6 km</p></div>`},
+ {t:"Dashboard kaca danau", d:"Gerakkan kursor: blob mengikuti.", body:t=>`<div class="glass-zone" style="position:relative;padding:.4rem 0"><span class="blob" data-depth="14" style="width:110px;height:110px;background:#2E7D6B;top:-6px;left:-8px"></span><span class="blob" data-depth="-10" style="width:90px;height:90px;background:#C96F4A;bottom:-10px;right:6px"></span><div class="glass"><p class="mt" style="margin:0">KeluargaSabtu</p><p class="ms">Budget Rp800.000 — 2 destinasi</p></div></div>`},
+ {t:"Side A mixtape", d:"Tekan putar: vinyl berputar.", body:t=>`<div class="disc" data-disc></div><div class="mini" style="min-height:0;padding:0"><div class="rowline" style="border-bottom:1px solid var(--c-line,#ddd);padding:.35rem 0"><span>A1 Berangkat dari Bogor</span><span class="amt">123,6 km</span></div><div class="rowline" style="border-bottom:1px solid var(--c-line,#ddd);padding:.35rem 0"><span>A2 Farmhouse Lembang</span><span class="amt">Rp25.000</span></div></div><button class="apply" type="button" data-act="disc">Putar / jeda vinyl</button>`},
+ {t:"Papan keberangkatan", d:"Tekan acak: status berganti split-flap.", body:t=>`<div class="board"><div class="brow"><span>BDO BANDUNG</span><span data-status>TERPILIH</span></div><div class="brow"><span>CJN CIBODAS</span><span>MEMBANDINGKAN</span></div><div class="brow" style="border:0"><span>TOTAL</span><span>Rp128.000</span></div></div><button class="apply" type="button" data-act="board">Acak papan</button>`}
+];
+
+const toast = $("#toast");
+let toastTimer;
+function showToast(msg){ toast.textContent = msg; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 1800); }
+function copyHex(hex){
+  const done = ()=>showToast("Hex tersalin: " + hex);
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(hex).then(done, done); } else done();
+}
+function fmtRp(n){ return "Rp" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function countUp(el, target){
+  if(RM || !el){ if(el) el.textContent = fmtRp(target); return; }
+  const t0 = performance.now(), dur = 750;
+  (function tick(t){ const p = Math.min(1,(t-t0)/dur); el.textContent = fmtRp(target * (1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(tick); })(t0);
+}
+function fillMeters(scope=document){ $$(".meter i", scope).forEach(i=>{ i.style.width = (i.dataset.w||85) + "%"; }); }
+
+/* playground */
+const phone = $("#playPhone"), chips = $("#chips");
+THEMES.forEach((th, idx)=>{
+  const b = document.createElement("button"); b.type="button"; b.textContent = th.n;
+  b.dataset.idx = idx; b.setAttribute("aria-pressed", idx===0 ? "true":"false");
+  if(idx===0) b.classList.add("sel");
+  b.addEventListener("click", ()=>applyTheme(idx));
+  chips.appendChild(b);
+});
+function applyTheme(idx){
+  const th = THEMES[idx], v = th.vars, d = DISPLAY[idx];
+  const scrEl = phone.querySelector(".scr");
+  const extra = {"--display":d[0],"--whead":d[1],"--hsize":d[2],"--htrack":d[3]};
+  Object.entries(v).forEach(([k,val])=>{ phone.style.setProperty("--"+k, val); scrEl.style.setProperty("--"+k, val); });
+  Object.entries(extra).forEach(([k,val])=>{ phone.style.setProperty(k, val); scrEl.style.setProperty(k, val); });
+  const fnEl = $("#pgFontName"); if(fnEl) fnEl.textContent = th.type + " — judul " + d[0].split(",")[0].replace(/'/g,"");
+  $("#pgName").textContent = th.n + " — " + th.type;
+  $("#pgDesc").textContent = th.desc;
+  const sw = $("#pgSwatches"); sw.innerHTML = "";
+  th.hexes.forEach(([name,hex,light])=>{
+    const btn = document.createElement("button"); btn.type="button";
+    btn.style.background = hex; btn.style.color = light ? "#fff" : "#1c1c1c";
+    btn.innerHTML = name + "<span>" + hex + "</span>";
+    btn.setAttribute("aria-label", "Salin hex " + name + " " + hex);
+    btn.addEventListener("click", ()=>copyHex(hex));
+    sw.appendChild(btn);
+  });
+  $$("#chips button").forEach((b,i)=>{ b.classList.toggle("sel", i===idx); b.setAttribute("aria-pressed", i===idx ? "true":"false"); });
+  const pile = $("#countAmt"); if(pile) countUp(pile, 128000);
+}
+
+/* tabs */
+$$(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
+  $$(".tabs button").forEach(x=>x.classList.toggle("sel", x===b));
+  ["home","compare","ticket"].forEach(t=>$("#tab-"+t).classList.toggle("hidden", t!==b.dataset.tab));
+  if(b.dataset.tab==="compare"){ fillMeters($("#tab-compare")); const el=$("#countAmt"); if(el) countUp(el,128000); }
+}));
+
+/* tilt */
+if(!RM){
+  $$(".tilt").forEach(el=>{
+    el.addEventListener("pointermove", e=>{
+      const r = el.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      el.style.transform = `perspective(900px) rotateY(${x*7}deg) rotateX(${-y*7}deg)`;
+    });
+    el.addEventListener("pointerleave", ()=>{ el.style.transform=""; });
+  });
+}
+applyTheme(0);
+
+/* gallery */
+const grid = $("#grid"), matrix = $("#matrix");
+THEMES.forEach((th, idx)=>{
+  const v = th.vars, sig = SIGNATURES[idx];
+  const card = document.createElement("article");
+  card.className = "card rv"; card.dataset.mood = th.mood;
+  card.style.cssText = `--c-bg:${v.bg};--c-ink:${v.ink};--c-card:${v.card};--c-line:${v.line};--c-soft:${v.soft};--c-cta:${v.cta};--c-font:${v.font};--c-display:${DISPLAY[idx][0]};--c-whead:${DISPLAY[idx][1]}`;
+  card.innerHTML = `
+    <span class="moodtag">${th.mood.split(" ")[0]}</span>
+    <h3>${th.n}</h3>
+    <p class="vibe">${th.desc}</p>
+    <p class="meta">${th.type}</p>
+    <div class="palette">${th.hexes.map(([name,hex,light])=>`<button type="button" class="${light?"":"darktext"}" style="background:${hex}" data-hex="${hex}" aria-label="Salin ${hex}">${hex}</button>`).join("")}</div>
+    <div class="mini"><p class="mt">${sig.t}</p><p class="ms">${sig.d}</p>${sig.body(th)}</div>
+    <button class="apply" type="button">Terapkan ke playground</button>`;
+  card.querySelector(".apply").addEventListener("click", ()=>{ applyTheme(idx); phone.scrollIntoView({behavior: RM?"auto":"smooth", block:"center"}); });
+  $$(".palette button", card).forEach(b=>b.addEventListener("click", ()=>copyHex(b.dataset.hex)));
+  const act = card.querySelector("[data-act]");
+  if(act) act.addEventListener("click", e=>{
+    e.stopPropagation();
+    const kind = act.dataset.act;
+    if(kind==="route"){ const p=$("#routePath",card); if(p && !RM){ const L=p.getTotalLength(); p.style.transition="none"; p.style.strokeDasharray=L; p.style.strokeDashoffset=L; requestAnimationFrame(()=>{ p.style.transition="stroke-dashoffset 1.6s ease"; p.style.strokeDashoffset=0; setTimeout(()=>{p.style.strokeDasharray="7 5";p.style.strokeDashoffset=0;},1700); }); } else if(p){ p.style.strokeDasharray="7 5"; } }
+    if(kind==="disc"){ const d=card.querySelector("[data-disc]"); if(d) d.classList.toggle("spin"); }
+    if(kind==="board"){ const s=card.querySelector("[data-status]"); if(s){ const words=["TERPILIH","MEMBANDINGKAN","SELESAI","TERPILIH"]; if(RM){ s.textContent="TERPILIH"; } else { let i=0; const iv=setInterval(()=>{ s.textContent = words[i++].split("").map(c=>Math.random()<.5?c:String.fromCharCode(65+Math.floor(Math.random()*26))).join(""); if(i>7){ clearInterval(iv); s.textContent="TERPILIH"; } },70); } } }
+  });
+  const flip = card.querySelector("[data-act='flip']");
+  if(flip){ const inner = flip.querySelector(".flipinner"); const toggle=()=>inner.classList.toggle("flipped"); flip.addEventListener("click", toggle); flip.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } }); }
+  const rhover = card.querySelector(".riso-hover");
+  if(rhover && !RM){ rhover.addEventListener("pointermove", ()=>{ rhover.style.setProperty("--rx","7px"); rhover.querySelector; rhover.style.textShadow="none"; rhover.style.transform="translate(2px,-1px)"; }); rhover.addEventListener("pointerleave", ()=>{ rhover.style.transform=""; }); }
+  const gz = card.querySelector(".glass-zone");
+  if(gz && !RM){ card.addEventListener("pointermove", e=>{ const r=gz.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; $$(".blob",gz).forEach(b=>{ const d=+b.dataset.depth||10; b.style.transform=`translate(${x*d}px, ${y*d}px)`; }); }); }
+  grid.appendChild(card);
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${idx+1}</td><td><strong>${th.n}</strong></td><td>${th.mood}</td><td>${th.type}</td><td>${sig.t}</td>`;
+  matrix.appendChild(tr);
+});
+
+/* filters */
+$$("#filters button").forEach(b=>b.addEventListener("click", ()=>{
+  $$("#filters button").forEach(x=>x.classList.toggle("sel", x===b));
+  const f = b.dataset.f;
+  $$("#grid .card").forEach(c=>c.classList.toggle("hide", f!=="all" && !(c.dataset.mood||"").includes(f)));
+}));
+
+/* reveal */
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }), {threshold:.12});
+$$(".rv").forEach(el=>io.observe(el));
+fillMeters($("#tab-home"));
+</script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BandingJalan — Editorial explorations mood board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Hallmark stamp · mood: editorial descendants of Proposal 2 · tokens per variant · no invented metrics beyond test-session sample data */
+:root{
+  --page:#F6F1E7; --page-ink:#1C2B3A; --page-muted:#6E7468; --page-line:#DDD3BE; --page-accent:#D96C33;
+  --shadow:0 18px 40px rgba(28,43,58,.14);
+}
+html,body{overflow-x:clip;background:var(--page);color:var(--page-ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;margin:0}
+body{padding:0 20px 80px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--page-accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+.mast{padding:44px 0 18px;border-bottom:3px double var(--page-ink)}
+.mast .kicker{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--page-muted)}
+.mast h1{font-family:Fraunces,serif;font-weight:900;font-size:clamp(38px,6vw,68px);line-height:1.02;margin:10px 0 8px;overflow-wrap:break-word}
+.mast h1 em{font-style:normal;color:var(--page-accent)}
+.mast p{max-width:640px;font-size:17px;line-height:1.55;margin:0;color:#3D4A42}
+.dateline{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--page-muted)}
+h2.sec{font-family:Fraunces,serif;font-size:clamp(26px,3.4vw,36px);margin:54px 0 6px}
+.secsub{color:var(--page-muted);margin:0 0 20px;max-width:640px;line-height:1.55}
+
+/* ---------- playground ---------- */
+.pg{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.themebtns{display:flex;flex-direction:column;gap:8px}
+.tbtn{text-align:left;background:#FFFDF7;border:1px solid var(--page-line);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;transition:transform .15s ease,border-color .15s ease}
+.tbtn:hover{transform:translateX(3px)}
+.tbtn[aria-pressed="true"]{border-color:var(--page-ink);box-shadow:var(--shadow)}
+.tbtn .dot{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.tbtn b{display:block;font-size:14.5px}
+.tbtn span{font-size:12px;color:var(--page-muted)}
+.phone{width:min(340px,100%);margin:0 auto}
+.scr{--bg:#FAF6EF;--surface:#FFFFFF;--ink:#1C2B3A;--muted:#6B7A6E;--accent:#D96C33;--accent2:#8A9B7C;--line:#E4DAC3;--radius:18px;--display:Fraunces,serif;--whead:700;--hsize:21px;--body:"Plus Jakarta Sans",sans-serif;
+ background:var(--bg);color:var(--ink);font-family:var(--body);border-radius:30px;border:1px solid var(--line);padding:20px 18px 24px;box-shadow:var(--shadow);transition:background .35s ease,color .35s ease}
+.scr h3{font-family:var(--display);font-weight:var(--whead);font-size:var(--hsize);margin:2px 0 4px;line-height:1.15}
+.scr .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.spec{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.spec .aa{font-family:var(--display);font-weight:var(--whead);font-size:52px;line-height:1}
+.spec .sample{font-family:var(--display);font-weight:var(--whead);font-size:15px}
+.spec .fname{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.card .t{font-family:var(--display);font-weight:var(--whead);font-size:calc(var(--hsize) - 4px)}
+.card .meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.amt{font-family:var(--display);font-weight:var(--whead);font-size:calc(var(--hsize) + 2px)}
+.ok{color:var(--accent2);font-weight:700;font-size:13px}
+.btn{display:block;width:100%;background:var(--accent);color:#fff;border:0;border-radius:calc(var(--radius) + 4px);padding:13px;font-family:var(--display);font-weight:var(--whead);font-size:15px;margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:8px 4px;font-size:13px;font-weight:600}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.screenpane[hidden]{display:none}
+.ticket{border:1.5px dashed var(--accent);border-radius:var(--radius)}
+.rowbtw{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 9px;margin-top:6px}
+.pgnote{font-size:13px;color:var(--page-muted);margin-top:12px;line-height:1.55}
+.pgnote b{color:var(--page-ink)}
+
+/* ---------- variant gallery ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:22px}
+.vcard{background:var(--c-paper);color:var(--c-ink);border:1px solid var(--c-line);border-radius:22px;padding:22px;transition:transform .2s ease}
+.vcard:hover{transform:translateY(-4px)}
+.vcard h3{font-family:var(--c-display);font-weight:var(--c-whead);font-size:27px;margin:4px 0 2px;line-height:1.12}
+.vcard .code{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--c-muted)}
+.vcard .vibe{color:var(--c-muted);font-size:14px;line-height:1.5;margin:6px 0 14px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sw{border:0;border-radius:10px;width:64px;padding:0;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);text-align:left}
+.sw i{display:block;height:34px;background:var(--sw)}
+.sw span{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:4px 6px;color:#333}
+.specimen{font-family:var(--c-display);font-weight:var(--c-whead);font-size:21px;line-height:1.25;margin:0 0 4px}
+.specimenbody{font-family:var(--c-body);font-size:13.5px;color:var(--c-muted);line-height:1.55;margin:0 0 14px}
+.sig{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--c-radius);padding:14px 16px;margin-bottom:14px}
+.sig .sig-t{font-family:var(--c-display);font-weight:var(--c-whead);font-size:17px}
+.sig .sig-m{font-size:12.5px;color:var(--c-muted);margin-top:2px}
+.sig .big{font-family:var(--c-display);font-weight:var(--c-whead);font-size:30px;color:var(--c-accent);margin-top:6px}
+.sig .rule{border-top:2px solid var(--c-ink);margin:10px 0}
+.sig .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px}
+.sig .cols b{font-family:var(--c-display)}
+.traits{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.risk{font-size:12.5px;color:var(--c-muted);border-top:1px solid var(--c-line);margin-top:12px;padding-top:10px;line-height:1.5}
+.risk b{color:var(--c-accent)}
+.v1{--c-paper:#FAF6EF;--c-surface:#FFFFFF;--c-ink:#1C2B3A;--c-muted:#6B7A6E;--c-accent:#D96C33;--c-accent2:#8A9B7C;--c-line:#E4DAC3;--c-radius:18px;--c-display:Fraunces,serif;--c-whead:700;--c-body:"Plus Jakarta Sans",sans-serif}
+.v2{--c-paper:#FCF9F2;--c-surface:#FFFFFF;--c-ink:#141210;--c-muted:#5F594E;--c-accent:#B5341F;--c-accent2:#8A8371;--c-line:#D8D2C4;--c-radius:6px;--c-display:"Playfair Display",serif;--c-whead:800;--c-body:Newsreader,serif}
+.v3{--c-paper:#FFFDF6;--c-surface:#FFF9EC;--c-ink:#2E2A23;--c-muted:#7A7261;--c-accent:#C96F4A;--c-accent2:#7A7B52;--c-line:#E9DFC8;--c-radius:14px;--c-display:Fraunces,serif;--c-whead:600;--c-body:Newsreader,serif}
+.v4{--c-paper:#FAFAF7;--c-surface:#FFFFFF;--c-ink:#1A1A18;--c-muted:#8B8578;--c-accent:#A85B38;--c-accent2:#C9C2B2;--c-line:#E8E4DC;--c-radius:4px;--c-display:Fraunces,serif;--c-whead:400;--c-body:"Plus Jakarta Sans",sans-serif}
+.v5{--c-paper:#F3EAD3;--c-surface:#EFE3C6;--c-ink:#243B36;--c-muted:#7C6F57;--c-accent:#B5541E;--c-accent2:#33565E;--c-line:#D9C9A3;--c-radius:10px;--c-display:Fraunces,serif;--c-whead:700;--c-body:"IBM Plex Mono",monospace}
+.v6{--c-paper:#FFF8EC;--c-surface:#14213D;--c-ink:#191919;--c-muted:#6E6250;--c-accent:#E4572E;--c-accent2:#17877B;--c-line:#191919;--c-radius:12px;--c-display:Fraunces,serif;--c-whead:900;--c-body:"Plus Jakarta Sans",sans-serif}
+.v6 .sig{background:#F2B705;color:#191919;border:2px solid #191919}
+.v6 .sig .sig-m{color:#4A3F28}
+.v6 .sig .big{color:#191919}
+
+/* ---------- borrowables + table ---------- */
+.borrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.bcard{background:#FFFDF7;border:1px solid var(--page-line);border-radius:14px;padding:16px}
+.bcard b{font-family:Fraunces,serif;font-size:17px}
+.bcard p{margin:6px 0 0;font-size:13.5px;color:var(--page-muted);line-height:1.55}
+table{width:100%;border-collapse:collapse;background:#FFFDF7;border:1px solid var(--page-line);border-radius:14px;overflow:hidden;font-size:13.5px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--page-line);vertical-align:top;line-height:1.45}
+th{font-family:Fraunces,serif;font-size:15px;background:#FBF6EA}
+tr:last-child td{border-bottom:0}
+.pick{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--page-accent)}
+footer{margin-top:60px;border-top:3px double var(--page-ink);padding-top:16px;color:var(--page-muted);font-size:13px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--page-ink);color:#FBF6EA;padding:11px 18px;border-radius:99px;font-size:13.5px;transition:transform .3s ease;z-index:9;pointer-events:none}
+.toast.show{transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+@media (max-width:760px){.pg{grid-template-columns:1fr}.themebtns{flex-direction:row;flex-wrap:wrap}.tbtn{flex:1 1 46%}}
+/* ---------- playground v2: six phones side by side ---------- */
+.ptabs{position:sticky;top:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#FFFDF7;border:1px solid var(--page-line);border-radius:99px;padding:8px;margin-bottom:26px;box-shadow:0 10px 24px rgba(28,43,58,.10)}
+.ptab{background:transparent;border:0;border-radius:99px;padding:10px 20px;font-weight:700;font-size:14.5px;color:var(--page-muted)}
+.ptab[aria-selected="true"]{background:var(--page-ink);color:#FBF6EA}
+.ptabs-note{margin-left:auto;padding-right:14px;font-size:12.5px;color:var(--page-muted)}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(275px,1fr));gap:30px 26px;align-items:start}
+.pcol{min-width:0}
+.pcap{margin-bottom:12px}
+.pcap .pname{font-family:Fraunces,serif;font-weight:700;font-size:21px;line-height:1.15}
+.pcap .pfonts{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--page-muted);margin-top:3px}
+.pcap .pdots{display:flex;gap:5px;margin-top:8px}
+.pcap .pdots i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.device{background:#17140F;border-radius:46px;padding:11px;box-shadow:0 26px 48px rgba(23,20,15,.28);transition:transform .25s ease}
+.pcol:hover .device{transform:translateY(-5px)}
+.scr{border:0;border-radius:36px;min-height:585px;padding:16px 18px 22px}
+.scr .btn{font-family:var(--body);font-weight:800;letter-spacing:.1px}
+.scr .amt{white-space:nowrap}
+.scr .meta{font-size:12.5px;line-height:1.5}
+.scr h3{margin-top:8px}
+.sbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:8px}
+.sbar .sicons{display:flex;align-items:flex-end;gap:4px}
+.sbar .bars{display:flex;align-items:flex-end;gap:2.5px}
+.sbar .bars i{width:3.5px;background:currentColor;border-radius:2px;display:block}
+.sbar .batt{width:22px;height:11px;border:1.5px solid currentColor;border-radius:3.5px;position:relative}
+.sbar .batt::after{content:"";position:absolute;inset:2px;background:currentColor;border-radius:1px}
+.lrow{display:flex;align-items:baseline;gap:8px;font-size:13px;margin-top:8px}
+.lrow .dots{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-3px)}
+.lrow b{font-family:var(--display);font-weight:var(--whead);white-space:nowrap}
+.ticket{border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
+.scr.th-e1{--bg:#FAF6EF;--surface:#FFFFFF;--ink:#1C2B3A;--muted:#6B7A6E;--accent:#D96C33;--accent2:#7C8F6E;--line:#E4DAC3;--radius:18px;--display:Fraunces,serif;--whead:700;--hsize:21px;--body:"Plus Jakarta Sans",sans-serif}
+.scr.th-e2{--bg:#FCF9F2;--surface:#FFFFFF;--ink:#141210;--muted:#5F594E;--accent:#B5341F;--accent2:#8A8371;--line:#D8D2C4;--radius:6px;--display:"Playfair Display",serif;--whead:800;--hsize:22px;--body:Newsreader,serif}
+.scr.th-e3{--bg:#FFFDF6;--surface:#FFF9EC;--ink:#2E2A23;--muted:#7A7261;--accent:#C96F4A;--accent2:#7A7B52;--line:#E9DFC8;--radius:14px;--display:Fraunces,serif;--whead:600;--hsize:20px;--body:Newsreader,serif}
+.scr.th-e4{--bg:#FAFAF7;--surface:#FFFFFF;--ink:#1A1A18;--muted:#8B8578;--accent:#A85B38;--accent2:#B9AC93;--line:#E8E4DC;--radius:4px;--display:Fraunces,serif;--whead:400;--hsize:24px;--body:"Plus Jakarta Sans",sans-serif}
+.scr.th-e5{--bg:#F3EAD3;--surface:#EFE3C6;--ink:#243B36;--muted:#7C6F57;--accent:#B5541E;--accent2:#33565E;--line:#D9C9A3;--radius:10px;--display:Fraunces,serif;--whead:700;--hsize:20px;--body:"IBM Plex Mono",monospace}
+.scr.th-e6{--bg:#FFF8EC;--surface:#FFFFFF;--ink:#191919;--muted:#6E6250;--accent:#E4572E;--accent2:#17877B;--line:#E3D5B8;--radius:12px;--display:Fraunces,serif;--whead:900;--hsize:23px;--body:"Plus Jakarta Sans",sans-serif}
+.scr.th-e6 .card.ticket{background:#F2B705;border:2px solid #191919;color:#191919}
+.scr.th-e6 .card.ticket .meta{color:#4A3F28}
+.scr.th-e6 .card.ticket .lrow .dots{border-bottom-color:rgba(25,25,25,.35)}
+@media (max-width:1120px){.phones{grid-template-columns:repeat(2,minmax(275px,1fr))}}
+@media (max-width:680px){.phones{grid-template-columns:minmax(275px,1fr)}.ptabs-note{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="kicker">BandingJalan · mood board lanjutan · keluarga Editorial Journal</div>
+  <h1>Enam turunan <em>editorial</em>, satu DNA.</h1>
+  <p>Proposal 2 menang: kertas hangat, tinta pekat, serif besar, satu aksen berani. Proposal lain dibuang sebagai arah — detailnya tetap boleh dipinjam. Di bawah: enam cara meneruskan DNA yang sama, dari koran pagi sampai atlas kuno.</p>
+  <div class="dateline"><span>Data contoh: sesi uji nyata (KeluargaSabtu, Bandung Rp128.000)</span><span>Skala radius &amp; aksen berbeda per varian</span><span>Klik swatch untuk menyalin hex</span></div>
+</header>
+
+<h2 class="sec">Playground — rasakan tiap turunan</h2>
+<p class="secsub">Keenam varian tampil berdampingan. Ganti layar semua ponsel sekaligus lewat tab di bawah ini — perhatikan judul serif, radius kartu, dan warna aksen yang berbeda di tiap ponsel.</p>
+
+<div class="ptabs reveal" role="tablist" aria-label="Layar untuk semua varian">
+  <button class="ptab" data-pane="home" aria-selected="true">Beranda</button>
+  <button class="ptab" data-pane="compare" aria-selected="false">Bandingkan</button>
+  <button class="ptab" data-pane="ticket" aria-selected="false">Tiket</button>
+  <span class="ptabs-note">Satu tab mengubah keenam ponsel sekaligus</span>
+</div>
+<div class="phones reveal" id="phones"></div>
+<p class="pgnote">Keenam ponsel memakai data uji yang sama (KeluargaSabtu · Bandung Rp128.000 · CibodasManual Rp50.000) — yang dibandingkan murni rupa: palet, huruf judul, radius, dan aksen.</p>
+
+<h2 class="sec">Galeri turunan</h2>
+<p class="secsub">Tiap kartu: palet (klik untuk salin), specimen huruf, "signature" — satu elemen yang paling diingat — plus risiko jujur di baris bawah.</p>
+
+<div class="grid">
+
+  <article class="vcard v1 reveal">
+    <div class="code">E1 · pemenang asli — Proposal 2</div>
+    <h3>Editorial Journal</h3>
+    <p class="vibe">Majalah akhir pekan yang tenang: kertas krem, tinta navy, aksen burnt orange yang muncul hanya saat keputusan. Aman dibaca orang tua, tetap terasa didesain.</p>
+    <div class="swatches">
+      <button class="sw" style="--sw:#FAF6EF"><i></i><span>#FAF6EF</span></button>
+      <button class="sw" style="--sw:#1C2B3A"><i></i><span>#1C2B3A</span></button>
+      <button class="sw" style="--sw:#D96C33"><i></i><span>#D96C33</span></button>
+      <button class="sw" style="--sw:#8A9B7C"><i></i><span>#8A9B7C</span></button>
+      <button class="sw" style="--sw:#FFFFFF"><i></i><span>#FFFFFF</span></button>
+    </div>
+    <p class="specimen">Keputusan akhir pekan, ditulis jernih.</p>
+    <p class="specimenbody">Fraunces untuk judul, Plus Jakarta Sans untuk isi. Kalimat label dalam Bahasa Indonesia, sentence case.</p>
+    <div class="sig">
+      <div class="sig-t">Pilihan minggu ini: Kota Bandung</div>
+      <div class="sig-m">Majalah mini — judul serif, satu garis aksen, angka besar yang tenang.</div>
+      <div class="big">Rp128.000</div>
+    </div>
+    <ul class="traits"><li>Radius 18px, kartu putih di kertas krem</li><li>Aksen oranye hanya untuk CTA &amp; status</li><li>Itinerary ala "pull-quote" majalah</li></ul>
+    <p class="risk"><b>Risiko:</b> paling aman, jadi paling sulit dibedakan dari template majalah lain. Butuh satu signature kuat agar tidak terasa generik.</p>
+  </article>
+
+  <article class="vcard v2 reveal">
+    <div class="code">E2 · koran pagi</div>
+    <h3>Sunday Supplement</h3>
+    <p class="vibe">Sisipan koran Minggu: masthead Playfair hitam-putih, aturan garis tegas, aksen merah cap berita. Bandingkan terasa seperti halaman depan — verdict dibaca seperti headline.</p>
+    <div class="swatches">
+      <button class="sw" style="--sw:#FCF9F2"><i></i><span>#FCF9F2</span></button>
+      <button class="sw" style="--sw:#141210"><i></i><span>#141210</span></button>
+      <button class="sw" style="--sw:#B5341F"><i></i><span>#B5341F</span></button>
+      <button class="sw" style="--sw:#D8D2C4"><i></i><span>#D8D2C4</span></button>
+      <button class="sw" style="--sw:#FFFFFF"><i></i><span>#FFFFFF</span></button>
+    </div>
+    <p class="specimen">Bandung Memenangkan Akhir Pekan</p>
+    <p class="specimenbody">Playfair Display 800 untuk headline, Newsreader untuk isi — terasa seperti membaca koran, bukan aplikasi.</p>
+    <div class="sig">
+      <div class="rule"></div>
+      <div class="sig-t">BOGOR — Bandung unggul soal budget.</div>
+      <div class="cols"><div><b>123,6 km</b><br>1 j 33 mnt, tanpa macet</div><div><b>Rp128.000</b><br>sisa Rp672.000 dari pagu</div></div>
+    </div>
+    <ul class="traits"><li>Radius kecil 6px, garis aturan di mana-mana</li><li>Kolom dua lajur untuk angka vs narasi</li><li>Accent merah hanya untuk "terpilih"</li></ul>
+    <p class="risk"><b>Risiko:</b> kesan koran bisa terasa kaku untuk orang tua; teks serif kecil kelelahan di layar murah.</p>
+  </article>
+
+  <article class="vcard v3 reveal">
+    <div class="code">E3 · buku harian jalan</div>
+    <h3>Travel Journal</h3>
+    <p class="vibe">Jurnal perjalanan Polarsteps versi kertas: entri buku harian dengan tanggal, coretan rute tipis, isi teks serif yang mengalir. Hangat dan personal, cocok untuk itinerary yang dibaca ulang.</p>
+    <div class="swatches">
+      <button class="sw" style="--sw:#FFFDF6"><i></i><span>#FFFDF6</span></button>
+      <button class="sw" style="--sw:#C96F4A"><i></i><span>#C96F4A</span></button>
+      <button class="sw" style="--sw:#7A7B52"><i></i><span>#7A7B52</span></button>
+      <button class="sw" style="--sw:#EFE6D2"><i></i><span>#EFE6D2</span></button>
+      <button class="sw" style="--sw:#2E2A23"><i></i><span>#2E2A23</span></button>
+    </div>
+    <p class="specimen">Sabtu, 13 Desember — Bandung</p>
+    <p class="specimenbody">Judul Fraunces 600, isi Newsreader: itinerary terbaca seperti catatan perjalanan, bukan tabel.</p>
+    <div class="sig">
+      <div class="sig-m" style="font-family:'IBM Plex Mono',monospace">CATATAN HARI — 13 DES 2026</div>
+      <div class="sig-t">Berangkat pagi, pulang sebelum gelap.</div>
+      <div class="sig-m">Farmhouse Lembang untuk anak-anak · bensin ±Rp103.000 · total Rp128.000</div>
+    </div>
+    <ul class="traits"><li>Tanggal &amp; cap waktu menonjol di tiap entri</li><li>Isi serif lebih panjang, nyaman dibaca santai</li><li>Aksen terakota untuk stempel "terpilih"</li></ul>
+    <p class="risk"><b>Risiko:</b> rasa jurnal bisa mengorbankan keterbacaan cepat saat membandingkan angka di layar sebelah.</p>
+  </article>
+
+  <article class="vcard v4 reveal">
+    <div class="code">E4 · galeri minimal</div>
+    <h3>Gallery Minimal</h3>
+    <p class="vibe">Kinfolk bertemu museum: putih luas, hairline tipis, serif ringan berukuran besar. Itinerary dibingkai seperti label karya seni. Paling tenang dari semuanya — kemewahan lewat ruang kosong.</p>
+    <div class="swatches">
+      <button class="sw" style="--sw:#FAFAF7"><i></i><span>#FAFAF7</span></button>
+      <button class="sw" style="--sw:#1A1A18"><i></i><span>#1A1A18</span></button>
+      <button class="sw" style="--sw:#A85B38"><i></i><span>#A85B38</span></button>
+      <button class="sw" style="--sw:#E8E4DC"><i></i><span>#E8E4DC</span></button>
+      <button class="sw" style="--sw:#FFFFFF"><i></i><span>#FFFFFF</span></button>
+    </div>
+    <p class="specimen">Dua kota, satu akhir pekan.</p>
+    <p class="specimenbody">Fraunces 400 besar dengan tracking rapat, Jakarta ringan untuk isi. Sedikit elemen, semuanya penting.</p>
+    <div class="sig">
+      <div class="sig-m" style="font-family:'IBM Plex Mono',monospace">NO. 01 — KOTA BANDUNG, JAWA BARAT</div>
+      <div class="sig-t">123,6 km dari rumah</div>
+      <div class="sig-m">Rp128.000 · sesuai budget · cuaca tersimpan offline</div>
+    </div>
+    <ul class="traits"><li>Radius 4px, hairline, tanpa bayangan berat</li><li>Label karya seni: nomor, nama, medium "jarak"</li><li>Aksen tanah liat muncul sangat jarang</li></ul>
+    <p class="risk"><b>Risiko:</b> terlalu sunyi untuk demo yang ingin "wah"; tombol CTA nyaris tak terasa sebagai tombol.</p>
+  </article>
+
+  <article class="vcard v5 reveal">
+    <div class="code">E5 · atlas warisan</div>
+    <h3>Heritage Atlas</h3>
+    <p class="vibe">Peta atlas lama meets editorial: perkamen, tinta hijau-teal, koordinat mono, nomor plat. Setiap destinasi terasa seperti lembar atlas — "Plate IV: Bandung". Identitas Indonesia klasik tanpa motif generik.</p>
+    <div class="swatches">
+      <button class="sw" style="--sw:#F3EAD3"><i></i><span>#F3EAD3</span></button>
+      <button class="sw" style="--sw:#243B36"><i></i><span>#243B36</span></button>
+      <button class="sw" style="--sw:#B5541E"><i></i><span>#B5541E</span></button>
+      <button class="sw" style="--sw:#33565E"><i></i><span>#33565E</span></button>
+      <button class="sw" style="--sw:#EFE3C6"><i></i><span>#EFE3C6</span></button>
+    </div>
+    <p class="specimen">Plat IV — Kota Bandung</p>
+    <p class="specimenbody">Fraunces untuk nama plat, IBM Plex Mono untuk koordinat &amp; angka. Isi mono terasa seperti stempel kartografer.</p>
+    <div class="sig">
+      <div class="sig-m" style="font-family:'IBM Plex Mono',monospace">6,92222° S · 107,60694° BT — PLAT IV</div>
+      <div class="sig-t">Dari Bogor: 123,6 km</div>
+      <div class="sig-m">Total Rp128.000 · sisa pagu Rp672.000 · cuaca plat diperbarui 22:09</div>
+    </div>
+    <ul class="traits"><li>Koordinat asli dari geocoding jadi ornamen</li><li>Nomor plat per kandidat, konsisten di compare</li><li>Perkamen > putih, terasa dicetak, bukan di-render</li></ul>
+    <p class="risk"><b>Risiko:</b> isi mono berkepanjangan melelahkan; nuansa "kuno" bisa bertabrakan dengan janji app yang praktis.</p>
+  </article>
+
+  <article class="vcard v6 reveal">
+    <div class="code">E6 · poster editorial</div>
+    <h3>Editorial Pop</h3>
+    <p class="vibe">Struktur editorial, volume poster: blok warna tegas, angka Rp raksasa, serif 900. Demo 90 detik langsung terasa "dirancang" — kandidat terpilih seperti poster konser.</p>
+    <div class="swatches">
+      <button class="sw" style="--sw:#FFF8EC"><i></i><span>#FFF8EC</span></button>
+      <button class="sw" style="--sw:#E4572E"><i></i><span>#E4572E</span></button>
+      <button class="sw" style="--sw:#F2B705"><i></i><span>#F2B705</span></button>
+      <button class="sw" style="--sw:#17877B"><i></i><span>#17877B</span></button>
+      <button class="sw" style="--sw:#191919"><i></i><span>#191919</span></button>
+    </div>
+    <p class="specimen">Akhir pekan ini: Bandung.</p>
+    <p class="specimenbody">Fraunces 900 untuk angka &amp; judul pendek, Jakarta 700 untuk isi. Satu warna blok per keputusan.</p>
+    <div class="sig">
+      <div class="sig-t">Terpilih · 13 Des 2026</div>
+      <div class="big">Rp128.000</div>
+      <div class="sig-m">Bandung · sisa budget Rp672.000 · berangkat dari Bogor</div>
+    </div>
+    <ul class="traits"><li>Angka total sebesar judul — signature demo</li><li>Blok kuning untuk itinerary, oranye untuk CTA</li><li>Radius 12px dengan border tinta tegas</li></ul>
+    <p class="risk"><b>Risiko:</b> paling berisik; pemakaian keluarga harian bisa cepat terasa melelahkan jika blok dipakai di semua layar.</p>
+  </article>
+
+</div>
+
+<h2 class="sec">Pinjaman dari proposal yang dibuang</h2>
+<p class="secsub">Arahnya editorial, tapi empat elemen dari kuburan proposal lama layak diselamatkan.</p>
+<div class="borrow reveal">
+  <div class="bcard"><b>Stub tiket sobek</b><p>Dari Nusantara Modern: itinerary dengan garis putus-putus &amp; sudut sobek. Pasangan alami untuk E1/E6, dan sudah ada di tab Tiket playground.</p></div>
+  <div class="bcard"><b>Budget meter</b><p>Dari Playful Weekend: bar sisa budget yang terisi animasi. Dipakai hemat di Bandingkan, bukan di semua layar.</p></div>
+  <div class="bcard"><b>Readiness tracker</b><p>Dari Wanderlog: progres "3 dari 4 siap" di kartu grup (kota asal ✓, kendaraan ✓, kandidat, keputusan). Isi jujur dari data Room.</p></div>
+  <div class="bcard"><b>Garis rute tipis</b><p>Dari Topographic Survey: garis putus dari rumah ke destinasi di kartu kandidat. Mengambil koordinat asli dari OSRM, bukan gambar dekoratif kosong.</p></div>
+</div>
+
+<h2 class="sec">Perbandingan jujur</h2>
+<p class="secsub">Untuk memilih yang masuk ke §9 spec: ringkasan rasa, layar terkuat, dan risiko tiap turunan.</p>
+<div class="reveal" style="overflow-x:auto">
+<table>
+  <thead><tr><th>Varian</th><th>Rasa dalam satu baris</th><th>Layar terkuat</th><th>Risiko utama</th></tr></thead>
+  <tbody>
+    <tr><td><span class="pick">E1</span> Editorial Journal</td><td>Majalah akhir pekan, tenang-lokal (Jakarta + Fraunces)</td><td>Bandingkan &amp; Tiket</td><td>Terlalu aman; butuh signature</td></tr>
+    <tr><td><span class="pick">E2</span> Sunday Supplement</td><td>Halaman depan koran Minggu</td><td>Bandingkan (headline verdict)</td><td>Kaku untuk orang tua; serif kecil melelahkan</td></tr>
+    <tr><td><span class="pick">E3</span> Travel Journal</td><td>Buku harian perjalanan</td><td>Itinerary</td><td>Angka sulit dipindai cepat</td></tr>
+    <tr><td><span class="pick">E4</span> Gallery Minimal</td><td>Label karya museum, ruang kosong mewah</td><td>Explore &amp; itinerary</td><td>Terlalu sunyi untuk demo</td></tr>
+    <tr><td><span class="pick">E5</span> Heritage Atlas</td><td>Atlas perkamen, koordinat mono</td><td>Detail destinasi &amp; compare</td><td>Isi mono melelahkan jika berlebihan</td></tr>
+    <tr><td><span class="pick">E6</span> Editorial Pop</td><td>Poster konser berwarna tegas</td><td>Tiket &amp; momen demo</td><td>Berisik untuk pemakaian harian</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  Mood board kelanjutan dari <span style="font-family:'IBM Plex Mono',monospace">BandingJalan-Moodboard.html</span> dan <span style="font-family:'IBM Plex Mono',monospace">BandingJalan-Moodboard-Interactive.html</span>. Semua angka contoh berasal dari sesi uji aplikasi nyata (grup KeluargaSabtu, Bandung Rp128.000 = bensin perkiraan Rp103.000 + Farmhouse Lembang Rp25.000, CibodasManual Rp50.000).
+  Langkah berikut: pilih turunan (atau campuran: misalnya E1 sebagai sistem + E6 hanya untuk Tiket), lalu tokennya masuk ke §9 <span style="font-family:'IBM Plex Mono',monospace">BandingJalan-FullApp-Spec.md</span> sebagai Branding.kt.
+</footer>
+
+</div>
+<div class="toast" id="toast" role="status">Hex tersalin</div>
+
+<script>const VARIANTS = [
+  {key:'e1', cls:'th-e1', name:'E1 · Editorial Journal', fonts:'Fraunces 700 headline · Jakarta body', dots:['#FAF6EF','#1C2B3A','#D96C33','#8A9B7C']},
+  {key:'e2', cls:'th-e2', name:'E2 · Sunday Supplement', fonts:'Playfair 800 headline · Newsreader body', dots:['#FCF9F2','#141210','#B5341F','#D8D2C4']},
+  {key:'e3', cls:'th-e3', name:'E3 · Travel Journal', fonts:'Fraunces 600 headline · Newsreader body', dots:['#FFFDF6','#2E2A23','#C96F4A','#7A7B52']},
+  {key:'e4', cls:'th-e4', name:'E4 · Gallery Minimal', fonts:'Fraunces 400 besar · Jakarta ringan', dots:['#FAFAF7','#1A1A18','#A85B38','#E8E4DC']},
+  {key:'e5', cls:'th-e5', name:'E5 · Heritage Atlas', fonts:'Fraunces 700 headline · IBM Plex Mono isi', dots:['#F3EAD3','#243B36','#B5541E','#33565E']},
+  {key:'e6', cls:'th-e6', name:'E6 · Editorial Pop', fonts:'Fraunces 900 headline · Jakarta 700 isi', dots:['#FFF8EC','#191919','#E4572E','#F2B705']}
+];
+function panesHTML(){
+  return `
+  <div class="sbar"><span>21:52</span><span class="sicons"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span><span class="batt"></span></span></div>
+  <div class="screenpane" data-panekey="home">
+    <h3>Trip-group saya</h3>
+    <p class="sub">Kota asal Bogor · 123,6 km ke Bandung</p>
+    <div class="card">
+      <div class="rowbtw"><span class="t">KeluargaSabtu</span><span class="amt">Rp800.000</span></div>
+      <div class="meta">4 orang · kuliner, alam</div>
+      <div class="meter"><i data-w="86"></i></div>
+      <div class="meta">Sisa setelah Bandung <span class="ok">Rp672.000</span></div>
+    </div>
+    <div class="card">
+      <div class="t">Profil kendaraan</div>
+      <div class="lrow"><span>Konsumsi</span><span class="dots"></span><b>12,0 km/L</b></div>
+      <div class="lrow"><span>Bensin</span><span class="dots"></span><b>Rp10.000/L</b></div>
+    </div>
+    <button class="btn">Buat trip baru</button>
+  </div>
+  <div class="screenpane" data-panekey="compare" hidden>
+    <h3>Bandingkan destinasi</h3>
+    <p class="sub">Total = item budget + estimasi tempat</p>
+    <div class="card">
+      <div class="rowbtw"><span class="t">Kota Bandung</span><span class="amt">Rp128.000</span></div>
+      <div class="meta">123,6 km · 1 j 33 mnt, tanpa macet</div>
+      <div class="meter"><i data-w="72"></i></div>
+      <div class="meta">Cocok 100% · <span class="ok">Sesuai, sisa Rp672.000</span></div>
+    </div>
+    <div class="card">
+      <div class="rowbtw"><span class="t">CibodasManual</span><span class="amt">Rp50.000</span></div>
+      <div class="meta">141,0 km · 2 j 5 mnt, tanpa macet</div>
+      <div class="meter"><i data-w="28"></i></div>
+      <div class="meta">Cocok 0% · <span class="ok">Sesuai, sisa Rp750.000</span></div>
+    </div>
+    <button class="btn">Pilih Bandung</button>
+  </div>
+  <div class="screenpane" data-panekey="ticket" hidden>
+    <h3>Itinerary terpilih</h3>
+    <p class="sub">13 Des 2026 · tersimpan offline</p>
+    <div class="card ticket">
+      <div class="t">Kota Bandung</div>
+      <div class="meta">Jawa Barat · dari Bogor 123,6 km</div>
+      <div class="lrow"><span>Bensin (perkiraan)</span><span class="dots"></span><b>Rp103.000</b></div>
+      <div class="lrow"><span>Farmhouse Lembang</span><span class="dots"></span><b>Rp25.000</b></div>
+      <div class="lrow"><span>Total</span><span class="dots"></span><b>Rp128.000</b></div>
+      <span class="tag">Sesuai budget · sisa Rp672.000</span>
+    </div>
+    <div class="card">
+      <div class="t">Cuaca tersimpan</div>
+      <div class="lrow"><span>Diperbarui</span><span class="dots"></span><b>22:09</b></div>
+      <div class="lrow"><span>Sumber</span><span class="dots"></span><b>Open-Meteo</b></div>
+    </div>
+    <button class="btn">Lihat itinerary</button>
+  </div>`;
+}
+const phonesEl = document.getElementById('phones');
+VARIANTS.forEach(v=>{
+  const col = document.createElement('div');
+  col.className = 'pcol';
+  const dots = v.dots.map(c=>'<i style="background:'+c+'"></i>').join('');
+  col.innerHTML = '<div class="pcap"><div class="pname">'+v.name+'</div><div class="pfonts">'+v.fonts+'</div><div class="pdots">'+dots+'</div></div>'
+    + '<div class="device"><div class="scr '+v.cls+'">'+panesHTML()+'</div></div>';
+  phonesEl.appendChild(col);
+});
+function animateMeters(){
+  document.querySelectorAll('.scr .screenpane:not([hidden]) .meter i').forEach(m=>{
+    m.style.width = '0%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ m.style.width = m.dataset.w + '%'; }));
+  });
+}
+document.querySelectorAll('.ptab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.ptab').forEach(x=>x.setAttribute('aria-selected','false'));
+    tab.setAttribute('aria-selected','true');
+    document.querySelectorAll('.scr .screenpane').forEach(p=>{
+      p.hidden = p.dataset.panekey !== tab.dataset.pane;
+    });
+    animateMeters();
+  });
+});
+const toast = document.getElementById('toast');
+let toastTimer;
+document.querySelectorAll('.sw').forEach(sw=>{
+  sw.addEventListener('click', ()=>{
+    const hex = sw.querySelector('span').textContent.trim();
+    if (navigator.clipboard) navigator.clipboard.writeText(hex);
+    toast.textContent = hex + ' tersalin';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove('show'), 1600);
+  });
+});
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+animateMeters();
+</script>
+</body>
+</html>
+
