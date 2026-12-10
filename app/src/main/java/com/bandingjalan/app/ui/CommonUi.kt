@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -28,7 +30,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -50,7 +51,9 @@ fun ScreenTopBar(title: String, onBack: (() -> Unit)? = null) {
         title = { Text(title) },
         navigationIcon = {
             if (onBack != null) {
-                TextButton(onClick = onBack) { Text("<") }
+                TextButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                    Text("<", style = MaterialTheme.typography.headlineSmall)
+                }
             }
         },
     )
@@ -104,7 +107,7 @@ fun TagChips(selected: Set<String>, onToggle: (String) -> Unit, options: List<St
                         selected = tag in selected,
                         onClick = { onToggle(tag) },
                         label = { Text(tag) },
-                        modifier = Modifier.padding(end = 8.dp, bottom = 8.dp),
+                        modifier = Modifier.padding(end = 8.dp, bottom = 8.dp).heightIn(min = 48.dp),
                     )
                 }
             }
@@ -121,7 +124,7 @@ fun InfoCard(content: @Composable () -> Unit) {
 
 @Composable
 fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 48.dp)) {
         Text(text)
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bandingjalan.app.ui.theme.BrandMotion
 
@@ -86,9 +89,9 @@ fun OnboardingScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(24.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
-            TextButton(onClick = onLogin) { Text("Lewati") }
+            TextButton(onClick = onLogin, modifier = Modifier.heightIn(min = 48.dp)) { Text("Lewati") }
         }
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(24.dp))
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -97,6 +100,21 @@ fun OnboardingScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
             label = "onboarding",
         ) {
             Column {
+                // BJ monogram motif (Round 3): fills the onboarding void with
+                // the brand mark instead of empty vertical space.
+                Box(
+                    modifier = Modifier
+                        .size(96.dp)
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "BJ",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
                 Text(it.title, style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(12.dp))
                 Text(it.body, style = MaterialTheme.typography.bodyLarge)
@@ -122,7 +140,7 @@ fun OnboardingScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
             PrimaryButton("Masuk") { onLogin() }
             OutlinedButton(
                 onClick = onRegister,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).heightIn(min = 48.dp),
             ) { Text("Buat akun") }
         } else {
             PrimaryButton("Lanjut") { index++ }
@@ -144,6 +162,7 @@ fun LoginScreen(viewModel: AuthViewModel, onOpenRegister: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
     ) {
+        Spacer(Modifier.height(32.dp))
         Text("Masuk", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(8.dp))
         Text(
@@ -153,7 +172,7 @@ fun LoginScreen(viewModel: AuthViewModel, onOpenRegister: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         if (!viewModel.isConfigured) {
             Text(
-                "Backend belum dikonfigurasi — isi SUPABASE_URL & SUPABASE_ANON_KEY di local.properties.",
+                "Backend belum dikonfigurasi — isi SUPABASE_URL & SUPABASE_PUBLISHABLE_KEY di local.properties.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -176,16 +195,19 @@ fun LoginScreen(viewModel: AuthViewModel, onOpenRegister: () -> Unit) {
         OutlinedButton(
             onClick = { viewModel.loginDemo() },
             enabled = !state.busy,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text("Masuk dengan akun demo") }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = {},
-            enabled = false,
+        // Round 3: honest status caption, not a dead disabled button pill.
+        Text(
+            "Google sign-in belum dikonfigurasi.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Google sign-in belum dikonfigurasi") }
+        )
         Spacer(Modifier.height(16.dp))
-        TextButton(onClick = onOpenRegister, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+        TextButton(onClick = onOpenRegister, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp)) {
             Text("Belum punya akun? Buat akun")
         }
     }
@@ -204,6 +226,7 @@ fun RegisterScreen(viewModel: AuthViewModel, onOpenLogin: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
     ) {
+        Spacer(Modifier.height(32.dp))
         Text("Buat akun", style = MaterialTheme.typography.headlineLarge)
         Spacer(Modifier.height(8.dp))
         Text(
@@ -213,7 +236,7 @@ fun RegisterScreen(viewModel: AuthViewModel, onOpenLogin: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         if (!viewModel.isConfigured) {
             Text(
-                "Backend belum dikonfigurasi — isi SUPABASE_URL & SUPABASE_ANON_KEY di local.properties.",
+                "Backend belum dikonfigurasi — isi SUPABASE_URL & SUPABASE_PUBLISHABLE_KEY di local.properties.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -233,7 +256,7 @@ fun RegisterScreen(viewModel: AuthViewModel, onOpenLogin: () -> Unit) {
         ErrorMessage(state.message)
         PrimaryButton("Daftar", enabled = !state.busy) { viewModel.register(email, password) }
         Spacer(Modifier.height(16.dp))
-        TextButton(onClick = onOpenLogin, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+        TextButton(onClick = onOpenLogin, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp)) {
             Text("Sudah punya akun? Masuk")
         }
     }

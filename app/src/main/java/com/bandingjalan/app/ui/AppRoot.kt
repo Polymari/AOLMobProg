@@ -41,7 +41,12 @@ fun AppRoot(container: AppContainer) {
     val userId = state.session?.userId.orEmpty()
     LaunchedEffect(userId) {
         if (userId.isNotBlank()) {
-            withContext(Dispatchers.IO) { container.syncClaimer.claimLegacyRows(userId) }
+            withContext(Dispatchers.IO) {
+                container.syncClaimer.claimLegacyRows(userId)
+                // FA-3 trigger (spec §5.3): sync right after sign-in/claim.
+                // Failures stay pending inside the runner (dirty flags kept).
+                container.syncRunner?.syncNow(userId)
+            }
         }
     }
 
@@ -59,6 +64,7 @@ fun AppRoot(container: AppContainer) {
             StartGraph.App -> BandingJalanNav(
                 container = container,
                 sessionEmail = state.session?.email,
+                sessionUserId = state.session?.userId.orEmpty(),
                 onSignOut = { viewModel.signOut() },
             )
         }

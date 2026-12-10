@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!--
-    <include domain="sharedpref" path="."/>
-    <exclude domain="sharedpref" path="device.xml"/>
-    -->
+    <!-- Never back up the auth session: tokens must not restore onto
+         another device. Room trip data may back up freely. -->
+    <exclude domain="sharedpref" path="auth_session.xml" />
 </full-backup-content>

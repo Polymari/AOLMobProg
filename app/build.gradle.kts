@@ -29,7 +29,7 @@ android {
         versionName = "1.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"" + localProp("SUPABASE_URL") + "\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"" + localProp("SUPABASE_ANON_KEY") + "\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"" + localProp("SUPABASE_ANON_KEY").ifBlank { localProp("SUPABASE_PUBLISHABLE_KEY") } + "\"")
         buildConfigField("String", "DEMO_EMAIL", "\"" + localProp("DEMO_EMAIL") + "\"")
         buildConfigField("String", "DEMO_PASSWORD", "\"" + localProp("DEMO_PASSWORD") + "\"")
 

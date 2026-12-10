@@ -11,6 +11,8 @@ import com.bandingjalan.app.data.db.MIGRATION_1_2
 import com.bandingjalan.app.data.repository.CandidateRepository
 import com.bandingjalan.app.data.repository.HomeRepository
 import com.bandingjalan.app.data.repository.TripGroupRepository
+import com.bandingjalan.app.data.sync.PostgrestRemoteDataSource
+import com.bandingjalan.app.data.sync.RoomSyncRunner
 import com.bandingjalan.app.data.sync.SyncClaimer
 
 /**
@@ -72,6 +74,26 @@ class AppContainer(context: Context) {
 
     /** FA-3 claim rule (§5.2): first sign-in adopts legacy (user_id='') rows. */
     val syncClaimer = SyncClaimer(database)
+
+    /**
+     * FA-3 live sync (§5.3): built only when Supabase config exists
+     * (publishable/anon key from local.properties via BuildConfig).
+     * Null keeps the honest "belum aktif" stubs in Dashboard/Profile.
+     */
+    val syncRunner: RoomSyncRunner? =
+        if (BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_ANON_KEY.isNotBlank()) {
+            RoomSyncRunner(
+                context = context.applicationContext,
+                database = database,
+                remote = PostgrestRemoteDataSource(
+                    baseUrl = BuildConfig.SUPABASE_URL,
+                    apiKey = BuildConfig.SUPABASE_ANON_KEY,
+                    accessToken = { authRepository.session.value?.accessToken.orEmpty() },
+                ),
+            )
+        } else {
+            null
+        }
 }
 
 class BandingJalanApplication : Application() {

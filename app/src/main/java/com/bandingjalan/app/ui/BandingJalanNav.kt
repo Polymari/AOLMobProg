@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.bandingjalan.app.AppContainer
+import com.bandingjalan.app.data.sync.SyncRunResult
 import com.bandingjalan.app.ui.theme.BrandMotion
 
 /**
@@ -26,9 +27,11 @@ import com.bandingjalan.app.ui.theme.BrandMotion
 fun BandingJalanNav(
     container: AppContainer,
     sessionEmail: String? = null,
+    sessionUserId: String = "",
     onSignOut: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+    val syncEnabled = container.syncRunner != null && sessionUserId.isNotBlank()
     val slidePx = with(LocalDensity.current) { BrandMotion.NAV_SLIDE.roundToPx() }
     val easing = FastOutSlowInEasing
     NavHost(
@@ -55,6 +58,7 @@ fun BandingJalanNav(
             DashboardScreen(
                 container = container,
                 email = sessionEmail,
+                syncEnabled = syncEnabled,
                 onOpenGroup = { groupId -> navController.navigate("setup/$groupId") },
                 onCreateGroup = { navController.navigate("setup/new") },
                 onExplore = { navController.navigate("explore") },
@@ -81,6 +85,11 @@ fun BandingJalanNav(
             ProfileScreen(
                 container = container,
                 email = sessionEmail,
+                syncEnabled = syncEnabled,
+                onSyncNow = {
+                    container.syncRunner?.syncNow(sessionUserId)
+                        ?: SyncRunResult(false, message = "Sinkronisasi belum aktif.")
+                },
                 onSignOut = onSignOut,
                 onBack = { navController.popBackStack() },
             )

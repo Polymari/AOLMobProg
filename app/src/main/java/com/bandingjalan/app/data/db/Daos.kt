@@ -11,12 +11,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HomeOriginDao {
-    @Query("SELECT * FROM home_origin ORDER BY id ASC LIMIT 1")
-    fun observe(): Flow<HomeOriginEntity?>
-
-    @Query("SELECT * FROM home_origin ORDER BY id ASC LIMIT 1")
-    suspend fun getOnce(): HomeOriginEntity?
-
     /** FA-3 scoping (§5.5): the signed-in user's own preference row. */
     @Query("SELECT * FROM home_origin WHERE userId = :userId ORDER BY id ASC LIMIT 1")
     fun observeForUser(userId: String): Flow<HomeOriginEntity?>
@@ -36,16 +30,14 @@ interface HomeOriginDao {
     /** FA-3 claim rule (§5.2): legacy '' rows belong to the first user who logs in. */
     @Query("UPDATE home_origin SET userId = :userId, updatedAt = :updatedAt, dirty = 1 WHERE userId = ''")
     suspend fun claimLegacy(userId: String, updatedAt: Long): Int
+
+    /** FA-3 live sync: clear dirty after a successful push. */
+    @Query("UPDATE home_origin SET dirty = 0 WHERE userId = :userId")
+    suspend fun clearDirtyForUser(userId: String): Int
 }
 
 @Dao
 interface VehicleProfileDao {
-    @Query("SELECT * FROM vehicle_profile ORDER BY id ASC LIMIT 1")
-    fun observe(): Flow<VehicleProfileEntity?>
-
-    @Query("SELECT * FROM vehicle_profile ORDER BY id ASC LIMIT 1")
-    suspend fun getOnce(): VehicleProfileEntity?
-
     @Query("SELECT * FROM vehicle_profile WHERE userId = :userId ORDER BY id ASC LIMIT 1")
     fun observeForUser(userId: String): Flow<VehicleProfileEntity?>
 
@@ -63,19 +55,17 @@ interface VehicleProfileDao {
 
     @Query("UPDATE vehicle_profile SET userId = :userId, updatedAt = :updatedAt, dirty = 1 WHERE userId = ''")
     suspend fun claimLegacy(userId: String, updatedAt: Long): Int
+
+    /** FA-3 live sync: clear dirty after a successful push. */
+    @Query("UPDATE vehicle_profile SET dirty = 0 WHERE userId = :userId")
+    suspend fun clearDirtyForUser(userId: String): Int
 }
 
 @Dao
 interface TripGroupDao {
-    @Query("SELECT * FROM trip_group ORDER BY createdAt DESC")
-    fun observeAll(): Flow<List<TripGroupEntity>>
-
     /** FA-3 scoping (§5.5): only the current user's groups are visible. */
     @Query("SELECT * FROM trip_group WHERE userId = :userId ORDER BY createdAt DESC")
     fun observeAllForUser(userId: String): Flow<List<TripGroupEntity>>
-
-    @Query("SELECT * FROM trip_group WHERE id = :groupId")
-    fun observeById(groupId: Long): Flow<TripGroupEntity?>
 
     @Query("SELECT * FROM trip_group WHERE id = :groupId AND userId = :userId")
     fun observeByIdForUser(groupId: Long, userId: String): Flow<TripGroupEntity?>
@@ -100,6 +90,20 @@ interface TripGroupDao {
 
     @Query("UPDATE trip_group SET userId = :userId, updatedAt = :updatedAt, dirty = 1 WHERE userId = ''")
     suspend fun claimLegacy(userId: String, updatedAt: Long): Int
+
+    // --- FA-3 live sync accessors (uuid-keyed) ---
+
+    @Query("SELECT * FROM trip_group WHERE uuid = :uuid LIMIT 1")
+    suspend fun getByUuidOnce(uuid: String): TripGroupEntity?
+
+    @Query("SELECT * FROM trip_group WHERE userId = :userId ORDER BY createdAt ASC")
+    suspend fun getAllForUserOnce(userId: String): List<TripGroupEntity>
+
+    @Query("UPDATE trip_group SET dirty = 0 WHERE uuid = :uuid")
+    suspend fun clearDirtyByUuid(uuid: String): Int
+
+    @Query("DELETE FROM trip_group WHERE uuid = :uuid")
+    suspend fun deleteByUuid(uuid: String)
 
     // --- FA-3 tombstones (§5.4): delete records the whole graph's UUIDs first ---
 
@@ -202,6 +206,23 @@ interface CandidateDao {
     )
     suspend fun markDirtyForGroupUser(userId: String, updatedAt: Long): Int
 
+    // --- FA-3 live sync accessors (uuid-keyed; ownership via parent group) ---
+
+    @Query("SELECT * FROM candidate WHERE uuid = :uuid LIMIT 1")
+    suspend fun getByUuidOnce(uuid: String): CandidateEntity?
+
+    @Query(
+        "SELECT c.* FROM candidate c JOIN trip_group g ON c.groupId = g.id " +
+            "WHERE g.userId = :userId ORDER BY c.createdAt ASC, c.id ASC",
+    )
+    suspend fun getForUserOnce(userId: String): List<CandidateEntity>
+
+    @Query("UPDATE candidate SET dirty = 0 WHERE uuid = :uuid")
+    suspend fun clearDirtyByUuid(uuid: String): Int
+
+    @Query("DELETE FROM candidate WHERE uuid = :uuid")
+    suspend fun deleteByUuid(uuid: String)
+
     // --- FA-3 tombstones (§5.4) ---
 
     @Query(
@@ -260,6 +281,23 @@ interface PlaceDao {
     )
     suspend fun markDirtyForGroupUser(userId: String, updatedAt: Long): Int
 
+    // --- FA-3 live sync accessors (uuid-keyed; ownership via candidate->group) ---
+
+    @Query("SELECT * FROM place WHERE uuid = :uuid LIMIT 1")
+    suspend fun getByUuidOnce(uuid: String): PlaceEntity?
+
+    @Query(
+        "SELECT p.* FROM place p JOIN candidate c ON p.candidateId = c.id " +
+            "JOIN trip_group g ON c.groupId = g.id WHERE g.userId = :userId ORDER BY p.id ASC",
+    )
+    suspend fun getForUserOnce(userId: String): List<PlaceEntity>
+
+    @Query("UPDATE place SET dirty = 0 WHERE uuid = :uuid")
+    suspend fun clearDirtyByUuid(uuid: String): Int
+
+    @Query("DELETE FROM place WHERE uuid = :uuid")
+    suspend fun deleteByUuid(uuid: String)
+
     @Query(
         "INSERT OR IGNORE INTO tombstone(uuid, entityTable, deletedAt) " +
             "SELECT uuid, 'place', :deletedAt FROM place WHERE id = :placeId AND uuid <> ''",
@@ -305,6 +343,23 @@ interface BudgetItemDao {
     )
     suspend fun markDirtyForGroupUser(userId: String, updatedAt: Long): Int
 
+    // --- FA-3 live sync accessors (uuid-keyed; ownership via candidate->group) ---
+
+    @Query("SELECT * FROM budget_item WHERE uuid = :uuid LIMIT 1")
+    suspend fun getByUuidOnce(uuid: String): BudgetItemEntity?
+
+    @Query(
+        "SELECT b.* FROM budget_item b JOIN candidate c ON b.candidateId = c.id " +
+            "JOIN trip_group g ON c.groupId = g.id WHERE g.userId = :userId ORDER BY b.id ASC",
+    )
+    suspend fun getForUserOnce(userId: String): List<BudgetItemEntity>
+
+    @Query("UPDATE budget_item SET dirty = 0 WHERE uuid = :uuid")
+    suspend fun clearDirtyByUuid(uuid: String): Int
+
+    @Query("DELETE FROM budget_item WHERE uuid = :uuid")
+    suspend fun deleteByUuid(uuid: String)
+
     @Query(
         "INSERT OR IGNORE INTO tombstone(uuid, entityTable, deletedAt) " +
             "SELECT uuid, 'budget_item', :deletedAt FROM budget_item WHERE id = :itemId AND uuid <> ''",
@@ -335,6 +390,20 @@ interface WeatherSnapshotDao {
             "(SELECT c.id FROM candidate c JOIN trip_group g ON c.groupId = g.id WHERE g.userId = :userId)",
     )
     suspend fun markDirtyForGroupUser(userId: String, updatedAt: Long): Int
+
+    // --- FA-3 live sync accessors (keyed by candidateId+date; ownership via group) ---
+
+    @Query(
+        "SELECT w.* FROM weather_snapshot w JOIN candidate c ON w.candidateId = c.id " +
+            "JOIN trip_group g ON c.groupId = g.id WHERE g.userId = :userId ORDER BY w.date ASC",
+    )
+    suspend fun getForUserOnce(userId: String): List<WeatherSnapshotEntity>
+
+    @Query("UPDATE weather_snapshot SET dirty = 0 WHERE candidateId = :candidateId AND date = :date")
+    suspend fun clearDirty(candidateId: Long, date: String): Int
+
+    @Query("DELETE FROM weather_snapshot WHERE candidateId = :candidateId AND date = :date")
+    suspend fun deleteForCandidateDate(candidateId: Long, date: String)
 }
 
 @Dao
@@ -357,6 +426,14 @@ interface DecisionDao {
     )
     suspend fun markDirtyForGroupUser(userId: String, updatedAt: Long): Int
 
+    // --- FA-3 live sync accessors (keyed by group; ownership via group row) ---
+
+    @Query("SELECT * FROM decision WHERE groupId IN (SELECT id FROM trip_group WHERE userId = :userId)")
+    suspend fun getAllForUserOnce(userId: String): List<DecisionEntity>
+
+    @Query("UPDATE decision SET dirty = 0 WHERE groupId = :groupId")
+    suspend fun clearDirtyForGroup(groupId: Long): Int
+
     @Insert
     suspend fun insert(entity: DecisionEntity): Long
 
@@ -374,12 +451,13 @@ interface TombstoneDao {
     suspend fun insertAll(tombstones: List<TombstoneEntity>)
 
     @Query("SELECT * FROM tombstone ORDER BY deletedAt ASC")
-    fun observeAll(): Flow<List<TombstoneEntity>>
-
-    @Query("SELECT * FROM tombstone ORDER BY deletedAt ASC")
     suspend fun getAllOnce(): List<TombstoneEntity>
 
     /** Prune groundwork (§5.6 detail deferred): drop tombstones older than the cutoff. */
     @Query("DELETE FROM tombstone WHERE deletedAt < :cutoff")
     suspend fun deleteOlderThan(cutoff: Long): Int
+
+    /** FA-3 live sync: drop a local tombstone once the cloud accepted it. */
+    @Query("DELETE FROM tombstone WHERE uuid = :uuid AND entityTable = :entityTable")
+    suspend fun deleteByUuid(uuid: String, entityTable: String)
 }

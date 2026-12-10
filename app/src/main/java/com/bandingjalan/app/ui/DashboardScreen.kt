@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -48,6 +48,7 @@ import com.bandingjalan.app.ui.theme.BrandMotion
 fun DashboardScreen(
     container: AppContainer,
     email: String?,
+    syncEnabled: Boolean = false,
     onOpenGroup: (Long) -> Unit,
     onCreateGroup: () -> Unit,
     onExplore: () -> Unit,
@@ -71,9 +72,6 @@ fun DashboardScreen(
 
     Scaffold(
         topBar = { ScreenTopBar("BandingJalan") },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onCreateGroup) { Text("Trip baru") }
-        },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
@@ -87,7 +85,11 @@ fun DashboardScreen(
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Text(
-                        "Sinkronisasi belum aktif — data tersimpan aman di perangkat ini.",
+                        if (syncEnabled) {
+                            "Sinkronisasi aktif — data di perangkat ini juga tersimpan aman di akunmu."
+                        } else {
+                            "Sinkronisasi belum aktif — data tersimpan aman di perangkat ini."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -113,7 +115,7 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             SectionTitle("Keputusan terakhir")
-                            TextButton(onClick = onHistory) { Text("Lihat semua") }
+                            TextButton(onClick = onHistory, modifier = Modifier.heightIn(min = 48.dp)) { Text("Lihat semua") }
                         }
                         history.take(3).forEach { entry ->
                             Card(
@@ -137,12 +139,12 @@ fun DashboardScreen(
             item {
                 StaggerItem(3) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = onCreateGroup) { Text("Trip baru") }
-                        OutlinedButton(onClick = onExplore) { Text("Jelajahi") }
+                        Button(onClick = onCreateGroup, modifier = Modifier.heightIn(min = 48.dp)) { Text("Trip baru") }
+                        OutlinedButton(onClick = onExplore, modifier = Modifier.heightIn(min = 48.dp)) { Text("Jelajahi") }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onHistory) { Text("Riwayat") }
-                        TextButton(onClick = onProfile) { Text("Profil") }
+                        TextButton(onClick = onHistory, modifier = Modifier.heightIn(min = 48.dp)) { Text("Riwayat") }
+                        TextButton(onClick = onProfile, modifier = Modifier.heightIn(min = 48.dp)) { Text("Profil") }
                     }
                 }
             }
@@ -191,7 +193,7 @@ fun DashboardScreen(
             items(groups, key = { it.id }) { group ->
                 GroupCard(group = group, onClick = { onOpenGroup(group.id) })
             }
-            item { Spacer(modifier = Modifier.height(80.dp)) }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
 }
@@ -208,7 +210,10 @@ private fun StaggerItem(index: Int, content: @Composable () -> Unit) {
         enter = fadeIn(tween(BrandMotion.NAV_DURATION_MS, delayMillis = delay)) +
             slideInVertically(tween(BrandMotion.NAV_DURATION_MS, delayMillis = delay)) { it / 3 },
     ) {
-        content()
+        // AnimatedVisibility lays content out in a Box: without this Column,
+        // sibling children (texts, rows, title+cards) stack on top of each
+        // other instead of flowing vertically.
+        Column { content() }
     }
 }
 

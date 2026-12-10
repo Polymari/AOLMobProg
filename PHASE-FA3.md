@@ -1,8 +1,10 @@
 # BandingJalan — Phase FA-3 Codeable Core (Room v2 + Sync Engine)
 
-Status: **codeable core complete and verified**. Live cloud sync remains
-blocked on the user's Supabase setup (FullApp spec §11) — nothing here
-pretends otherwise. Scope per spec §5.2–§5.5 and §10.
+Status: **complete and verified, including live cloud sync + KPI-5**
+(user's Supabase project AOLMobProg live 2026-12-09; publishable key via
+`SUPABASE_PUBLISHABLE_KEY` → BuildConfig fallback). Scope per spec
+§5.2–§5.5 and §10. Google sign-in remains config-missing (OAuth client
+not set up) — honestly disabled, not faked.
 
 ## What shipped
 
@@ -38,29 +40,44 @@ pretends otherwise. Scope per spec §5.2–§5.5 and §10.
   v2 ("Halo, demo", sync stub, empty trip state). `pm clear` → onboarding
   gate again (honest signed-out state; seed disclosed, not a shipped bypass).
 
-## Honest gaps — all blocked on user §11 Supabase setup
+## Live wiring (added 2026-12-09, KPI-5 evidence)
 
-- **Live `RemoteDataSource` (Postgrest)**: the interface + fake are done;
-  the real implementation needs the project URL/anon key (local.properties →
-  BuildConfig) and the §4 SQL tables with RLS. Until then Profile's
-  "Sinkronkan sekarang" stays the disabled stub and Dashboard shows
-  "Sinkronisasi belum aktif" — no fake success states anywhere.
-- **Room ↔ SyncRecord mappers + apply step**: `syncOnce` proves planner +
-  fake-remote lifecycle in tests; mapping entities to/from records against
-  Room lands with the live remote (same engine, real transport).
-- **Sync triggers** (login success / foreground / 5 s debounce): wired
-  claim-on-login only; full trigger wiring ships with the live remote.
-- **KPI-5** (register → create → pm clear → login → identical restore +
-  KPI-2 re-pass): not runnable until a real Supabase project exists.
+- `data/sync/SyncMappers.kt` — entity ↔ cloud payloads (incl. cloud-only
+  column shapes: `candidates.tags`, weather/decision composite PKs,
+  prefs keyed by `user_id`), epoch↔ISO-8601 UTC conversion.
+- `data/sync/PostgrestRemoteDataSource.kt` — Retrofit GET (pull since
+  cursor, tombstones synthesized as deleted records) + POST upserts
+  (`resolution=merge-duplicates`, per-table `on_conflict`), `apikey` +
+  Bearer session token; base URL normalized to `/rest/v1/`.
+- `data/sync/RoomSyncRunner.kt` — gathers Room rows for the signed-in
+  user, runs the engine, applies remote records (FK resolution by uuid,
+  dirty=0), clears pushed dirty flags, pushes tombstones, persists the
+  per-user pull cursor. Failures leave dirty flags set ("Sinkronisasi
+  tertunda") — sync never blocks or errors the UI.
+- Triggers: claim + sync on login (AppRoot), manual "Sinkronkan sekarang"
+  in Profile (enabled when backend configured). Dashboard shows the
+  sync-active line.
+- **KPI-5 PASS (live, device)**: demo login → created trip `KPI5Live`
+  (4 orang, Rp800.000) + preset Bandung → app pushed to cloud (verified
+  host-side: trip_groups/candidates rows present) → `pm clear` → demo
+  login → login sync pulled → identical trip restored on Dashboard.
+- Tests: 64 unit (0 failures; +12 SyncMappersTest) and 9/9 instrumented
+  on device (+2 RoomSyncLiveTest: apply graph FK/update-in-place,
+  tombstone apply).
+
+## Remaining honest gaps
+
 - **Google sign-in** (FA-3): button remains in its config-missing state;
-  needs OAuth client setup in §11.
+  needs OAuth client setup in §11. Not claimed done.
 - **KPI-1** (3 human testers <180 s) and **KPI-4** (90 s stopwatch
   rehearsal): still need people, not code.
+- `place.note` is local-only (cloud `places` has no note column);
+  tombstone prune (>90 d) remains deferred per §5.6.
 
 ## Exit gate status
 
 - [x] Room v2 + migration preserves data (instrumented, on device)
 - [x] Dirty/tombstone/claim/scoping behavior (instrumented + 13 unit tests)
 - [x] Sync engine LWW semantics vs fake remote (unit tests, no network)
-- [ ] KPI-5 live restore — blocked on §11 Supabase setup
+- [x] KPI-5 live restore — push → pm clear → login → identical pull (device, 2026-12-09)
 - [ ] KPI-1 / KPI-4 — human sessions pending

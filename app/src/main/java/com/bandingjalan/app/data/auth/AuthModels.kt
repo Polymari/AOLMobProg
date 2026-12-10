@@ -69,7 +69,7 @@ class SessionStore(context: Context) {
 
 object AuthMessages {
     const val NOT_CONFIGURED =
-        "Backend belum dikonfigurasi. Tambahkan SUPABASE_URL & SUPABASE_ANON_KEY ke local.properties."
+        "Backend belum dikonfigurasi. Tambahkan SUPABASE_URL & SUPABASE_PUBLISHABLE_KEY ke local.properties."
     const val DEMO_NOT_CONFIGURED =
         "Akun demo belum diatur. Tambahkan DEMO_EMAIL & DEMO_PASSWORD ke local.properties."
     const val NETWORK = "Tidak ada koneksi — coba lagi."

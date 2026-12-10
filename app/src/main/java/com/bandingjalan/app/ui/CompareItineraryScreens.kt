@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -129,24 +130,26 @@ fun CompareScreen(
                         },
                         label = "budgetRatio",
                     )
-                    LinearProgressIndicator(
-                        progress = { animatedRatio },
-                        color = if (status.isWithinBudget) {
-                            MaterialTheme.colorScheme.secondary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    )
+                    if (row.total > 0) {
+                        LinearProgressIndicator(
+                            progress = { animatedRatio },
+                            color = if (status.isWithinBudget) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        )
+                    }
                     val distanceText = if (candidate.distanceM != null) {
                         "${formatDistance(candidate.distanceM)} • ${formatDuration(candidate.durationS)} (tanpa macet)"
                     } else {
-                        "—"
+                        "Belum ada jarak"
                     }
                     LabeledRow("Jarak dari kota asal", distanceText)
                     LabeledRow(
                         "Kecocokan aktivitas",
-                        row.fitPct?.let { "$it%" } ?: "—",
+                        row.fitPct?.let { "$it%" } ?: "belum dinilai",
                     )
                     LabeledRow(
                         "Keramaian (perkiraanmu)",
@@ -155,7 +158,7 @@ fun CompareScreen(
                     )
                     Button(
                         onClick = { selectedCandidateId = candidate.id },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
                     ) {
                         Text(if (isSelected) "Dipilih: ${candidate.name}" else "Pilih ini")
                     }
@@ -167,6 +170,7 @@ fun CompareScreen(
                     value = plannedDate,
                     onValueChange = { plannedDate = it; dateError = null },
                     label = { Text("Tanggal rencana (yyyy-MM-dd)") },
+                    supportingText = { Text("Format yyyy-MM-dd, mis. 2026-12-13") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -239,7 +243,7 @@ fun ItineraryScreen(
                     val distanceText = if (candidate.distanceM != null) {
                         "${formatDistance(candidate.distanceM)} • ${formatDuration(candidate.durationS)} (tanpa macet)"
                     } else {
-                        "—"
+                        "Belum ada jarak"
                     }
                     LabeledRow("Jarak dari kota asal", distanceText)
                     LabeledRow("Total estimasi", formatRupiah(state.total))
@@ -285,6 +289,7 @@ fun ItineraryScreen(
                             }
                             context.startActivity(Intent.createChooser(send, "Bagikan itinerary"))
                         },
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text("Bagikan") }
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -316,12 +321,14 @@ fun ItineraryScreen(
                     if (state.weather.isEmpty()) {
                         Text("—")
                     } else {
-                        state.weather.forEach { snapshot ->
-                            Text("${snapshot.date}: ${snapshot.tempMin?.toInt() ?: "—"}–${snapshot.tempMax?.toInt() ?: "—"}°C")
-                        }
-                        val fetchedAt = state.weather.maxOfOrNull { it.fetchedAt }
-                        if (fetchedAt != null) {
-                            Text("Diperbarui ${formatFetchedAt(fetchedAt)}", style = MaterialTheme.typography.bodySmall)
+                        InfoCard {
+                            state.weather.forEach { snapshot ->
+                                Text("${snapshot.date}: ${snapshot.tempMin?.toInt() ?: "—"}–${snapshot.tempMax?.toInt() ?: "—"}°C")
+                            }
+                            val fetchedAt = state.weather.maxOfOrNull { it.fetchedAt }
+                            if (fetchedAt != null) {
+                                Text("Diperbarui ${formatFetchedAt(fetchedAt)}", style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))

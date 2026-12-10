@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -93,22 +94,24 @@ fun CandidateDetailScreen(
                 if (candidate == null) {
                     Text("Memuat…")
                 } else {
-                    Text(
-                        text = listOfNotNull(candidate.admin1, "sumber: ${candidate.source}").joinToString(" • "),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    val coords = if (candidate.lat != null && candidate.lng != null) {
-                        "%,.5f, %.5f".format(candidate.lat, candidate.lng)
-                    } else {
-                        "—"
+                    InfoCard {
+                        Text(
+                            text = listOfNotNull(candidate.admin1, "sumber: ${candidate.source}").joinToString(" • "),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        val coords = if (candidate.lat != null && candidate.lng != null) {
+                            "%,.5f, %.5f".format(candidate.lat, candidate.lng)
+                        } else {
+                            "—"
+                        }
+                        LabeledRow("Koordinat", coords)
+                        val distanceText = if (candidate.distanceM != null) {
+                            "${formatDistance(candidate.distanceM)} • ${formatDuration(candidate.durationS)} (tanpa macet)"
+                        } else {
+                            "Belum ada jarak"
+                        }
+                        LabeledRow("Jarak dari kota asal", distanceText)
                     }
-                    LabeledRow("Koordinat", coords)
-                    val distanceText = if (candidate.distanceM != null) {
-                        "${formatDistance(candidate.distanceM)} • ${formatDuration(candidate.durationS)} (tanpa macet)"
-                    } else {
-                        "—"
-                    }
-                    LabeledRow("Jarak dari kota asal", distanceText)
                     if (state.busy) Row { CircularProgressIndicator() }
                     ErrorMessage(state.message)
                     Row {
@@ -154,20 +157,22 @@ fun CandidateDetailScreen(
                     if (state.weather.isEmpty()) {
                         Text("— (cuaca belum tersedia)")
                     } else {
-                        state.weather.forEach { snapshot ->
-                            val tempText = listOfNotNull(
-                                snapshot.tempMin?.let { "${it.toInt()}°" },
-                                snapshot.tempMax?.let { "${it.toInt()}°" },
-                            ).joinToString(" – ").ifEmpty { "—" }
-                            val precipText = snapshot.precipProb?.let { "hujan $it%" } ?: "hujan —"
-                            Text("${snapshot.date}: $tempText • $precipText • ${weatherCodeLabel(snapshot.weatherCode)}")
-                        }
-                        val fetchedAt = state.weather.maxOfOrNull { it.fetchedAt }
-                        if (fetchedAt != null) {
-                            Text(
-                                "Diperbarui ${formatFetchedAt(fetchedAt)}",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                        InfoCard {
+                            state.weather.forEach { snapshot ->
+                                val tempText = listOfNotNull(
+                                    snapshot.tempMin?.let { "${it.toInt()}°" },
+                                    snapshot.tempMax?.let { "${it.toInt()}°" },
+                                ).joinToString(" – ").ifEmpty { "—" }
+                                val precipText = snapshot.precipProb?.let { "hujan $it%" } ?: "hujan —"
+                                Text("${snapshot.date}: $tempText • $precipText • ${weatherCodeLabel(snapshot.weatherCode)}")
+                            }
+                            val fetchedAt = state.weather.maxOfOrNull { it.fetchedAt }
+                            if (fetchedAt != null) {
+                                Text(
+                                    "Diperbarui ${formatFetchedAt(fetchedAt)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
                         }
                         OutlinedButton(onClick = { viewModel.refreshWeather() }, enabled = !state.busy) {
                             Text("Segarkan cuaca")
@@ -190,10 +195,11 @@ fun CandidateDetailScreen(
                                     viewModel.setCrowd(if (candidate.expectedCrowd == level) null else level)
                                 },
                                 label = { Text(level.toString()) },
-                                modifier = Modifier.padding(end = 8.dp),
+                                modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp),
                             )
                         }
                     }
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text("1 Rendah … 5 Sangat ramai. Ini penilaianmu sendiri, bukan data langsung.", style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -295,8 +301,8 @@ fun CandidateDetailScreen(
                                 budgetLabel = item.label
                                 budgetCost = item.estCost.toString()
                                 budgetQty = item.qty.toString()
-                            }) { Text("Edit") }
-                            OutlinedButton(onClick = { viewModel.deleteBudgetItem(item.id) }) { Text("Hapus") }
+                            }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Edit") }
+                            OutlinedButton(onClick = { viewModel.deleteBudgetItem(item.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Hapus") }
                         }
                     }
                 }
@@ -367,16 +373,10 @@ fun CandidateDetailScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    ACTIVITY_TAGS.forEach { tag ->
-                        FilterChip(
-                            selected = placeCategory == tag,
-                            onClick = { placeCategory = tag },
-                            label = { Text(tag) },
-                            modifier = Modifier.padding(end = 6.dp),
-                        )
-                    }
-                }
+                TagChips(
+                    selected = if (placeCategory.isBlank()) emptySet() else setOf(placeCategory),
+                    onToggle = { placeCategory = it },
+                )
                 OutlinedTextField(
                     value = placeCost,
                     onValueChange = { placeCost = it },
@@ -417,7 +417,7 @@ fun CandidateDetailScreen(
                                 Text("${place.category} • ${formatRupiah(place.estCost)} • ${place.source}")
                                 place.address?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                             }
-                            OutlinedButton(onClick = { viewModel.deletePlace(place.id) }) { Text("Hapus") }
+                            OutlinedButton(onClick = { viewModel.deletePlace(place.id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Hapus") }
                         }
                     }
                 }

@@ -45,7 +45,7 @@ fun HistoryScreen(
                 item {
                     Text(
                         "Belum ada keputusan. Keputusan muncul di sini setelah kamu memilih pemenang di Bandingkan.",
-                        modifier = Modifier.padding(vertical = 12.dp),
+                        modifier = Modifier.padding(top = 32.dp, bottom = 12.dp),
                     )
                 }
             } else {

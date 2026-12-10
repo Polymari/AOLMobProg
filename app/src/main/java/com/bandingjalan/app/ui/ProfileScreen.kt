@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -31,17 +32,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bandingjalan.app.AppContainer
 import com.bandingjalan.app.BuildConfig
+import com.bandingjalan.app.data.sync.SyncRunResult
 import com.bandingjalan.app.domain.formatRupiah
+import kotlinx.coroutines.launch
 
 /**
  * Profile/settings (FA-FR-06, FullApp spec §7): account card + sign-out,
  * Kota asal editor (moved from Home, FR-01 behavior unchanged), vehicle
- * profile editor (FR-07), sync stub (FA-3), app version.
+ * profile editor (FR-07), live sync (FA-3), app version.
  */
 @Composable
 fun ProfileScreen(
     container: AppContainer,
     email: String?,
+    syncEnabled: Boolean = false,
+    onSyncNow: suspend () -> SyncRunResult = { SyncRunResult(false, message = "Sinkronisasi belum aktif.") },
     onSignOut: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -61,6 +66,9 @@ fun ProfileScreen(
     var vehicleConsumption by remember { mutableStateOf("") }
     var vehiclePrice by remember { mutableStateOf("") }
     var vehiclePrefilled by remember { mutableStateOf(false) }
+    var syncBusy by remember { mutableStateOf(false) }
+    var syncMessage by remember { mutableStateOf<String?>(null) }
+    val syncScope = rememberCoroutineScope()
     LaunchedEffect(vehicle) {
         val current = vehicle
         if (current != null && !vehiclePrefilled) {
@@ -79,10 +87,14 @@ fun ProfileScreen(
                 SectionTitle("Akun")
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            "Email",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(email ?: "—", style = MaterialTheme.typography.titleMedium)
-                        AssistChip(onClick = {}, label = { Text("Email") })
                         Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(onClick = onSignOut) { Text("Keluar") }
+                        OutlinedButton(onClick = onSignOut, modifier = Modifier.heightIn(min = 48.dp)) { Text("Keluar") }
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -177,11 +189,28 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            // ---- Sync (FA-3) + version ----
+            // ---- Sync (FA-3 live) + version ----
             item {
                 SectionTitle("Sinkronisasi")
-                Text("Belum aktif. Setelah backend diatur (FA-3), perubahan akan tersinkron antar perangkat; data lokal tetap utuh.")
-                OutlinedButton(onClick = {}, enabled = false) { Text("Sinkronkan sekarang") }
+                Text(
+                    if (syncEnabled) {
+                        "Sinkronisasi aktif. Perubahan tersinkron antar perangkat; data lokal tetap utuh."
+                    } else {
+                        "Belum aktif. Setelah backend diatur (FA-3), perubahan akan tersinkron antar perangkat; data lokal tetap utuh."
+                    },
+                )
+                OutlinedButton(
+                    onClick = {
+                        syncScope.launch {
+                            syncBusy = true
+                            val result = onSyncNow()
+                            syncMessage = result.message
+                            syncBusy = false
+                        }
+                    },
+                    enabled = syncEnabled && !syncBusy,
+                ) { Text(if (syncBusy) "Menyinkronkan..." else "Sinkronkan sekarang") }
+                syncMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Versi aplikasi ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall)
                 Spacer(modifier = Modifier.height(24.dp))

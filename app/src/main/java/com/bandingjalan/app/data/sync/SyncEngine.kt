@@ -2,11 +2,10 @@ package com.bandingjalan.app.data.sync
 
 /**
  * FA-3 sync core (FullApp spec §5.3/§5.4): last-write-wins merge planning
- * over Room rows projected as [SyncRecord]s. This layer is transport-free —
- * the live Supabase/Postgrest [RemoteDataSource] lands when the user's
- * project keys exist (§11); until then [FakeRemoteDataSource] exercises the
- * full lifecycle in tests. Sync is never on a user-visible path: failures
- * simply leave `dirty` flags set for the next trigger.
+ * over Room rows projected as [SyncRecord]s. The live transport is
+ * [PostgrestRemoteDataSource] (Supabase REST); [FakeRemoteDataSource]
+ * exercises the same lifecycle in tests. Sync is never on a user-visible
+ * path: failures simply leave `dirty` flags set for the next trigger.
  */
 data class SyncRecord(
     val table: String,

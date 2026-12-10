@@ -1,11 +1,13 @@
 package com.bandingjalan.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
@@ -28,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -121,6 +124,7 @@ fun ExploreScreen(
                     OutlinedButton(
                         onClick = { viewModel.search(query) },
                         enabled = !searching && query.isNotBlank(),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text("Cari") }
                     if (searching) {
                         CircularProgressIndicator(modifier = Modifier.padding(start = 12.dp))
@@ -128,17 +132,25 @@ fun ExploreScreen(
                 }
                 results.forEach { place ->
                     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = listOfNotNull(place.name, place.admin1, place.country)
-                                    .joinToString(" — "),
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = listOfNotNull(place.name, place.admin1, place.country)
+                                        .joinToString(" — "),
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
                             OutlinedButton(
                                 onClick = {
                                     pending = PendingAdd.Place(place)
                                     sheetOpen = true
                                 },
                                 enabled = !busy,
+                                modifier = Modifier.heightIn(min = 48.dp),
                             ) { Text("Tambah ke trip") }
                         }
                     }
@@ -153,18 +165,25 @@ fun ExploreScreen(
                 items(presets.size) { index ->
                     val preset = presets[index]
                     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(preset.name, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                preset.admin1,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(preset.name, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    preset.admin1,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
                             OutlinedButton(
                                 onClick = {
                                     pending = PendingAdd.Preset(preset)
                                     sheetOpen = true
                                 },
                                 enabled = !busy,
+                                modifier = Modifier.heightIn(min = 48.dp),
                             ) { Text("Tambah ke trip") }
                         }
                     }

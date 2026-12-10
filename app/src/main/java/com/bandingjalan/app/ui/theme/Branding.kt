@@ -25,8 +25,10 @@ val E3Ink = Color(0xFF2E2A23)
 val E3Muted = Color(0xFF7A7261)
 val E3Terracotta = Color(0xFFC96F4A)
 val E3Olive = Color(0xFF7A7B52)
-val E3Line = Color(0xFFE9DFC8)
+val E3Line = Color(0xFFC4AF86)
 val E3SurfaceVariant = Color(0xFFF3EAD3)
+val E3SurfaceContainer = Color(0xFFFBF3DE)
+val E3SurfaceContainerHighest = Color(0xFFEFE3C6)
 val E3PrimaryContainer = Color(0xFFF6E0D2)
 val E3SecondaryContainer = Color(0xFFE6E7D5)
 val E3Error = Color(0xFFB3261E)
@@ -49,9 +51,26 @@ val E3ColorScheme = lightColorScheme(
     surfaceVariant = E3SurfaceVariant,
     onSurfaceVariant = E3Muted,
     outline = E3Line,
-    outlineVariant = Color(0xFFF0E7D2),
+    outlineVariant = Color(0xFFDFCFAC),
     error = E3Error,
     onError = E3Paper,
+    // M3 container roles — every surface a card/chip/dialog can resolve to,
+    // so no Material baseline default (lavender-grey) ever leaks through.
+    surfaceDim = E3SurfaceVariant,
+    surfaceBright = E3Paper,
+    surfaceContainerLowest = E3Paper,
+    surfaceContainerLow = E3Surface,
+    surfaceContainer = E3SurfaceContainer,
+    surfaceContainerHigh = E3SurfaceVariant,
+    surfaceContainerHighest = E3SurfaceContainerHighest,
+    tertiaryContainer = E3SecondaryContainer,
+    onTertiaryContainer = E3Ink,
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = E3Ink,
+    inverseSurface = E3Ink,
+    inverseOnSurface = E3Paper,
+    inversePrimary = E3Terracotta,
+    scrim = E3Ink,
 )
 
 /** Fraunces 600/700 — display, headlines, amounts (journal voice). */
