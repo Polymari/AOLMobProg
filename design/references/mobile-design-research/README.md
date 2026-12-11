@@ -66,6 +66,10 @@ for this part. The redesign itself is a later part, informed by
 - `03-feature-references.md` — **Part 2 (added later same day):** every
   BandingJalan feature (FR-01…17, FA-FR-01…07) mapped to a verified
   reference with rule + borrow/avoid; screenshots 23–40 there.
+- `04-round6-research.md` — **Part 4 (Round 6):** M3 Expressive (motion
+  springs, hero-moment guardrail), NN/g good visual design + handmade
+  trust-signal; hypotheses and what Round 6 actually shipped or deferred.
+  Screenshots 41–44.
 
 ## Verification status summary (2026-12-10)
 

@@ -106,7 +106,10 @@ class AuthViewModel(
                 block()
                 _state.update { it.copy(busy = false, message = null) }
             } catch (e: AuthException) {
-                _state.update { it.copy(busy = false, message = e.message) }
+                // Round 5 (NNGroup): never surface a blank/jargon raw message.
+                _state.update {
+                    it.copy(busy = false, message = e.message?.takeIf { m -> m.isNotBlank() } ?: e.toUserMessage())
+                }
             } catch (e: Exception) {
                 _state.update { it.copy(busy = false, message = e.toUserMessage()) }
             }

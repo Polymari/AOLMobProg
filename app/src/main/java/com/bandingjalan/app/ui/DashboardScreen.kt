@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -30,8 +32,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bandingjalan.app.AppContainer
 import com.bandingjalan.app.data.db.TripGroupEntity
@@ -71,7 +75,15 @@ fun DashboardScreen(
     val history by viewModel.history.collectAsState()
 
     Scaffold(
-        topBar = { ScreenTopBar("BandingJalan") },
+        topBar = { ScreenTopBar(
+                title = "BandingJalan",
+                trailing = {
+                    FitPill(
+                        text = if (syncEnabled) "Tersinkron" else "Mode offline",
+                        kind = if (syncEnabled) FitKind.PAS else FitKind.NONE,
+                    )
+                },
+            ) },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
@@ -80,17 +92,29 @@ fun DashboardScreen(
             item {
                 StaggerItem(0) {
                     val greetingName = email?.substringBefore('@')?.takeIf { it.isNotBlank() }
+                    // Round 6 (M3 Expressive tactic 3 / NN/g typography):
+                    // the hub's one editorial hero moment — terracotta
+                    // eyebrow, Fraunces greeting, hand-drawn rule beneath.
+                    // Round 8: breathing room so the hairline doesn't crowd it.
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        "JURNAL AKHIR PEKAN",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        letterSpacing = 1.5.sp,
+                    )
                     Text(
                         text = if (greetingName != null) "Halo, $greetingName" else "Halo",
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.displaySmall,
                     )
+                    JournalRule(modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
                     Text(
                         if (syncEnabled) {
                             "Sinkronisasi aktif — data di perangkat ini juga tersimpan aman di akunmu."
                         } else {
                             "Sinkronisasi belum aktif — data tersimpan aman di perangkat ini."
                         },
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             }
@@ -101,7 +125,7 @@ fun DashboardScreen(
                 item {
                     StaggerItem(1) {
                         SectionTitle("Trip aktif")
-                        GroupCard(group = activeTrip, onClick = { onOpenGroup(activeTrip.id) })
+                        GroupCard(group = activeTrip, onClick = { onOpenGroup(activeTrip.id) }, highlighted = true)
                     }
                 }
             }
@@ -122,12 +146,20 @@ fun DashboardScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                                     .clickable { onOpenItinerary(entry.groupId) },
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text(entry.candidateName, style = MaterialTheme.typography.titleSmall)
-                                    Text(
-                                        "${entry.plannedDate} • ${entry.groupName} • ${formatRupiah(entry.total)}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(entry.candidateName, style = MaterialTheme.typography.titleSmall)
+                                            Text(
+                                                "${entry.plannedDate} • ${entry.groupName} • ${formatRupiah(entry.total)}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                            )
+                                        }
+                                        CircularStamp("SIAP", size = 72.dp)
+                                    }
                                 }
                             }
                         }
@@ -138,13 +170,19 @@ fun DashboardScreen(
             // ---- Quick actions ----
             item {
                 StaggerItem(3) {
+                    // Round 8: card-radius tiles (14dp) instead of pills, so
+                    // the four actions read as one contained group.
+                    val tileShape = RoundedCornerShape(14.dp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = onCreateGroup, modifier = Modifier.heightIn(min = 48.dp)) { Text("Trip baru") }
-                        OutlinedButton(onClick = onExplore, modifier = Modifier.heightIn(min = 48.dp)) { Text("Jelajahi") }
+                        Button(onClick = onCreateGroup, shape = tileShape, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Trip baru") }
+                        OutlinedButton(onClick = onExplore, shape = tileShape, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Jelajahi") }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onHistory, modifier = Modifier.heightIn(min = 48.dp)) { Text("Riwayat") }
-                        TextButton(onClick = onProfile, modifier = Modifier.heightIn(min = 48.dp)) { Text("Profil") }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) {
+                        OutlinedButton(onClick = onHistory, shape = tileShape, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Riwayat") }
+                        OutlinedButton(onClick = onProfile, shape = tileShape, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Profil") }
                     }
                 }
             }
@@ -157,7 +195,7 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             .clickable(onClick = onProfile),
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.padding(16.dp)) {
                             Text("Kota asal", style = MaterialTheme.typography.titleSmall)
                             val current = origin
                             Text(
@@ -170,7 +208,7 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                             .clickable(onClick = onProfile),
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.padding(16.dp)) {
                             Text("Profil kendaraan", style = MaterialTheme.typography.titleSmall)
                             val currentVehicle = vehicle
                             Text(
@@ -193,7 +231,7 @@ fun DashboardScreen(
             items(groups, key = { it.id }) { group ->
                 GroupCard(group = group, onClick = { onOpenGroup(group.id) })
             }
-            item { Spacer(modifier = Modifier.height(24.dp)) }
+            item { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }
 }
@@ -218,17 +256,39 @@ private fun StaggerItem(index: Int, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun GroupCard(group: TripGroupEntity, onClick: () -> Unit) {
+internal fun GroupCard(group: TripGroupEntity, onClick: () -> Unit, highlighted: Boolean = false) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable(onClick = onClick),
+        // Round 6 (Expressive tactic 4): the active trip sits on the
+        // brightest surface; the plain group list keeps the default card.
+        colors = if (highlighted) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(group.name, style = MaterialTheme.typography.titleMedium)
-            Text("${group.peopleCount} orang • budget ${formatRupiah(group.totalBudget)}")
-            val tags = parseTags(group.activityTags)
-            if (tags.isNotEmpty()) {
-                Text(tags.joinToString(", "), style = MaterialTheme.typography.bodySmall)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(group.name, style = MaterialTheme.typography.titleMedium)
+                Text("${group.peopleCount} orang • budget ${formatRupiah(group.totalBudget)}")
+                val tags = parseTags(group.activityTags)
+                if (tags.isNotEmpty()) {
+                    Text(
+                        tags.joinToString(", "),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
+            // Round 8 (visual only): trailing chevron affords the tap target.
+            Text(
+                "›",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

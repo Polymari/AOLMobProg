@@ -225,7 +225,7 @@ class CandidateDetailViewModel(
                 _state.update {
                     it.copy(
                         upgradeResults = results,
-                        message = if (results.isEmpty()) "Tidak ditemukan, coba nama kota lain." else null,
+                        message = if (results.isEmpty()) "Tidak ada hasil untuk \"$query\". Coba nama kota lain." else null,
                     )
                 }
             },

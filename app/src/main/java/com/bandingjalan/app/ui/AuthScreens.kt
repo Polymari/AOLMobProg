@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,8 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.bandingjalan.app.ui.theme.BrandMotion
 
 /** Cold-start splash while the persisted session is being restored (no login flash, §6.1). */
@@ -91,7 +94,7 @@ fun OnboardingScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
             TextButton(onClick = onLogin, modifier = Modifier.heightIn(min = 48.dp)) { Text("Lewati") }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.weight(0.5f))
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -100,33 +103,31 @@ fun OnboardingScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
             label = "onboarding",
         ) {
             Column {
-                // BJ monogram motif (Round 3): fills the onboarding void with
-                // the brand mark instead of empty vertical space.
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "BJ",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                // Round 7 (Stitch prototypes): step eyebrow + hand-drawn rule
+                // frame the hero; filled BJ motif replaces the old drawn Box.
+                Text(
+                    "Langkah ${index + 1} dari ${onboardingPages.size}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 1.5.sp,
+                )
+                Spacer(Modifier.height(12.dp))
+                BjMotif(size = 96.dp, filled = true)
                 Spacer(Modifier.height(16.dp))
                 Text(it.title, style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
+                JournalRule()
+                Spacer(Modifier.height(8.dp))
                 Text(it.body, style = MaterialTheme.typography.bodyLarge)
             }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(0.5f))
         Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
             onboardingPages.indices.forEach { i ->
                 val selected = i == index
                 Box(
                     modifier = Modifier
-                        .size(if (selected) 10.dp else 8.dp)
+                        .size(width = if (selected) 24.dp else 8.dp, height = 8.dp)
                         .clip(CircleShape)
                         .background(
                             if (selected) MaterialTheme.colorScheme.primary
@@ -163,7 +164,16 @@ fun LoginScreen(viewModel: AuthViewModel, onOpenRegister: () -> Unit) {
             .padding(24.dp),
     ) {
         Spacer(Modifier.height(32.dp))
+        Text(
+            "BANDINGJALAN",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = 1.5.sp,
+        )
+        Spacer(Modifier.height(4.dp))
         Text("Masuk", style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(8.dp))
+        JournalRule()
         Spacer(Modifier.height(8.dp))
         Text(
             "Jurnal weekend-mu tersimpan dan tersinkron antar perangkat.",
@@ -195,6 +205,10 @@ fun LoginScreen(viewModel: AuthViewModel, onOpenRegister: () -> Unit) {
         OutlinedButton(
             onClick = { viewModel.loginDemo() },
             enabled = !state.busy,
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text("Masuk dengan akun demo") }
         Spacer(Modifier.height(8.dp))
@@ -227,7 +241,16 @@ fun RegisterScreen(viewModel: AuthViewModel, onOpenLogin: () -> Unit) {
             .padding(24.dp),
     ) {
         Spacer(Modifier.height(32.dp))
+        Text(
+            "BANDINGJALAN",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = 1.5.sp,
+        )
+        Spacer(Modifier.height(4.dp))
         Text("Buat akun", style = MaterialTheme.typography.headlineLarge)
+        Spacer(Modifier.height(8.dp))
+        JournalRule()
         Spacer(Modifier.height(8.dp))
         Text(
             "Email dan kata sandi saja. Versi demo: tanpa konfirmasi email (D-FA3).",
@@ -269,6 +292,8 @@ private fun CredentialFields(
     password: String,
     onPasswordChange: (String) -> Unit,
 ) {
+    // Round 7: password visibility toggle (≥48dp text target, no icon pack).
+    var passwordVisible by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = email,
         onValueChange = onEmailChange,
@@ -282,7 +307,19 @@ private fun CredentialFields(
         onValueChange = onPasswordChange,
         label = { Text("Kata sandi (minimal 6 karakter)") },
         singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
+        visualTransformation = if (passwordVisible) {
+            VisualTransformation.None
+        } else {
+            PasswordVisualTransformation()
+        },
+        trailingIcon = {
+            TextButton(
+                onClick = { passwordVisible = !passwordVisible },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(if (passwordVisible) "Sembunyikan" else "Lihat")
+            }
+        },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
     )

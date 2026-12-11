@@ -163,9 +163,6 @@ interface CandidateDao {
     @Update
     suspend fun update(entity: CandidateEntity)
 
-    @Query("DELETE FROM candidate WHERE id = :candidateId")
-    suspend fun deleteById(candidateId: Long)
-
     @Query(
         "UPDATE candidate SET distanceM = :distanceM, durationS = :durationS, " +
             "updatedAt = :updatedAt, dirty = 1 WHERE id = :candidateId",
@@ -177,9 +174,6 @@ interface CandidateDao {
 
     @Query("UPDATE candidate SET expectedCrowd = :crowd, updatedAt = :updatedAt, dirty = 1 WHERE id = :candidateId")
     suspend fun updateCrowd(candidateId: Long, crowd: Int?, updatedAt: Long)
-
-    @Query("UPDATE candidate SET note = :note, updatedAt = :updatedAt, dirty = 1 WHERE id = :candidateId")
-    suspend fun updateNote(candidateId: Long, note: String, updatedAt: Long)
 
     /**
      * FR-15 upgrade: attach geocoded coordinates to an existing candidate.
@@ -223,33 +217,8 @@ interface CandidateDao {
     @Query("DELETE FROM candidate WHERE uuid = :uuid")
     suspend fun deleteByUuid(uuid: String)
 
-    // --- FA-3 tombstones (§5.4) ---
-
-    @Query(
-        "INSERT OR IGNORE INTO tombstone(uuid, entityTable, deletedAt) " +
-            "SELECT uuid, 'candidate', :deletedAt FROM candidate WHERE id = :candidateId AND uuid <> ''",
-    )
-    suspend fun insertCandidateTombstone(candidateId: Long, deletedAt: Long)
-
-    @Query(
-        "INSERT OR IGNORE INTO tombstone(uuid, entityTable, deletedAt) " +
-            "SELECT uuid, 'place', :deletedAt FROM place WHERE candidateId = :candidateId AND uuid <> ''",
-    )
-    suspend fun insertPlaceTombstonesForCandidate(candidateId: Long, deletedAt: Long)
-
-    @Query(
-        "INSERT OR IGNORE INTO tombstone(uuid, entityTable, deletedAt) " +
-            "SELECT uuid, 'budget_item', :deletedAt FROM budget_item WHERE candidateId = :candidateId AND uuid <> ''",
-    )
-    suspend fun insertBudgetTombstonesForCandidate(candidateId: Long, deletedAt: Long)
-
-    @Transaction
-    suspend fun deleteWithTombstones(candidateId: Long, deletedAt: Long) {
-        insertCandidateTombstone(candidateId, deletedAt)
-        insertPlaceTombstonesForCandidate(candidateId, deletedAt)
-        insertBudgetTombstonesForCandidate(candidateId, deletedAt)
-        deleteById(candidateId) // cascades to places/budgets/snapshots
-    }
+    // (candidate-level delete cascade removed in cleanup: no UI path used it;
+    // group deletion tombstones all descendants in TripGroupDao.deleteWithTombstones)
 }
 
 @Dao
@@ -452,10 +421,6 @@ interface TombstoneDao {
 
     @Query("SELECT * FROM tombstone ORDER BY deletedAt ASC")
     suspend fun getAllOnce(): List<TombstoneEntity>
-
-    /** Prune groundwork (§5.6 detail deferred): drop tombstones older than the cutoff. */
-    @Query("DELETE FROM tombstone WHERE deletedAt < :cutoff")
-    suspend fun deleteOlderThan(cutoff: Long): Int
 
     /** FA-3 live sync: drop a local tombstone once the cloud accepted it. */
     @Query("DELETE FROM tombstone WHERE uuid = :uuid AND entityTable = :entityTable")

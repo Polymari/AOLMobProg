@@ -1,13 +1,13 @@
 package com.bandingjalan.app.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,25 +33,30 @@ fun BandingJalanNav(
     val navController = rememberNavController()
     val syncEnabled = container.syncRunner != null && sessionUserId.isNotBlank()
     val slidePx = with(LocalDensity.current) { BrandMotion.NAV_SLIDE.roundToPx() }
-    val easing = FastOutSlowInEasing
+    // Round 6 (M3 Expressive motion physics, research note 04): spatial
+    // springs carry the slide, effect springs the fade — no mechanical tween.
+    val spatialSpec = spring<IntOffset>(
+        dampingRatio = BrandMotion.SPATIAL_DAMPING,
+        stiffness = BrandMotion.SPATIAL_STIFFNESS,
+    )
+    val effectSpec = spring<Float>(
+        dampingRatio = BrandMotion.EFFECT_DAMPING,
+        stiffness = BrandMotion.EFFECT_STIFFNESS,
+    )
     NavHost(
         navController = navController,
         startDestination = "dashboard",
         enterTransition = {
-            fadeIn(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) +
-                slideInHorizontally(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) { slidePx }
+            fadeIn(effectSpec) + slideInHorizontally(spatialSpec) { slidePx }
         },
         exitTransition = {
-            fadeOut(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) +
-                slideOutHorizontally(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) { -slidePx }
+            fadeOut(effectSpec) + slideOutHorizontally(spatialSpec) { -slidePx }
         },
         popEnterTransition = {
-            fadeIn(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) +
-                slideInHorizontally(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) { -slidePx }
+            fadeIn(effectSpec) + slideInHorizontally(spatialSpec) { -slidePx }
         },
         popExitTransition = {
-            fadeOut(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) +
-                slideOutHorizontally(tween(BrandMotion.NAV_DURATION_MS, easing = easing)) { slidePx }
+            fadeOut(effectSpec) + slideOutHorizontally(spatialSpec) { slidePx }
         },
     ) {
         composable("dashboard") {

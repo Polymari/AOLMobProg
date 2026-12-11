@@ -2,6 +2,8 @@ package com.bandingjalan.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -93,6 +96,10 @@ fun SetupScreen(
 
     var destinationQuery by remember { mutableStateOf("") }
     var manualName by remember { mutableStateOf("") }
+    // Round 4 (Roadtrippers mode-choice borrow): exactly one add-mode's
+    // fields are shown at a time, chosen BEFORE the fields (was: all three
+    // stacked in one long scroll). 0 = Cari API, 1 = Preset, 2 = Manual.
+    var addMode by remember { mutableStateOf(0) }
 
     // FR-16 duplicate candidate warning: warn, never silently block.
     var duplicateCandidateName by remember { mutableStateOf<String?>(null) }
@@ -108,7 +115,13 @@ fun SetupScreen(
     }
 
     Scaffold(
-        topBar = { ScreenTopBar(if (groupId == null) "Trip baru" else "Atur trip", onBack) },
+        topBar = {
+            ScreenTopBar(
+                title = if (groupId == null) "Trip baru" else "Atur trip",
+                onBack = onBack,
+                eyebrow = "PENGATURAN TRIP",
+            )
+        },
         // Round 2 (NN/G touch targets + save visibility): the primary save
         // action is sticky in the bottom bar, always visible without scroll.
         bottomBar = {
@@ -179,10 +192,12 @@ fun SetupScreen(
                 }
                 ErrorMessage(message)
                 if (groupId != null) {
-                    OutlinedButton(
+                    // Round 7 (Stitch prototypes): destructive action stays
+                    // quiet — centered text button, no competing outline.
+                    TextButton(
                         onClick = { viewModel.deleteGroup(onDeleted) },
                         enabled = !busy,
-                        colors = ButtonDefaults.outlinedButtonColors(
+                        colors = ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.error,
                         ),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -198,17 +213,55 @@ fun SetupScreen(
             } else {
                 item {
                     SectionTitle("Tambah destinasi")
+                    Text("Pilih cara menambahkan, lalu isi bagiannya:")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row {
+                        FilterChip(
+                            selected = addMode == 0,
+                            onClick = { addMode = 0 },
+                            leadingIcon = { if (addMode == 0) Text("✓") },
+                            label = { Text("Cari API") },
+                            modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp),
+                        )
+                        FilterChip(
+                            selected = addMode == 1,
+                            onClick = { addMode = 1 },
+                            leadingIcon = { if (addMode == 1) Text("✓") },
+                            label = { Text("Preset cepat") },
+                            modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp),
+                        )
+                        FilterChip(
+                            selected = addMode == 2,
+                            onClick = { addMode = 2 },
+                            leadingIcon = { if (addMode == 2) Text("✓") },
+                            label = { Text("Manual") },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    if (addMode == 0) {
                     Text("Cari via API (Open-Meteo), pilih hasil yang benar:")
                     OutlinedTextField(
                         value = destinationQuery,
                         onValueChange = { destinationQuery = it },
                         label = { Text("Nama destinasi (mis. Bandung)") },
+                        leadingIcon = { Text("⌕", style = MaterialTheme.typography.titleMedium) },
+                        trailingIcon = {
+                            if (destinationQuery.isNotEmpty()) {
+                                TextButton(
+                                    onClick = { destinationQuery = "" },
+                                    modifier = Modifier.size(48.dp),
+                                ) { Text("×", style = MaterialTheme.typography.titleMedium) }
+                            }
+                        },
+                        shape = RoundedCornerShape(50.dp),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedButton(
                         onClick = { viewModel.searchDestinations(destinationQuery) },
                         enabled = !busy && destinationQuery.isNotBlank(),
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text("Cari destinasi") }
                     results.forEach { place ->
                         Card(
@@ -227,7 +280,7 @@ fun SetupScreen(
                             }
                         }
                     }
-
+                    } else if (addMode == 1) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("Preset cepat (tap untuk menambahkan):")
                     viewModel.presets.forEach { preset ->
@@ -248,7 +301,7 @@ fun SetupScreen(
                             }
                         }
                     }
-
+                    } else {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("Tidak ketemu? Tambah manual (nama saja):")
                     OutlinedTextField(
@@ -269,6 +322,7 @@ fun SetupScreen(
                         enabled = !busy && manualName.isNotBlank(),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text("Tambah manual") }
+                    }
                 }
 
                 item { SectionTitle("Destinasi (${candidates.size})") }
@@ -302,6 +356,7 @@ fun SetupScreen(
             text = { Text("\"${duplicateCandidateName.orEmpty()}\" sudah ada di trip-group ini. Tetap tambah salinan lain?") },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
                         val action = pendingCandidateAction
                         pendingCandidateAction = null
@@ -312,6 +367,7 @@ fun SetupScreen(
             },
             dismissButton = {
                 TextButton(
+                    modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
                         pendingCandidateAction = null
                         duplicateCandidateName = null

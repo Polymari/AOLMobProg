@@ -22,7 +22,7 @@ import com.bandingjalan.app.R
 val E3Paper = Color(0xFFFFFDF6)
 val E3Surface = Color(0xFFFFF9EC)
 val E3Ink = Color(0xFF2E2A23)
-val E3Muted = Color(0xFF7A7261)
+val E3Muted = Color(0xFF635E55)
 val E3Terracotta = Color(0xFFC96F4A)
 val E3Olive = Color(0xFF7A7B52)
 val E3Line = Color(0xFFC4AF86)
@@ -31,11 +31,14 @@ val E3SurfaceContainer = Color(0xFFFBF3DE)
 val E3SurfaceContainerHighest = Color(0xFFEFE3C6)
 val E3PrimaryContainer = Color(0xFFF6E0D2)
 val E3SecondaryContainer = Color(0xFFE6E7D5)
-val E3Error = Color(0xFFB3261E)
+val E3Error = Color(0xFF8A1C11)
+/** Round 7 (Stitch prototypes): darker text variants on soft accent fills. */
+val E3TerracottaText = Color(0xFF964826)
+val E3OliveText = Color(0xFF484925)
 
 val E3ColorScheme = lightColorScheme(
     primary = E3Terracotta,
-    onPrimary = E3Paper,
+    onPrimary = Color(0xFF1F1B15),
     primaryContainer = E3PrimaryContainer,
     onPrimaryContainer = E3Ink,
     secondary = E3Olive,
@@ -65,8 +68,8 @@ val E3ColorScheme = lightColorScheme(
     surfaceContainerHighest = E3SurfaceContainerHighest,
     tertiaryContainer = E3SecondaryContainer,
     onTertiaryContainer = E3Ink,
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = E3Ink,
+    errorContainer = Color(0xFFFFEDEA),
+    onErrorContainer = E3Error,
     inverseSurface = E3Ink,
     inverseOnSurface = E3Paper,
     inversePrimary = E3Terracotta,
@@ -119,4 +122,13 @@ object BrandMotion {
     const val NAV_DURATION_MS = 300
     const val COUNT_DURATION_MS = 600
     val NAV_SLIDE = 24.dp
+
+    // Round 6 (M3 Expressive motion physics, research note 04): spatial
+    // springs may overshoot slightly; effect springs (fade/opacity) stay
+    // critically damped. Emulated on stable Compose springs rather than
+    // taking a material3 1.4.0-alpha dependency.
+    const val SPATIAL_DAMPING = 0.75f
+    const val SPATIAL_STIFFNESS = 380f
+    const val EFFECT_DAMPING = 1f
+    const val EFFECT_STIFFNESS = 500f
 }

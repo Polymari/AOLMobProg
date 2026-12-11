@@ -1,6 +1,7 @@
 package com.bandingjalan.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -86,7 +89,15 @@ fun CandidateDetailScreen(
     var duplicatePlaceName by remember { mutableStateOf<String?>(null) }
     var pendingPlaceAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-    Scaffold(topBar = { ScreenTopBar(candidate?.name ?: "Detail destinasi", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = {
+            ScreenTopBar(
+                title = candidate?.name ?: "Detail destinasi",
+                onBack = onBack,
+                eyebrow = candidate?.admin1?.uppercase(),
+            )
+        },
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
         ) {
@@ -158,13 +169,41 @@ fun CandidateDetailScreen(
                         Text("— (cuaca belum tersedia)")
                     } else {
                         InfoCard {
-                            state.weather.forEach { snapshot ->
-                                val tempText = listOfNotNull(
-                                    snapshot.tempMin?.let { "${it.toInt()}°" },
-                                    snapshot.tempMax?.let { "${it.toInt()}°" },
-                                ).joinToString(" – ").ifEmpty { "—" }
-                                val precipText = snapshot.precipProb?.let { "hujan $it%" } ?: "hujan —"
-                                Text("${snapshot.date}: $tempText • $precipText • ${weatherCodeLabel(snapshot.weatherCode)}")
+                            // Round 7: 4-day weather grid from the same real
+                            // snapshots (context only, never scored).
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                            ) {
+                                state.weather.forEach { snapshot ->
+                                    val tempText = listOfNotNull(
+                                        snapshot.tempMin?.let { "${it.toInt()}°" },
+                                        snapshot.tempMax?.let { "${it.toInt()}°" },
+                                    ).joinToString(" – ").ifEmpty { "—" }
+                                    val precipText = snapshot.precipProb?.let { "hujan $it%" } ?: "hujan —"
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                    ) {
+                                        Text(
+                                            snapshot.date,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                        Text(tempText, style = MaterialTheme.typography.titleSmall)
+                                        Text(
+                                            precipText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                        Text(
+                                            weatherCodeLabel(snapshot.weatherCode),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    }
+                                }
                             }
                             val fetchedAt = state.weather.maxOfOrNull { it.fetchedAt }
                             if (fetchedAt != null) {
@@ -194,6 +233,7 @@ fun CandidateDetailScreen(
                                 onClick = {
                                     viewModel.setCrowd(if (candidate.expectedCrowd == level) null else level)
                                 },
+                                leadingIcon = { if (candidate.expectedCrowd == level) Text("✓") },
                                 label = { Text(level.toString()) },
                                 modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp),
                             )
@@ -267,7 +307,7 @@ fun CandidateDetailScreen(
                         onClick = {
                             val cost = budgetCost.toLongOrNull()
                             val qty = budgetQty.toIntOrNull()
-                            if (budgetLabel.isNotBlank() && cost != null && qty != null) {
+                            if (budgetLabel.isNotBlank() && cost != null && qty != null && cost > 0 && qty > 0) {
                                 val editingId = editingBudgetId
                                 if (editingId != null) {
                                     viewModel.updateBudgetItem(editingId, budgetLabel, cost, qty)
@@ -279,7 +319,8 @@ fun CandidateDetailScreen(
                             }
                         },
                         enabled = !state.busy && budgetLabel.isNotBlank() &&
-                            budgetCost.toLongOrNull() != null && budgetQty.toIntOrNull() != null,
+                            (budgetCost.toLongOrNull()?.let { it > 0 } == true) &&
+                            (budgetQty.toIntOrNull()?.let { it > 0 } == true),
                     ) { Text(if (editingBudgetId != null) "Simpan perubahan" else "Tambah item") }
                     if (editingBudgetId != null) {
                         OutlinedButton(onClick = {
@@ -287,6 +328,19 @@ fun CandidateDetailScreen(
                         }) { Text("Batal edit") }
                     }
                 }
+                // Round 5 (NNGroup errors): explain an unusable form beside
+                // the fields — but only once the user has typed something.
+                val parsedCost = budgetCost.toLongOrNull()
+                val parsedQty = budgetQty.toIntOrNull()
+                ErrorMessage(
+                    when {
+                        budgetCost.isNotBlank() && parsedCost == null -> "Biaya harus angka rupiah (mis. 15000)."
+                        budgetCost.isNotBlank() && parsedCost != null && parsedCost <= 0 -> "Biaya harus lebih dari Rp0."
+                        budgetQty.isNotBlank() && parsedQty == null -> "Jumlah harus angka bulat, minimal 1."
+                        budgetQty.isNotBlank() && parsedQty != null && parsedQty <= 0 -> "Jumlah minimal 1."
+                        else -> null
+                    }
+                )
             }
             if (state.budgetItems.isNotEmpty()) {
                 items(state.budgetItems, key = { it.id }) { item ->

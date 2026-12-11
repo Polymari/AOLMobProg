@@ -1,6 +1,11 @@
 package com.bandingjalan.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -87,14 +94,43 @@ fun ProfileScreen(
                 SectionTitle("Akun")
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            "Email",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(email ?: "—", style = MaterialTheme.typography.titleMedium)
+                        // Round 7: initials avatar from the real account email.
+                        val initials = email
+                            ?.substringBefore('@')
+                            ?.filter { it.isLetterOrDigit() }
+                            ?.take(2)
+                            ?.uppercase()
+                            ?.ifBlank { "BJ" } ?: "BJ"
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    initials,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(email ?: "—", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "Akun aktif",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(onClick = onSignOut, modifier = Modifier.heightIn(min = 48.dp)) { Text("Keluar") }
+                        // Round 7: sign-out stays quiet and centered.
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            TextButton(onClick = onSignOut, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text("Keluar", color = MaterialTheme.colorScheme.error)
+                            }
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -114,7 +150,10 @@ fun ProfileScreen(
                             text = "${current.name}${current.admin1?.let { " — $it" }.orEmpty()}",
                             style = MaterialTheme.typography.titleSmall,
                         )
-                        OutlinedButton(onClick = { showSearch = true }) { Text("Ganti kota asal") }
+                        OutlinedButton(
+                            onClick = { showSearch = true },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) { Text("Ganti kota asal") }
                     }
                 }
                 if (effectiveShowSearch) {
@@ -129,9 +168,13 @@ fun ProfileScreen(
                         OutlinedButton(
                             onClick = { viewModel.searchHome(query) },
                             enabled = !searching && query.isNotBlank(),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         ) { Text("Cari") }
                         if (origin != null) {
-                            OutlinedButton(onClick = { showSearch = false }) { Text("Batal") }
+                            OutlinedButton(
+                                onClick = { showSearch = false },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text("Batal") }
                         }
                         if (searching) {
                             CircularProgressIndicator(modifier = Modifier.padding(start = 12.dp))
@@ -185,6 +228,7 @@ fun ProfileScreen(
                 OutlinedButton(
                     onClick = { viewModel.saveVehicle(vehicleConsumption, vehiclePrice) },
                     enabled = vehicleConsumption.toDoubleOrNull() != null && vehiclePrice.toLongOrNull() != null,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text("Simpan profil kendaraan") }
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -209,6 +253,7 @@ fun ProfileScreen(
                         }
                     },
                     enabled = syncEnabled && !syncBusy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(if (syncBusy) "Menyinkronkan..." else "Sinkronkan sekarang") }
                 syncMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 Spacer(modifier = Modifier.height(8.dp))

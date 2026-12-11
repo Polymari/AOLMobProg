@@ -1,10 +1,10 @@
 package com.bandingjalan.app.ui
 
 import android.content.Intent
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,18 +17,24 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -41,11 +47,16 @@ import com.bandingjalan.app.domain.formatDuration
 import com.bandingjalan.app.domain.formatRupiah
 import com.bandingjalan.app.domain.isIsoDate
 import com.bandingjalan.app.ui.theme.BrandMotion
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Compare (FR-10): side-by-side scoreboard. The app never auto-picks a
  * winner — the organizer taps "Pilih ini" and saves a planned date.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CompareScreen(
     container: AppContainer,
@@ -62,9 +73,14 @@ fun CompareScreen(
     var selectedCandidateId by remember { mutableStateOf<Long?>(null) }
     var plannedDate by remember { mutableStateOf("") }
     var dateError by remember { mutableStateOf<String?>(null) }
+    var showDatePicker by remember { mutableStateOf(false) }
     val reducedMotion = rememberReducedMotion()
 
-    Scaffold(topBar = { ScreenTopBar("Bandingkan", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = {
+            ScreenTopBar(title = "Bandingkan", onBack = onBack, eyebrow = "PILIH PEMENANG")
+        },
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
         ) {
@@ -96,14 +112,31 @@ fun CompareScreen(
                 val status = budgetStatus(row.total, groupBudget)
                 val isSelected = selectedCandidateId == candidate.id
                 InfoCard {
-                    Text(candidate.name, style = MaterialTheme.typography.titleMedium)
-                    candidate.admin1?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-
-                    val budgetText = if (status.isWithinBudget) {
-                        "Sesuai (sisa ${formatRupiah(status.diff)})"
-                    } else {
-                        "Melebihi ${formatRupiah(status.diff)}"
+                    // Round 7: fit pill in the card header (label + glyph).
+                    val fitKind = when {
+                        row.total == 0L -> FitKind.NONE
+                        status.isWithinBudget && status.diff == 0L -> FitKind.PAS
+                        status.isWithinBudget -> FitKind.HEMAT
+                        else -> FitKind.LEWAT
                     }
+                    val fitShort = when (fitKind) {
+                        FitKind.NONE -> "Belum ada estimasi"
+                        FitKind.PAS -> "Pas di budget"
+                        FitKind.HEMAT -> "Hemat"
+                        FitKind.LEWAT -> "Lewat"
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(candidate.name, style = MaterialTheme.typography.titleMedium)
+                            candidate.admin1?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        }
+                        FitPill(fitShort, fitKind)
+                    }
+
+                    val budgetText = budgetFitText(row.total, status.isWithinBudget, status.diff)
                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                         Text(
                             "Total estimasi",
@@ -115,10 +148,12 @@ fun CompareScreen(
                     LabeledRow(
                         "Status budget",
                         budgetText,
-                        valueColor = if (status.isWithinBudget) {
-                            MaterialTheme.colorScheme.secondary
-                        } else {
-                            MaterialTheme.colorScheme.error
+                        // Round 5: color is a redundant cue only — the label
+                        // above always spells the fit out in words.
+                        valueColor = when {
+                            row.total == 0L -> null
+                            status.isWithinBudget -> MaterialTheme.colorScheme.secondary
+                            else -> MaterialTheme.colorScheme.error
                         },
                     )
                     val animatedRatio by animateFloatAsState(
@@ -126,7 +161,10 @@ fun CompareScreen(
                         animationSpec = if (reducedMotion) {
                             snap()
                         } else {
-                            tween(BrandMotion.COUNT_DURATION_MS, easing = FastOutSlowInEasing)
+                            spring(
+                                dampingRatio = BrandMotion.EFFECT_DAMPING,
+                                stiffness = 300f,
+                            )
                         },
                         label = "budgetRatio",
                     )
@@ -156,23 +194,47 @@ fun CompareScreen(
                         if (candidate.expectedCrowd == null) crowdLabel(null)
                         else "${crowdLabel(candidate.expectedCrowd)} (${candidate.expectedCrowd}/5)",
                     )
-                    Button(
-                        onClick = { selectedCandidateId = candidate.id },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
-                    ) {
-                        Text(if (isSelected) "Dipilih: ${candidate.name}" else "Pilih ini")
+                    // Round 7: only a within-budget pick gets the filled
+                    // primary emphasis; the words always carry the meaning.
+                    if (row.total > 0 && status.isWithinBudget) {
+                        Button(
+                            onClick = { selectedCandidateId = candidate.id },
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+                        ) {
+                            Text(if (isSelected) "Dipilih: ${candidate.name}" else "Pilih ini")
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { selectedCandidateId = candidate.id },
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
+                        ) {
+                            Text(if (isSelected) "Dipilih: ${candidate.name}" else "Pilih ini")
+                        }
                     }
                 }
             }
             item {
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = plannedDate,
-                    onValueChange = { plannedDate = it; dateError = null },
-                    label = { Text("Tanggal rencana (yyyy-MM-dd)") },
-                    supportingText = { Text("Format yyyy-MM-dd, mis. 2026-12-13") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (plannedDate.isBlank()) "Tanggal rencana"
+                            else "Tanggal rencana: $plannedDate",
+                        )
+                        Text("Pilih tanggal", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                Text(
+                    "Ketuk untuk memilih dari kalender.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ErrorMessage(dateError)
                 PrimaryButton(
@@ -184,11 +246,40 @@ fun CompareScreen(
                         if (isIsoDate(plannedDate.trim())) {
                             viewModel.decide(chosen, plannedDate) { onOpenItinerary() }
                         } else {
-                            dateError = "Tanggal harus format yyyy-MM-dd, mis. 2026-12-13."
+                            dateError = "Pilih tanggal rencana dulu."
                         }
                     }
                 }
                 Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
+        if (showDatePicker) {
+            val pickerState = rememberDatePickerState(
+                initialSelectedDateMillis = isoDateToUtcMillis(plannedDate)
+                    ?: System.currentTimeMillis(),
+            )
+            DatePickerDialog(
+                onDismissRequest = { showDatePicker = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            pickerState.selectedDateMillis?.let { millis ->
+                                plannedDate = utcMillisToIsoDate(millis)
+                                dateError = null
+                            }
+                            showDatePicker = false
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Pilih") }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { showDatePicker = false },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Batal") }
+                },
+            ) {
+                DatePicker(state = pickerState)
             }
         }
     }
@@ -212,7 +303,11 @@ fun ItineraryScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
-    Scaffold(topBar = { ScreenTopBar("Itinerary", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = {
+            ScreenTopBar(title = "Itinerary", onBack = onBack, eyebrow = "RINGKASAN PILIHAN")
+        },
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
         ) {
@@ -233,44 +328,47 @@ fun ItineraryScreen(
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f),
                         )
-                        Stamp("Pilihan tersimpan")
+                        CircularStamp("TERPILIH")
                     }
                     state.group?.let { group ->
                         Text("${group.name} • ${group.peopleCount} orang • budget ${formatRupiah(group.totalBudget)}")
                     }
-                    LabeledRow("Tanggal rencana", decision.plannedDate)
-                    candidate.admin1?.let { LabeledRow("Wilayah", it) }
-                    val distanceText = if (candidate.distanceM != null) {
-                        "${formatDistance(candidate.distanceM)} • ${formatDuration(candidate.durationS)} (tanpa macet)"
-                    } else {
-                        "Belum ada jarak"
-                    }
-                    LabeledRow("Jarak dari kota asal", distanceText)
-                    LabeledRow("Total estimasi", formatRupiah(state.total))
-                    state.group?.let { group ->
-                        val status = budgetStatus(state.total, group.totalBudget)
+                    // Round 5 (FR-11 Wanderlog-style sections): the decision
+                    // summary reads as one card before places/budget/weather.
+                    SectionTitle("Ringkasan")
+                    InfoCard {
+                        LabeledRow("Tanggal rencana", decision.plannedDate)
+                        candidate.admin1?.let { LabeledRow("Wilayah", it) }
+                        val distanceText = if (candidate.distanceM != null) {
+                            "${formatDistance(candidate.distanceM)} • ${formatDuration(candidate.durationS)} (tanpa macet)"
+                        } else {
+                            "Belum ada jarak"
+                        }
+                        LabeledRow("Jarak dari kota asal", distanceText)
+                        LabeledRow("Total estimasi", formatRupiah(state.total))
+                        state.group?.let { group ->
+                            val status = budgetStatus(state.total, group.totalBudget)
+                            LabeledRow(
+                                "Status budget",
+                                budgetFitText(state.total, status.isWithinBudget, status.diff),
+                                valueColor = when {
+                                    state.total == 0L -> null
+                                    status.isWithinBudget -> MaterialTheme.colorScheme.secondary
+                                    else -> MaterialTheme.colorScheme.error
+                                },
+                            )
+                        }
                         LabeledRow(
-                            "Status budget",
-                            if (status.isWithinBudget) "Sesuai (sisa ${formatRupiah(status.diff)})"
-                            else "Melebihi ${formatRupiah(status.diff)}",
-                            valueColor = if (status.isWithinBudget) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                MaterialTheme.colorScheme.error
-                            },
+                            "Keramaian (perkiraanmu)",
+                            if (candidate.expectedCrowd == null) crowdLabel(null)
+                            else "${crowdLabel(candidate.expectedCrowd)} (${candidate.expectedCrowd}/5)",
                         )
                     }
-                    LabeledRow(
-                        "Keramaian (perkiraanmu)",
-                        if (candidate.expectedCrowd == null) crowdLabel(null)
-                        else "${crowdLabel(candidate.expectedCrowd)} (${candidate.expectedCrowd}/5)",
-                    )
 
                     // Share itinerary (FA-FR-07): plain-text summary via Android share sheet.
                     val shareStatus = state.group?.let { group ->
                         val status = budgetStatus(state.total, group.totalBudget)
-                        if (status.isWithinBudget) "Sesuai (sisa ${formatRupiah(status.diff)})"
-                        else "Melebihi ${formatRupiah(status.diff)}"
+                        budgetFitText(state.total, status.isWithinBudget, status.diff)
                     } ?: "—"
                     Button(
                         onClick = {
@@ -289,7 +387,7 @@ fun ItineraryScreen(
                             }
                             context.startActivity(Intent.createChooser(send, "Bagikan itinerary"))
                         },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) { Text("Bagikan") }
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -297,9 +395,10 @@ fun ItineraryScreen(
                     if (state.places.isEmpty()) {
                         Text("Belum ada tempat yang ditambahkan.")
                     }
-                    state.places.forEach { place ->
+                    // Round 5 (FR-11 Polarsteps-style numbered stops).
+                    state.places.forEachIndexed { index, place ->
                         TicketLeaderRow(
-                            label = place.name,
+                            label = "${index + 1}. ${place.name}",
                             sub = place.category,
                             amountText = formatRupiah(place.estCost),
                         )
@@ -319,7 +418,7 @@ fun ItineraryScreen(
 
                     SectionTitle("Cuaca tersimpan")
                     if (state.weather.isEmpty()) {
-                        Text("—")
+                        Text("Belum ada cuaca tersimpan. Buka detail destinasi lalu ketuk Perbarui cuaca.")
                     } else {
                         InfoCard {
                             state.weather.forEach { snapshot ->
@@ -342,3 +441,32 @@ fun ItineraryScreen(
         }
     }
 }
+
+/** FR-10 fit coding (Round 5): the words always carry the meaning;
+ * color is only a redundant second cue (NNGroup: never color alone). */
+private fun budgetFitText(total: Long, within: Boolean, diff: Long): String = when {
+    total == 0L -> "Belum ada estimasi"
+    within && diff == 0L -> "Pas di budget"
+    within -> "Hemat ${formatRupiah(diff)}"
+    else -> "Lewat ${formatRupiah(diff)}"
+}
+
+// Round 4 (M3 date pickers borrow): the picker speaks UTC epoch millis;
+// plannedDate stays the engine's strict yyyy-MM-dd string. No java.time
+// (minSdk 24), so both conversions are manual UTC SimpleDateFormat.
+private fun isoDateToUtcMillis(iso: String): Long? {
+    if (!isIsoDate(iso)) return null
+    return try {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+            timeZone = TimeZone.getTimeZone("UTC")
+        }.parse(iso)?.time
+    } catch (e: Exception) {
+        null
+    }
+}
+
+private fun utcMillisToIsoDate(millis: Long): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }.format(Date(millis))

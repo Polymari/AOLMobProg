@@ -9,8 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -79,6 +83,7 @@ fun ExploreScreen(
     val scope = rememberCoroutineScope()
 
     var query by remember { mutableStateOf("") }
+    var searched by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingAdd?>(null) }
     var sheetOpen by remember { mutableStateOf(false) }
     var duplicateName by remember { mutableStateOf<String?>(null) }
@@ -108,23 +113,37 @@ fun ExploreScreen(
         }
     }
 
-    Scaffold(topBar = { ScreenTopBar("Jelajahi", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = {
+            ScreenTopBar(title = "Jelajahi", onBack = onBack, eyebrow = "TEMUKAN DESTINASI")
+        },
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
         ) {
             item {
                 OutlinedTextField(
                     value = query,
-                    onValueChange = { query = it },
+                    onValueChange = { query = it; if (it.isBlank()) searched = false },
                     label = { Text("Cari destinasi (mis. Bandung)") },
+                    leadingIcon = { Text("⌕", style = MaterialTheme.typography.titleMedium) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            TextButton(
+                                onClick = { query = ""; searched = false },
+                                modifier = Modifier.size(48.dp),
+                            ) { Text("×", style = MaterialTheme.typography.titleMedium) }
+                        }
+                    },
+                    shape = RoundedCornerShape(50.dp),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row {
                     OutlinedButton(
-                        onClick = { viewModel.search(query) },
+                        onClick = { viewModel.search(query); searched = true },
                         enabled = !searching && query.isNotBlank(),
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) { Text("Cari") }
                     if (searching) {
                         CircularProgressIndicator(modifier = Modifier.padding(start = 12.dp))
@@ -155,7 +174,27 @@ fun ExploreScreen(
                         }
                     }
                 }
-                ErrorMessage(message)
+                if (searched && !searching && results.isEmpty() && query.isNotBlank()) {
+                    InfoCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BjMotif(size = 56.dp, filled = true)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Tidak ada hasil", style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "Tidak ada hasil untuk \"$query\". Coba nama kota lain.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+                // Round 4 audit: suppress the generic error when the friendly
+                // no-results line above already explains the empty result.
+                if (!(searched && !searching && results.isEmpty() && query.isNotBlank())) {
+                    ErrorMessage(message)
+                }
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -199,6 +238,8 @@ fun ExploreScreen(
         ModalBottomSheet(
             onDismissRequest = { sheetOpen = false },
             sheetState = sheetState,
+            // Round 5 (M3 bottom sheets): explicit drag handle affordance.
+            dragHandle = { BottomSheetDefaults.DragHandle() },
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Text("Tambah ke trip", style = MaterialTheme.typography.titleMedium)
@@ -211,6 +252,7 @@ fun ExploreScreen(
                             sheetOpen = false
                             onCreateGroup()
                         },
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text("Buat trip baru") }
                 } else {
                     groups.forEach { group ->
@@ -219,7 +261,10 @@ fun ExploreScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(group.name, style = MaterialTheme.typography.titleSmall)
-                                TextButton(onClick = { pickGroup(group) }) { Text("Tambahkan ke sini") }
+                                TextButton(
+                                    onClick = { pickGroup(group) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) { Text("Tambahkan ke sini") }
                             }
                         }
                     }
@@ -243,6 +288,7 @@ fun ExploreScreen(
             text = { Text("\"$dupName\" sudah ada di \"${dupGroup.name}\". Tetap tambah salinan lain?") },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
                         duplicateName = null
                         duplicateGroup = null
@@ -252,6 +298,7 @@ fun ExploreScreen(
             },
             dismissButton = {
                 TextButton(
+                    modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
                         duplicateName = null
                         duplicateGroup = null

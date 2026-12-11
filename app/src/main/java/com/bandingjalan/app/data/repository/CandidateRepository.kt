@@ -104,8 +104,6 @@ class CandidateRepository(
 
     suspend fun placeSumOnce(candidateId: Long): Long = placeDao.costSumOnce(candidateId)
 
-    suspend fun decisionOnce(groupId: Long): DecisionEntity? = decisionDao.getForGroupOnce(groupId)
-
     fun observeVehicleProfile(): Flow<VehicleProfileEntity?> =
         vehicleProfileDao.observeForUser(currentUserId())
 
@@ -264,14 +262,6 @@ class CandidateRepository(
     suspend fun setCrowd(candidateId: Long, level: Int?) {
         require(level == null || level in 1..5) { "Crowd harus 1–5." }
         candidateDao.updateCrowd(candidateId, level, System.currentTimeMillis())
-    }
-
-    suspend fun setNote(candidateId: Long, note: String) {
-        candidateDao.updateNote(candidateId, note, System.currentTimeMillis())
-    }
-
-    suspend fun deleteCandidate(candidateId: Long) {
-        candidateDao.deleteWithTombstones(candidateId, System.currentTimeMillis())
     }
 
     // ---------- budget lines (FR-06) ----------
