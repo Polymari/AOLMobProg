@@ -108,15 +108,15 @@ fun HistoryScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
+                                    Text(
+                                        "Total ${formatRupiah(entry.total)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
                                 }
                                 if (index == 0) {
                                     CircularStamp("SIAP", size = 72.dp)
                                 }
                             }
-                            Text(
-                                "Total ${formatRupiah(entry.total)}",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
                         }
                     }
                 }

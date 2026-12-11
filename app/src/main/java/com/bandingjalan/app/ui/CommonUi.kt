@@ -361,13 +361,15 @@ fun CircularStamp(text: String, size: Dp = 88.dp) {
             Text(
                 text = text,
                 color = terracotta,
-                style = if (size >= 80.dp) {
+                style = if (size >= 88.dp) {
                     MaterialTheme.typography.titleSmall
                 } else {
                     MaterialTheme.typography.labelLarge
                 },
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }

@@ -1,5 +1,8 @@
 package com.bandingjalan.app.ui
 
+import java.text.SimpleDateFormat
+import java.util.Locale
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -126,7 +129,7 @@ fun CandidateDetailScreen(
                     if (state.busy) Row { CircularProgressIndicator() }
                     ErrorMessage(state.message)
                     Row {
-                        OutlinedButton(onClick = { viewModel.retryEnrichment() }, enabled = !state.busy) {
+                        OutlinedButton(onClick = { viewModel.retryEnrichment() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text("Muat ulang jarak & cuaca")
                         }
                     }
@@ -146,6 +149,7 @@ fun CandidateDetailScreen(
                         OutlinedButton(
                             onClick = { viewModel.searchForUpgrade(upgradeQuery) },
                             enabled = !state.busy && upgradeQuery.isNotBlank(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) { Text("Cari koordinat") }
                         state.upgradeResults.forEach { place ->
                             Card(
@@ -186,7 +190,7 @@ fun CandidateDetailScreen(
                                         modifier = Modifier.padding(horizontal = 4.dp),
                                     ) {
                                         Text(
-                                            snapshot.date,
+                                            shortWeatherDate(snapshot.date),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = TextAlign.Center,
@@ -208,12 +212,12 @@ fun CandidateDetailScreen(
                             val fetchedAt = state.weather.maxOfOrNull { it.fetchedAt }
                             if (fetchedAt != null) {
                                 Text(
-                                    "Diperbarui ${formatFetchedAt(fetchedAt)}",
+                                    "Diperbarui ${formatFetchedAt(fetchedAt)}", modifier = Modifier.padding(top = 8.dp),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
                         }
-                        OutlinedButton(onClick = { viewModel.refreshWeather() }, enabled = !state.busy) {
+                        OutlinedButton(onClick = { viewModel.refreshWeather() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text("Segarkan cuaca")
                         }
                     }
@@ -321,11 +325,12 @@ fun CandidateDetailScreen(
                         enabled = !state.busy && budgetLabel.isNotBlank() &&
                             (budgetCost.toLongOrNull()?.let { it > 0 } == true) &&
                             (budgetQty.toIntOrNull()?.let { it > 0 } == true),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) { Text(if (editingBudgetId != null) "Simpan perubahan" else "Tambah item") }
                     if (editingBudgetId != null) {
                         OutlinedButton(onClick = {
                             editingBudgetId = null; budgetLabel = ""; budgetCost = ""; budgetQty = "1"
-                        }) { Text("Batal edit") }
+                        }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Batal edit") }
                     }
                 }
                 // Round 5 (NNGroup errors): explain an unusable form beside
@@ -379,6 +384,7 @@ fun CandidateDetailScreen(
                 OutlinedButton(
                     onClick = { viewModel.searchNamedPlaces(placeQuery) },
                     enabled = !state.busy && placeQuery.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text("Cari tempat bernama") }
                 state.placeResults.forEach { result ->
                     Card(
@@ -406,7 +412,7 @@ fun CandidateDetailScreen(
                         "Dipilih dari Nominatim: ${nominatimPick.shortName().orEmpty()} — periksa kategori & isi estimasi biaya, lalu Tambah tempat.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    OutlinedButton(onClick = { selectedNominatim = null }) { Text("Urungkan pilihan Nominatim") }
+                    OutlinedButton(onClick = { selectedNominatim = null }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Urungkan pilihan Nominatim") }
                 }
 
                 if (state.places.isEmpty()) {
@@ -459,6 +465,7 @@ fun CandidateDetailScreen(
                         }
                     },
                     enabled = !state.busy && placeName.isNotBlank() && placeCost.toLongOrNull() != null,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text("Tambah tempat") }
                 Spacer(modifier = Modifier.height(24.dp))
             }
@@ -510,3 +517,10 @@ fun CandidateDetailScreen(
         )
     }
 }
+
+/** Round 9: short id-ID day label for the weather grid ("9 Des"), parsed
+ *  from the stored ISO date; falls back to the raw value. */
+private fun shortWeatherDate(iso: String): String = runCatching {
+    val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso)!!
+    SimpleDateFormat("d MMM", Locale("in", "ID")).format(parsed)
+}.getOrDefault(iso)

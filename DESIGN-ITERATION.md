@@ -344,3 +344,53 @@ Round 7 captures plus these component-level changes. Build green
 (`testDebugUnitTest assembleDebug`, 23s, 64 unit tests 0 failures).
 **Round 8 passes clean.** Still user-blocked: FA-1d verdict, Google
 OAuth, KPI-1/KPI-4, push on request.
+
+## Round 9 — results (2026-12-11)
+
+Option A full settled re-audit of every screen (user-directed: take the
+time, quality first; Rounds 4–8 pushed first as `dde28f9` "Overhaul UI
+design"). 16 settled captures in `design/screenshots/round-9/`, all read
+back and audited. Pure visual refinement — no behavior/data changes, no
+fake data, labels preserved for verified flows.
+
+1. **Candidate Detail ghost-pill class (main flag).** "Muat ulang jarak &
+   cuaca", "Cari koordinat", "Segarkan cuaca", "Cari tempat bernama",
+   "Urungkan pilihan Nominatim", "Tambah tempat" were wrap-content
+   outline pills; all now `fillMaxWidth().heightIn(min = 48.dp)`. Budget
+   row: main button `weight(1f)` + 48dp, "Batal edit" 48dp. Verified in
+   recaptured `03-candidate-detail.png` / `03b-candidate-scrolled.png`.
+2. **Weather grid rhythm.** Day dates shortened from ISO ("2026-12-09")
+   to id-ID day+month ("9 Des") via `shortWeatherDate()` (parse with
+   US-locale formatter, format `d MMM` in-ID, fallback to raw string);
+   "Diperbarui …" line gained 8dp top padding so it no longer crowds
+   the first column. Verified in `03-candidate-detail.png`.
+3. **Compare header crowding.** Group line ("KPI5Live • 4 orang • budget
+   Rp800.000") gained 6dp top padding under the top-bar hairline;
+   "Lihat itinerary" in the saved-decision card is now full-width 48dp.
+   Verified in `04-compare.png`. FitPill + outlined "Pilih ini" for the
+   no-estimate row held from Round 7.
+4. **Itinerary stamp.** Title row gained 8dp top padding and TERPILIH
+   dropped 88→80dp so it stops crowding the hairline. Audit caught a
+   regression: at 80dp "TERPILIH" wrapped ("TERPILI / H") because the
+   titleSmall label exceeded the 0.86× inner ring. `CircularStamp` now
+   uses labelLarge below 88dp and single-line no-wrap text — verified
+   one-line in recaptured `05-itinerary.png`.
+5. **History card balance.** "Total …" moved inside the text column
+   (under the terracotta date line) instead of sitting full-width below
+   the SIAP stamp row — fuller text block, stamp stays anchored.
+   Verified in `06-history.png`.
+
+Clean as-is (no changes): Dashboard (Round 8 state holds — 14dp tiles,
+chevron, hero spacer, ✓ Tersinkron pill), Setup ("PENGATURAN TRIP"
+eyebrow, quiet red delete-group, ✓ mode chip, sticky save), Explore
+(eyebrow, pill search, BjMotif empty card, sheet drag handle), Profile
+(initials avatar, full-width actions), Onboarding ("Langkah 1 dari 3",
+elongated dot, balanced voids), Login ("Lihat" toggle, olive-soft demo).
+
+Honest notes: numbered itinerary places (implemented Round 5) still not
+visually exercised — test candidate has places=0. Date-picker header/day
+names render in English under the emulator's en-US locale; on an id-ID
+device they localize (not an app defect). Google caption retained
+(OAuth client still user-blocked). Build green (27s), 64 unit tests
+0 failures. **Round 9 passes clean.** Still user-blocked: FA-1d
+verdict, Google OAuth, KPI-1/KPI-4, push on request.

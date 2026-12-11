@@ -89,6 +89,7 @@ fun CompareScreen(
                     Text(
                         "${group.name} • ${group.peopleCount} orang • budget ${formatRupiah(group.totalBudget)}",
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
                 ErrorMessage(state.message)
@@ -102,7 +103,7 @@ fun CompareScreen(
                     InfoCard {
                         Text("Pilihan tersimpan", style = MaterialTheme.typography.titleSmall)
                         Text("${winner?.name ?: "Destinasi #${decision.candidateId}"} • ${decision.plannedDate}")
-                        OutlinedButton(onClick = onOpenItinerary) { Text("Lihat itinerary") }
+                        OutlinedButton(onClick = onOpenItinerary, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Lihat itinerary") }
                     }
                 }
             }
@@ -320,7 +321,7 @@ fun ItineraryScreen(
                     val decision = state.decision!!
                     val candidate = state.candidate!!
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
                         Text(
@@ -328,7 +329,7 @@ fun ItineraryScreen(
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f),
                         )
-                        CircularStamp("TERPILIH")
+                        CircularStamp("TERPILIH", size = 80.dp)
                     }
                     state.group?.let { group ->
                         Text("${group.name} • ${group.peopleCount} orang • budget ${formatRupiah(group.totalBudget)}")
