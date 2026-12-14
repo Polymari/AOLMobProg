@@ -3,14 +3,21 @@ package com.bandingjalan.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bandingjalan.app.data.api.dto.GeocodingPlace
-import com.bandingjalan.app.data.api.dto.NominatimResult
 import com.bandingjalan.app.data.db.BudgetItemEntity
 import com.bandingjalan.app.data.db.CandidateEntity
+import com.bandingjalan.app.data.db.HomeOriginEntity
 import com.bandingjalan.app.data.db.PlaceEntity
+import com.bandingjalan.app.data.db.TripGroupEntity
 import com.bandingjalan.app.data.db.VehicleProfileEntity
 import com.bandingjalan.app.data.db.WeatherSnapshotEntity
 import com.bandingjalan.app.data.repository.CandidateRepository
+import com.bandingjalan.app.data.repository.DestinationMedia
+import com.bandingjalan.app.data.repository.LiveWeatherBundle
+import com.bandingjalan.app.data.repository.NearbyLandmark
+import com.bandingjalan.app.data.repository.PlaceSearchItem
+import com.bandingjalan.app.data.repository.TripGroupRepository
 import com.bandingjalan.app.domain.candidateTotal
+import com.bandingjalan.app.domain.formatRupiah
 import com.bandingjalan.app.domain.parseTags
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,17 +27,20 @@ import kotlinx.coroutines.launch
 
 data class CandidateDetailUiState(
     val candidate: CandidateEntity? = null,
+    val group: TripGroupEntity? = null,
+    val homeOrigin: HomeOriginEntity? = null,
     val places: List<PlaceEntity> = emptyList(),
     val budgetItems: List<BudgetItemEntity> = emptyList(),
     val weather: List<WeatherSnapshotEntity> = emptyList(),
+    val liveWeather: LiveWeatherBundle? = null,
+    val routePoints: List<Pair<Double, Double>> = emptyList(),
+    val media: DestinationMedia? = null,
+    val nearbyLandmarks: List<NearbyLandmark> = emptyList(),
     val budgetSum: Long = 0,
     val placeSum: Long = 0,
-    /** Null until the organizer sets it on Home (FR-07 prerequisite). */
     val vehicle: VehicleProfileEntity? = null,
-    /** Nominatim picks awaiting category/cost confirmation (FR-08b). */
-    val placeResults: List<NominatimResult> = emptyList(),
-    /** Geocoding picks for the FR-15 manual upgrade search. */
-    val upgradeResults: List<GeocodingPlace> = emptyList(),
+    val placeResults: List<PlaceSearchItem> = emptyList(),
+    val upgradeResults: List<PlaceSearchItem> = emptyList(),
     val busy: Boolean = false,
     val message: String? = null,
 ) {
@@ -38,32 +48,53 @@ data class CandidateDetailUiState(
 }
 
 /**
- * Candidate detail (FR-05 refresh, FR-06 budgets, FR-08a places, FR-09
- * tags+crowd). Each Room flow updates the same state so totals recompute
- * immediately after every edit (FR-13).
+ * Candidate detail: route map, destination cover photo, live + hourly + 7-day
+ * weather, nearby Wikipedia landmarks, universal place search, budget & crowd.
  */
 class CandidateDetailViewModel(
     private val candidateRepository: CandidateRepository,
+    private val tripGroupRepository: TripGroupRepository,
     private val candidateId: Long,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CandidateDetailUiState())
     val state: StateFlow<CandidateDetailUiState> = _state.asStateFlow()
 
+    private var loadedExtrasForKey: String? = null
+
     init {
         viewModelScope.launch {
             candidateRepository.observeCandidate(candidateId).collect { candidate ->
                 _state.update { it.copy(candidate = candidate) }
+                if (candidate != null) {
+                    val grp = tripGroupRepository.groupOnce(candidate.groupId)
+                    _state.update { it.copy(group = grp) }
+                    loadRichExtras(candidate, _state.value.homeOrigin)
+                }
+            }
+        }
+        viewModelScope.launch {
+            candidateRepository.observeHomeOrigin().collect { home ->
+                _state.update { it.copy(homeOrigin = home) }
+                val cand = _state.value.candidate
+                if (cand != null) {
+                    loadRouteIfReady(cand, home)
+                }
             }
         }
         viewModelScope.launch {
             candidateRepository.observePlaces(candidateId).collect { places ->
-                _state.update { it.copy(places = places) }
+                _state.update { it.copy(places = places, placeSum = places.sumOf { p -> p.estCost }) }
             }
         }
         viewModelScope.launch {
             candidateRepository.observeBudgetItems(candidateId).collect { items ->
-                _state.update { it.copy(budgetItems = items) }
+                _state.update {
+                    it.copy(
+                        budgetItems = items,
+                        budgetSum = items.sumOf { item -> item.estCost * item.qty },
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -71,21 +102,42 @@ class CandidateDetailViewModel(
                 _state.update { it.copy(weather = weather) }
             }
         }
-        // Cost sums: re-derive from the item/place flows to keep one source of truth.
-        viewModelScope.launch {
-            candidateRepository.observeBudgetItems(candidateId).collect { items ->
-                _state.update { it.copy(budgetSum = items.sumOf { item -> item.estCost * item.qty }) }
-            }
-        }
-        viewModelScope.launch {
-            candidateRepository.observePlaces(candidateId).collect { places ->
-                _state.update { it.copy(placeSum = places.sumOf { it.estCost }) }
-            }
-        }
         viewModelScope.launch {
             candidateRepository.observeVehicleProfile().collect { vehicle ->
                 _state.update { it.copy(vehicle = vehicle) }
             }
+        }
+    }
+
+    private fun loadRichExtras(candidate: CandidateEntity, home: HomeOriginEntity?) {
+        val lat = candidate.lat ?: return
+        val lng = candidate.lng ?: return
+        val key = "${candidate.id}|$lat|$lng"
+        if (loadedExtrasForKey == key) return
+        loadedExtrasForKey = key
+
+        viewModelScope.launch {
+            val live = candidateRepository.fetchLiveWeather(lat, lng, candidate.id)
+            if (live != null) _state.update { it.copy(liveWeather = live) }
+        }
+        viewModelScope.launch {
+            val media = candidateRepository.fetchDestinationMedia(candidate.name, lat, lng)
+            _state.update { it.copy(media = media) }
+        }
+        viewModelScope.launch {
+            val nearby = candidateRepository.fetchNearbyLandmarks(lat, lng)
+            _state.update { it.copy(nearbyLandmarks = nearby) }
+        }
+        loadRouteIfReady(candidate, home)
+    }
+
+    private fun loadRouteIfReady(candidate: CandidateEntity, home: HomeOriginEntity?) {
+        val lat = candidate.lat ?: return
+        val lng = candidate.lng ?: return
+        if (home == null) return
+        viewModelScope.launch {
+            val geom = candidateRepository.fetchRouteGeometry(home.lat, home.lng, lat, lng)
+            if (geom.isNotEmpty()) _state.update { it.copy(routePoints = geom) }
         }
     }
 
@@ -119,12 +171,18 @@ class CandidateDetailViewModel(
         runBusy(
             block = {
                 val result = candidateRepository.enrich(candidateId)
+                val cand = _state.value.candidate
+                if (cand?.lat != null && cand.lng != null) {
+                    val live = candidateRepository.fetchLiveWeather(cand.lat, cand.lng, cand.id, forceRefresh = true)
+                    if (live != null) _state.update { it.copy(liveWeather = live) }
+                    loadRouteIfReady(cand, _state.value.homeOrigin)
+                }
                 val message = when {
                     !result.hasCoordinates -> "Destinasi manual belum punya koordinat — jarak & cuaca belum tersedia."
                     !result.homeOriginSet && !result.weatherOk -> "Kota asal belum diatur dan cuaca gagal dimuat. Coba lagi."
                     !result.distanceOk && !result.weatherOk -> "Jarak dan cuaca gagal dimuat. Nilai lama tetap tersimpan — coba lagi."
                     !result.distanceOk -> "Jarak gagal dimuat (kota asal belum diatur?). Cuaca diperbarui."
-                    else -> "Jarak & cuaca diperbarui."
+                    else -> "Jarak, rute & cuaca diperbarui."
                 }
                 _state.update { it.copy(message = message) }
             },
@@ -135,9 +193,14 @@ class CandidateDetailViewModel(
         runBusy(
             block = {
                 val ok = candidateRepository.refreshWeather(candidateId)
+                val cand = _state.value.candidate
+                if (cand?.lat != null && cand.lng != null) {
+                    val live = candidateRepository.fetchLiveWeather(cand.lat, cand.lng, cand.id, forceRefresh = true)
+                    if (live != null) _state.update { it.copy(liveWeather = live) }
+                }
                 _state.update {
                     it.copy(
-                        message = if (ok) "Cuaca diperbarui." else "Cuaca gagal dimuat — snapshot lama tetap dipakai.",
+                        message = if (ok) "Cuaca langsung & prakiraan diperbarui." else "Cuaca gagal dimuat — snapshot lama tetap dipakai.",
                     )
                 }
             },
@@ -163,38 +226,54 @@ class CandidateDetailViewModel(
         runBusy({ candidateRepository.addPlaceManual(candidateId, name, category, estCost) }, "Tempat ditambahkan.")
     }
 
+    fun addPlaceFromSearch(item: PlaceSearchItem, category: String, estCost: Long) {
+        runBusy(
+            block = {
+                candidateRepository.addPlaceFromSearch(candidateId, item, category, estCost)
+                _state.update { it.copy(placeResults = emptyList(), message = "${item.name} ditambahkan.") }
+            },
+        )
+    }
+
+    fun addPlaceFromLandmark(landmark: NearbyLandmark) {
+        runBusy(
+            { candidateRepository.addPlaceFromLandmark(candidateId, landmark) },
+            "${landmark.title} ditambahkan ke daftar tempat.",
+        )
+    }
+
     fun deletePlace(placeId: Long) {
         runBusy({ candidateRepository.deletePlace(placeId) }, "Tempat dihapus.")
     }
 
-    /** FR-07: explicit tap inserts the editable fuel line; prerequisites checked in repo. */
     fun insertFuelEstimate() {
         runBusy(
             block = {
                 val amount = candidateRepository.insertFuelEstimate(candidateId)
                 _state.update {
                     it.copy(
-                        message = "Bensin (perkiraan) ditambahkan: ${com.bandingjalan.app.domain.formatRupiah(amount)} — bisa diedit atau dihapus.",
+                        message = "Bensin (perkiraan) ditambahkan: ${formatRupiah(amount)} — bisa diedit atau dihapus.",
                     )
                 }
             },
         )
     }
 
-    /** FR-08b named-place search; empty vs offline states stay distinct. */
-    fun searchNamedPlaces(query: String) {
+    /** Universal place/POI search biased around this candidate's coordinates. */
+    fun searchPlaces(query: String) {
         if (query.isBlank()) {
             _state.update { it.copy(placeResults = emptyList()) }
             return
         }
         runBusy(
             block = {
-                val results = candidateRepository.searchNamedPlaces(query)
+                val cand = _state.value.candidate
+                val results = candidateRepository.searchUniversalPlaces(query, cand?.lat, cand?.lng)
                 _state.update {
                     it.copy(
                         placeResults = results,
                         message = if (results.isEmpty()) {
-                            "Tidak ditemukan — coba nama spesifik tempatnya (mis. Farmhouse Lembang)."
+                            "Tidak ditemukan — coba nama spesifik (mis. Farmhouse Lembang) atau pilih di peta."
                         } else {
                             null
                         },
@@ -204,16 +283,9 @@ class CandidateDetailViewModel(
         )
     }
 
-    fun addPlaceFromNominatim(result: NominatimResult, category: String, estCost: Long) {
-        runBusy(
-            block = {
-                candidateRepository.addPlaceFromNominatim(candidateId, result, category, estCost)
-                _state.update { it.copy(placeResults = emptyList(), message = "Tempat ditambahkan dari Nominatim.") }
-            },
-        )
-    }
+    suspend fun reverseGeocode(lat: Double, lng: Double): PlaceSearchItem =
+        candidateRepository.reverseGeocode(lat, lng)
 
-    /** FR-15: search geocoding to attach coordinates to this manual candidate. */
     fun searchForUpgrade(query: String) {
         if (query.isBlank()) {
             _state.update { it.copy(upgradeResults = emptyList()) }
@@ -221,15 +293,19 @@ class CandidateDetailViewModel(
         }
         runBusy(
             block = {
-                val results = candidateRepository.searchDestinations(query)
+                val results = candidateRepository.searchUniversalPlaces(query)
                 _state.update {
                     it.copy(
                         upgradeResults = results,
-                        message = if (results.isEmpty()) "Tidak ada hasil untuk \"$query\". Coba nama kota lain." else null,
+                        message = if (results.isEmpty()) "Tidak ada hasil untuk \"$query\"." else null,
                     )
                 }
             },
         )
+    }
+
+    fun upgradeCandidate(item: PlaceSearchItem) {
+        upgradeCandidate(item.toGeocodingPlace())
     }
 
     fun upgradeCandidate(place: GeocodingPlace) {
@@ -239,7 +315,7 @@ class CandidateDetailViewModel(
                 val message = when {
                     !result.distanceOk && !result.weatherOk -> "Koordinat terpasang. Jarak & cuaca belum termuat — coba Muat ulang."
                     !result.distanceOk -> "Koordinat terpasang. Jarak belum termuat (kota asal?), cuaca diperbarui."
-                    else -> "Destinasi ditingkatkan: koordinat, jarak & cuaca terpasang. Data lama utuh."
+                    else -> "Destinasi ditingkatkan: koordinat, jarak & cuaca terpasang."
                 }
                 _state.update { it.copy(upgradeResults = emptyList(), message = message) }
             },

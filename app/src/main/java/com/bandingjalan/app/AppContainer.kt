@@ -3,6 +3,10 @@ package com.bandingjalan.app
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
+import coil.Coil
+import coil.ImageLoader
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import com.bandingjalan.app.data.api.ApiClients
 import com.bandingjalan.app.data.auth.SessionStore
 import com.bandingjalan.app.data.auth.SupabaseAuthRepository
@@ -50,6 +54,7 @@ class AppContainer(context: Context) {
         vehicleProfileDao = database.vehicleProfileDao(),
         geocodingApi = ApiClients.openMeteo,
         currentUserId = currentUserId,
+        photonApi = ApiClients.photon,
     )
 
     val tripGroupRepository = TripGroupRepository(
@@ -70,6 +75,8 @@ class AppContainer(context: Context) {
         osrmApi = ApiClients.osrm,
         nominatimApi = ApiClients.nominatim,
         currentUserId = currentUserId,
+        photonApi = ApiClients.photon,
+        wikipediaApi = ApiClients.wikipediaId,
     )
 
     /** FA-3 claim rule (§5.2): first sign-in adopts legacy (user_id='') rows. */
@@ -98,4 +105,26 @@ class AppContainer(context: Context) {
 
 class BandingJalanApplication : Application() {
     val container: AppContainer by lazy { AppContainer(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Wikimedia Commons requires a descriptive User-Agent (otherwise HTTP 403).
+        val coilClient = OkHttpClient.Builder()
+            .addInterceptor(
+                Interceptor { chain ->
+                    chain.proceed(
+                        chain.request().newBuilder()
+                            .header("User-Agent", "BandingJalan/1.0 (Android student project)")
+                            .build(),
+                    )
+                },
+            )
+            .build()
+        Coil.setImageLoader(
+            ImageLoader.Builder(this)
+                .okHttpClient(coilClient)
+                .crossfade(true)
+                .build(),
+        )
+    }
 }

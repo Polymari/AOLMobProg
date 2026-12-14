@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bandingjalan.app.data.PresetDestination
 import com.bandingjalan.app.data.STARTER_PRESETS
-import com.bandingjalan.app.data.api.dto.GeocodingPlace
 import com.bandingjalan.app.data.db.TripGroupEntity
 import com.bandingjalan.app.data.repository.CandidateRepository
+import com.bandingjalan.app.data.repository.PlaceSearchItem
 import com.bandingjalan.app.data.repository.TripGroupRepository
 import com.bandingjalan.app.domain.ACTIVITY_TAGS
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,9 +17,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Explore state (FA-FR-04): geocoding search + preset catalog grouped by
- * primary activity tag; adds go through the existing repository paths so
- * enrichment (FR-03/05) is identical to Setup.
+ * Explore state (FA-FR-04): universal Photon place/POI/city search + map pin
+ * picker + preset catalog grouped by activity tag.
  */
 class ExploreViewModel(
     private val tripGroupRepository: TripGroupRepository,
@@ -29,15 +28,14 @@ class ExploreViewModel(
     val groups: StateFlow<List<TripGroupEntity>> = tripGroupRepository.observeGroups()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Presets grouped by their primary tag, in canonical ACTIVITY_TAGS order. */
     val presetGroups: List<Pair<String, List<PresetDestination>>> =
         ACTIVITY_TAGS.mapNotNull { tag ->
             val inTag = STARTER_PRESETS.filter { tag in it.tags }
             if (inTag.isEmpty()) null else tag to inTag
         }
 
-    private val _searchResults = MutableStateFlow<List<GeocodingPlace>>(emptyList())
-    val searchResults: StateFlow<List<GeocodingPlace>> = _searchResults.asStateFlow()
+    private val _searchResults = MutableStateFlow<List<PlaceSearchItem>>(emptyList())
+    val searchResults: StateFlow<List<PlaceSearchItem>> = _searchResults.asStateFlow()
 
     private val _searching = MutableStateFlow(false)
     val searching: StateFlow<Boolean> = _searching.asStateFlow()
@@ -57,9 +55,9 @@ class ExploreViewModel(
             _searching.value = true
             _message.value = null
             try {
-                _searchResults.value = candidateRepository.searchDestinations(query)
+                _searchResults.value = candidateRepository.searchUniversalPlaces(query)
                 if (_searchResults.value.isEmpty()) {
-                    _message.value = "Tidak ditemukan, coba nama lain."
+                    _message.value = "Tidak ditemukan, coba nama tempat atau kota lain."
                 }
             } catch (e: Exception) {
                 _searchResults.value = emptyList()
@@ -70,7 +68,9 @@ class ExploreViewModel(
         }
     }
 
-    /** Existing candidate names in a group — FR-16 duplicate check input. */
+    suspend fun reverseGeocode(lat: Double, lng: Double): PlaceSearchItem =
+        candidateRepository.reverseGeocode(lat, lng)
+
     suspend fun candidateNames(groupId: Long): List<String> =
         candidateRepository.candidatesOnce(groupId).map { it.name }
 
@@ -89,13 +89,13 @@ class ExploreViewModel(
         }
     }
 
-    fun addPlace(groupId: Long, place: GeocodingPlace) {
+    fun addPlaceItem(groupId: Long, item: PlaceSearchItem) {
         viewModelScope.launch {
             _busy.value = true
             _message.value = null
             try {
-                candidateRepository.addFromGeocoding(groupId, place)
-                _message.value = "${place.name.orEmpty()} ditambahkan ke ${groupName(groupId)}."
+                candidateRepository.addFromPlaceSearch(groupId, item)
+                _message.value = "${item.name} ditambahkan ke ${groupName(groupId)}."
             } catch (e: Exception) {
                 _message.value = e.toUserMessage()
             } finally {

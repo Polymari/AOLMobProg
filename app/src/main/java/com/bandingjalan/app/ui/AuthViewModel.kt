@@ -54,6 +54,7 @@ class AuthViewModel(
     private val _state = MutableStateFlow(AuthUiState())
     val state: StateFlow<AuthUiState> = _state.asStateFlow()
     val isConfigured: Boolean get() = repository.isConfigured
+    val hasDemoCredentials: Boolean get() = repository.hasDemoCredentials
 
     init {
         viewModelScope.launch(dispatcher) {

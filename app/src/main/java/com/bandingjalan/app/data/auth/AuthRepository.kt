@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit
 interface AuthRepository {
     val session: StateFlow<AuthSession?>
     val isConfigured: Boolean
+    val hasDemoCredentials: Boolean get() = false
 
     /** Restores any persisted session; refreshes it if expired. Never throws. */
     suspend fun restore()
@@ -41,6 +42,7 @@ class SupabaseAuthRepository(
 ) : AuthRepository {
 
     override val isConfigured: Boolean = baseUrl.isNotBlank() && anonKey.isNotBlank()
+    override val hasDemoCredentials: Boolean = demoEmail.isNotBlank() && demoPassword.isNotBlank()
 
     private val api: SupabaseAuthApi? = if (isConfigured) {
         val client = OkHttpClient.Builder()

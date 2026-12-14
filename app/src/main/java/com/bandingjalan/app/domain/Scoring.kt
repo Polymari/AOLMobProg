@@ -22,6 +22,18 @@ fun tagsToCsv(tags: Set<String>): String = tags.sorted().joinToString(",")
 /** Candidate total (FR-06): Σ budget lines + Σ place costs. All money is Long IDR. */
 fun candidateTotal(budgetSum: Long, placeCostSum: Long): Long = budgetSum + placeCostSum
 
+/** Per-person split in whole IDR; null when total <= 0 or peopleCount <= 0. */
+fun perPersonCost(total: Long, peopleCount: Int): Long? {
+    if (total <= 0L || peopleCount <= 0) return null
+    return total / peopleCount.toLong()
+}
+
+/** Extract "14.00" from an Open-Meteo hourly ISO timestamp like "2026-12-13T14:00". */
+fun formatHourLabel(isoDateTime: String): String {
+    val timePart = isoDateTime.substringAfter('T', "")
+    return if (timePart.length >= 5) timePart.take(5).replace(':', '.') else isoDateTime
+}
+
 data class BudgetStatus(
     val isWithinBudget: Boolean,
     /** >0 = remaining when within; >0 = overspend when over. */
@@ -133,24 +145,58 @@ fun fuelEstimate(distanceM: Double?, consumptionKmpl: Double, fuelPricePerLiter:
 }
 
 /**
- * Map a Nominatim result to the fixed activity-tag set (FR-08b) so lookup
- * places can count toward activity fit %. Unknown types return "" — the UI
- * then keeps the raw OSM type as the category text for the user to adjust.
+ * Map an OSM (Nominatim or Photon) class/type pair to BandingJalan's fixed
+ * activity-tag set so searched POIs auto-contribute to activity fit %.
  */
 fun nominatimTag(osmClass: String?, type: String?): String {
     val t = type.orEmpty().lowercase()
     val c = osmClass.orEmpty().lowercase()
     return when {
-        t in setOf("museum", "gallery", "arts_centre", "attraction") && c != "tourism" || t == "museum" -> "museum/budaya"
-        t in setOf("theme_park", "zoo", "aquarium", "water_park") -> "wahana"
+        t in setOf("museum", "gallery", "arts_centre", "monument", "memorial", "temple", "heritage", "castle", "ruins") -> "museum/budaya"
+        t == "attraction" && c != "tourism" -> "museum/budaya"
+        t in setOf("theme_park", "zoo", "aquarium", "water_park", "amusement_arcade") -> "wahana"
         t in setOf(
-            "park", "forest", "nature_reserve", "peak", "waterfall", "spring",
-            "beach", "garden", "viewpoint", "picnic_site",
-        ) -> "alam"
-        t in setOf("mall", "marketplace", "department_store", "market") -> "belanja"
-        t in setOf("restaurant", "cafe", "fast_food", "food_court") -> "kuliner"
-        c == "tourism" && t == "museum" -> "museum/budaya"
+            "park", "forest", "nature_reserve", "peak", "volcano", "waterfall", "spring",
+            "beach", "garden", "viewpoint", "picnic_site", "lake", "cliff", "island", "bay",
+            "hot_spring", "camp_site",
+        ) || (c == "natural" && t.isNotBlank()) || (c == "water" && t == "lake") -> "alam"
+        t in setOf("mall", "marketplace", "department_store", "market", "supermarket", "gift") || c == "shop" -> "belanja"
+        t in setOf("restaurant", "cafe", "fast_food", "food_court", "bakery", "ice_cream", "bar", "pub") -> "kuliner"
+        c == "tourism" && t == "attraction" -> "family-friendly"
         else -> ""
+    }
+}
+
+/** Friendly Indonesian place-type badge for Photon/OSM search results. */
+fun osmTypeLabel(osmClass: String?, type: String?): String {
+    val c = osmClass.orEmpty().lowercase()
+    val t = type.orEmpty().lowercase()
+    return when {
+        t in setOf("city", "town", "municipality") -> "Kota"
+        t in setOf("village", "suburb", "hamlet", "locality", "district") -> "Kawasan"
+        t in setOf("administrative", "state", "county") -> "Wilayah"
+        t == "theme_park" -> "Taman Hiburan"
+        t == "water_park" -> "Waterpark"
+        t == "zoo" -> "Kebun Binatang"
+        t == "aquarium" -> "Akuarium"
+        t == "beach" -> "Pantai"
+        t in setOf("lake", "reservoir") -> "Danau"
+        t == "waterfall" -> "Air Terjun"
+        t in setOf("peak", "volcano") -> "Gunung"
+        t in setOf("park", "garden", "nature_reserve", "forest") -> "Taman & Alam"
+        t == "viewpoint" -> "Spot Pemandangan"
+        t == "museum" -> "Museum"
+        t in setOf("temple", "monument", "memorial", "heritage", "historic") -> "Wisata Budaya"
+        t == "cafe" -> "Kafe"
+        t in setOf("restaurant", "fast_food", "food_court") -> "Kuliner"
+        t in setOf("mall", "department_store") -> "Mal"
+        t in setOf("market", "marketplace") -> "Pasar"
+        t in setOf("hotel", "resort", "guest_house", "hostel", "villa") -> "Penginapan"
+        c == "tourism" -> "Wisata"
+        c == "leisure" -> "Rekreasi"
+        c == "shop" -> "Belanja"
+        c == "amenity" -> "Tempat"
+        else -> "Lokasi"
     }
 }
 

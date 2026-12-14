@@ -26,18 +26,16 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"" + localProp("SUPABASE_URL") + "\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"" + localProp("SUPABASE_ANON_KEY").ifBlank { localProp("SUPABASE_PUBLISHABLE_KEY") } + "\"")
-        buildConfigField("String", "DEMO_EMAIL", "\"" + localProp("DEMO_EMAIL") + "\"")
-        buildConfigField("String", "DEMO_PASSWORD", "\"" + localProp("DEMO_PASSWORD") + "\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Debug signing pinned to a project-local keystore so builds stay
-    // inside this folder (see SCAFFOLD.md). Debug-only; release unsigned.
+    // Debug signing pinned to a project-local keystore; release signing reads
+    // local.properties (both gitignored so secrets never enter the repository).
     signingConfigs {
         getByName("debug") {
             storeFile = file("${rootDir}/.user-home/.android/debug.keystore")
@@ -45,13 +43,27 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        val releaseStorePath = localProp("RELEASE_STORE_FILE")
+        if (releaseStorePath.isNotBlank()) {
+            create("release") {
+                storeFile = file(releaseStorePath)
+                storePassword = localProp("RELEASE_STORE_PASSWORD")
+                keyAlias = localProp("RELEASE_KEY_ALIAS")
+                keyPassword = localProp("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "DEMO_EMAIL", "\"" + localProp("DEMO_EMAIL") + "\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"" + localProp("DEMO_PASSWORD") + "\"")
         }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            buildConfigField("String", "DEMO_EMAIL", "\"\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -95,6 +107,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.maplibre.android)
+    implementation(libs.coil.compose)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.room.testing)

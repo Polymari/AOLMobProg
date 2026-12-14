@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bandingjalan.app.data.PresetDestination
 import com.bandingjalan.app.data.STARTER_PRESETS
-import com.bandingjalan.app.data.api.dto.GeocodingPlace
 import com.bandingjalan.app.data.db.CandidateEntity
 import com.bandingjalan.app.data.db.TripGroupEntity
 import com.bandingjalan.app.data.repository.CandidateRepository
+import com.bandingjalan.app.data.repository.PlaceSearchItem
 import com.bandingjalan.app.data.repository.TripGroupRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Setup screen (FR-02 group fields + FR-03/FR-04 candidate creation). */
+/** Setup screen (FR-02 group fields + universal place/POI/city/map-pin candidate creation). */
 class SetupViewModel(
     private val tripGroupRepository: TripGroupRepository,
     private val candidateRepository: CandidateRepository,
@@ -39,8 +39,8 @@ class SetupViewModel(
         MutableStateFlow(emptyList())
     }
 
-    private val _searchResults = MutableStateFlow<List<GeocodingPlace>>(emptyList())
-    val searchResults: StateFlow<List<GeocodingPlace>> = _searchResults.asStateFlow()
+    private val _searchResults = MutableStateFlow<List<PlaceSearchItem>>(emptyList())
+    val searchResults: StateFlow<List<PlaceSearchItem>> = _searchResults.asStateFlow()
 
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
@@ -51,15 +51,15 @@ class SetupViewModel(
     fun searchDestinations(query: String) {
         if (query.isBlank()) {
             _searchResults.value = emptyList()
-            return // FR-03: empty query = no call
+            return
         }
         viewModelScope.launch {
             _busy.value = true
             _message.value = null
             try {
-                _searchResults.value = candidateRepository.searchDestinations(query)
+                _searchResults.value = candidateRepository.searchUniversalPlaces(query)
                 if (_searchResults.value.isEmpty()) {
-                    _message.value = "Tidak ditemukan, coba nama lain."
+                    _message.value = "Tidak ditemukan, coba nama tempat atau kota lain."
                 }
             } catch (e: Exception) {
                 _searchResults.value = emptyList()
@@ -69,6 +69,9 @@ class SetupViewModel(
             }
         }
     }
+
+    suspend fun reverseGeocode(lat: Double, lng: Double): PlaceSearchItem =
+        candidateRepository.reverseGeocode(lat, lng)
 
     fun createGroup(name: String, people: Int, budget: Long, tags: Set<String>, onCreated: (Long) -> Unit) {
         viewModelScope.launch {
@@ -106,7 +109,7 @@ class SetupViewModel(
         viewModelScope.launch {
             _busy.value = true
             try {
-                tripGroupRepository.delete(id) // cascades in Room (FR-13)
+                tripGroupRepository.delete(id)
                 onDeleted()
             } catch (e: Exception) {
                 _message.value = e.toUserMessage()
@@ -116,15 +119,15 @@ class SetupViewModel(
         }
     }
 
-    fun addFromSearch(place: GeocodingPlace) {
+    fun addFromPlaceItem(item: PlaceSearchItem) {
         val id = groupId ?: return
         viewModelScope.launch {
             _busy.value = true
             _message.value = null
             try {
-                candidateRepository.addFromGeocoding(id, place)
+                candidateRepository.addFromPlaceSearch(id, item)
                 _searchResults.value = emptyList()
-                _message.value = "${place.name.orEmpty()} ditambahkan."
+                _message.value = "${item.name} ditambahkan."
             } catch (e: Exception) {
                 _message.value = e.toUserMessage()
             } finally {

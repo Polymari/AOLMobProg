@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.bandingjalan.app.data.db.BudgetItemEntity
 import com.bandingjalan.app.data.db.CandidateEntity
 import com.bandingjalan.app.data.db.DecisionEntity
+import com.bandingjalan.app.data.db.HomeOriginEntity
 import com.bandingjalan.app.data.db.PlaceEntity
 import com.bandingjalan.app.data.db.TripGroupEntity
 import com.bandingjalan.app.data.db.WeatherSnapshotEntity
 import com.bandingjalan.app.data.repository.CandidateRepository
+import com.bandingjalan.app.data.repository.DestinationMedia
 import com.bandingjalan.app.data.repository.TripGroupRepository
 import com.bandingjalan.app.domain.activityFitPct
 import com.bandingjalan.app.domain.candidateTotal
@@ -30,13 +32,14 @@ data class CompareRow(
 
 data class CompareUiState(
     val group: TripGroupEntity? = null,
+    val homeOrigin: HomeOriginEntity? = null,
     val rows: List<CompareRow> = emptyList(),
     val decision: DecisionEntity? = null,
     val busy: Boolean = false,
     val message: String? = null,
 )
 
-/** Compare (FR-10): loads each candidate's sums from Room so the table is exact. */
+/** Compare (FR-10): loads each candidate's sums from Room + home origin for Map view. */
 class CompareViewModel(
     private val tripGroupRepository: TripGroupRepository,
     private val candidateRepository: CandidateRepository,
@@ -53,13 +56,17 @@ class CompareViewModel(
             }
         }
         viewModelScope.launch {
+            candidateRepository.observeHomeOrigin().collect { home ->
+                _state.update { it.copy(homeOrigin = home) }
+            }
+        }
+        viewModelScope.launch {
             candidateRepository.observeDecision(groupId).collect { decision ->
                 _state.update { it.copy(decision = decision) }
             }
         }
         viewModelScope.launch {
             candidateRepository.observeCandidates(groupId).collect { candidates ->
-                // Rebuild rows from one-shot sums; group tags may have been edited.
                 val groupTags = parseTags(_state.value.group?.activityTags)
                 val rows = candidates.map { candidate ->
                     val budgetSum = candidateRepository.budgetSumOnce(candidate.id)
@@ -103,18 +110,21 @@ class CompareViewModel(
 
 data class ItineraryUiState(
     val group: TripGroupEntity? = null,
+    val homeOrigin: HomeOriginEntity? = null,
     val decision: DecisionEntity? = null,
     val candidate: CandidateEntity? = null,
     val places: List<PlaceEntity> = emptyList(),
     val budgetItems: List<BudgetItemEntity> = emptyList(),
     val weather: List<WeatherSnapshotEntity> = emptyList(),
+    val routePoints: List<Pair<Double, Double>> = emptyList(),
+    val media: DestinationMedia? = null,
     val total: Long = 0,
     val loaded: Boolean = false,
 )
 
 /**
- * Itinerary (FR-11): reads only Room — fully available offline (FR-12) and
- * after force-stop (KPI-2), because every value was persisted earlier.
+ * Itinerary (FR-11): core summary comes 100% from Room (offline-first);
+ * route polyline and cover photo enrich progressively when online.
  */
 class ItineraryViewModel(
     private val tripGroupRepository: TripGroupRepository,
@@ -126,6 +136,16 @@ class ItineraryViewModel(
     val state: StateFlow<ItineraryUiState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            candidateRepository.observeHomeOrigin().collect { home ->
+                _state.update { it.copy(homeOrigin = home) }
+                val cand = _state.value.candidate
+                if (home != null && cand?.lat != null && cand.lng != null) {
+                    val geom = candidateRepository.fetchRouteGeometry(home.lat, home.lng, cand.lat, cand.lng)
+                    if (geom.isNotEmpty()) _state.update { it.copy(routePoints = geom) }
+                }
+            }
+        }
         viewModelScope.launch {
             candidateRepository.observeDecision(groupId).collect { decision ->
                 if (decision == null) {
@@ -150,6 +170,19 @@ class ItineraryViewModel(
                         total = candidateTotal(budgetSum, placeSum),
                         loaded = true,
                     )
+                }
+                if (candidate?.lat != null && candidate.lng != null) {
+                    launch {
+                        val media = candidateRepository.fetchDestinationMedia(candidate.name, candidate.lat, candidate.lng)
+                        _state.update { it.copy(media = media) }
+                    }
+                    val home = _state.value.homeOrigin
+                    if (home != null) {
+                        launch {
+                            val geom = candidateRepository.fetchRouteGeometry(home.lat, home.lng, candidate.lat, candidate.lng)
+                            if (geom.isNotEmpty()) _state.update { it.copy(routePoints = geom) }
+                        }
+                    }
                 }
             }
         }

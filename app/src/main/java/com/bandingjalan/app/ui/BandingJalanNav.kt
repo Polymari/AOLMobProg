@@ -18,10 +18,9 @@ import com.bandingjalan.app.data.sync.SyncRunResult
 import com.bandingjalan.app.ui.theme.BrandMotion
 
 /**
- * App graph (FullApp spec §7): start at `dashboard`; top-level pages
- * dashboard/explore/history/profile plus retained routes setup/{groupId} ·
- * candidate/{candidateId} · compare/{groupId} · itinerary/{groupId}.
- * Transitions per §7.2 (fade + 24dp slide, 300 ms, FastOutSlowIn).
+ * App graph (FullApp spec §7): top-level tabs dashboard/explore/history/profile
+ * with persistent bottom navigation, plus detail routes setup/{groupId},
+ * candidate/{candidateId}, compare/{groupId}, itinerary/{groupId}.
  */
 @Composable
 fun BandingJalanNav(
@@ -33,8 +32,6 @@ fun BandingJalanNav(
     val navController = rememberNavController()
     val syncEnabled = container.syncRunner != null && sessionUserId.isNotBlank()
     val slidePx = with(LocalDensity.current) { BrandMotion.NAV_SLIDE.roundToPx() }
-    // Round 6 (M3 Expressive motion physics, research note 04): spatial
-    // springs carry the slide, effect springs the fade — no mechanical tween.
     val spatialSpec = spring<IntOffset>(
         dampingRatio = BrandMotion.SPATIAL_DAMPING,
         stiffness = BrandMotion.SPATIAL_STIFFNESS,
@@ -43,20 +40,52 @@ fun BandingJalanNav(
         dampingRatio = BrandMotion.EFFECT_DAMPING,
         stiffness = BrandMotion.EFFECT_STIFFNESS,
     )
+
+    val topLevelRoutes = setOf(
+        MainTab.Dashboard.route,
+        MainTab.Explore.route,
+        MainTab.History.route,
+        MainTab.Profile.route,
+    )
+
+    val navigateTab: (MainTab) -> Unit = { tab ->
+        navController.navigate(tab.route) {
+            popUpTo("dashboard") { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = "dashboard",
         enterTransition = {
-            fadeIn(effectSpec) + slideInHorizontally(spatialSpec) { slidePx }
+            if (initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes) {
+                fadeIn(effectSpec)
+            } else {
+                fadeIn(effectSpec) + slideInHorizontally(spatialSpec) { slidePx }
+            }
         },
         exitTransition = {
-            fadeOut(effectSpec) + slideOutHorizontally(spatialSpec) { -slidePx }
+            if (initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes) {
+                fadeOut(effectSpec)
+            } else {
+                fadeOut(effectSpec) + slideOutHorizontally(spatialSpec) { -slidePx }
+            }
         },
         popEnterTransition = {
-            fadeIn(effectSpec) + slideInHorizontally(spatialSpec) { -slidePx }
+            if (initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes) {
+                fadeIn(effectSpec)
+            } else {
+                fadeIn(effectSpec) + slideInHorizontally(spatialSpec) { -slidePx }
+            }
         },
         popExitTransition = {
-            fadeOut(effectSpec) + slideOutHorizontally(spatialSpec) { slidePx }
+            if (initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes) {
+                fadeOut(effectSpec)
+            } else {
+                fadeOut(effectSpec) + slideOutHorizontally(spatialSpec) { slidePx }
+            }
         },
     ) {
         composable("dashboard") {
@@ -66,23 +95,21 @@ fun BandingJalanNav(
                 syncEnabled = syncEnabled,
                 onOpenGroup = { groupId -> navController.navigate("setup/$groupId") },
                 onCreateGroup = { navController.navigate("setup/new") },
-                onExplore = { navController.navigate("explore") },
-                onHistory = { navController.navigate("history") },
-                onProfile = { navController.navigate("profile") },
+                onSelectTab = navigateTab,
                 onOpenItinerary = { groupId -> navController.navigate("itinerary/$groupId") },
             )
         }
         composable("explore") {
             ExploreScreen(
                 container = container,
-                onBack = { navController.popBackStack() },
+                onSelectTab = navigateTab,
                 onCreateGroup = { navController.navigate("setup/new") },
             )
         }
         composable("history") {
             HistoryScreen(
                 container = container,
-                onBack = { navController.popBackStack() },
+                onSelectTab = navigateTab,
                 onOpenItinerary = { groupId -> navController.navigate("itinerary/$groupId") },
             )
         }
@@ -96,7 +123,7 @@ fun BandingJalanNav(
                         ?: SyncRunResult(false, message = "Sinkronisasi belum aktif.")
                 },
                 onSignOut = onSignOut,
-                onBack = { navController.popBackStack() },
+                onSelectTab = navigateTab,
             )
         }
         composable(

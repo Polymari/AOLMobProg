@@ -4,6 +4,9 @@ import com.bandingjalan.app.data.api.dto.ForecastResponse
 import com.bandingjalan.app.data.api.dto.GeocodingResponse
 import com.bandingjalan.app.data.api.dto.NominatimResult
 import com.bandingjalan.app.data.api.dto.OsrmResponse
+import com.bandingjalan.app.data.api.dto.PhotonResponse
+import com.bandingjalan.app.data.api.dto.WikiGeoResponse
+import com.bandingjalan.app.data.api.dto.WikiSummaryResponse
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -14,11 +17,10 @@ import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
 /**
- * Retrofit contracts (TechSpec §5) — one client per host because the base
- * URLs differ. These interfaces are the rubric-visible API layer.
+ * Retrofit contracts for public travel/weather/routing/place APIs (zero API key).
  */
 
-/** Open-Meteo Geocoding — destination & home-city search (FR-01/FR-03). */
+/** Open-Meteo Geocoding — city fallback search (FR-01/FR-03). */
 interface OpenMeteoApi {
     @GET("search")
     suspend fun search(
@@ -29,37 +31,34 @@ interface OpenMeteoApi {
     ): GeocodingResponse
 }
 
-/** Open-Meteo Forecast — 4-day weather snapshot (FR-05). Context only, never scored. */
+/** Open-Meteo Forecast — live current + 24h hourly + 7-day daily weather. */
 interface OpenMeteoForecastApi {
     @GET("forecast")
     suspend fun forecast(
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
+        @Query("current") current: String =
+            "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,is_day",
+        @Query("hourly") hourly: String =
+            "temperature_2m,precipitation_probability,weather_code",
         @Query("daily") daily: String =
-            "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
-        @Query("timezone") timezone: String = "Asia/Jakarta",
-        @Query("forecast_days") forecastDays: Int = 4,
+            "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,uv_index_max",
+        @Query("timezone") timezone: String = "auto",
+        @Query("forecast_days") forecastDays: Int = 7,
     ): ForecastResponse
 }
 
-/**
- * OSRM public router — driving distance/duration home → candidate (FR-05).
- * Coordinates are "lng,lat;lng,lat"; duration is the no-traffic baseline.
- */
+/** OSRM public router — driving distance, duration, and GeoJSON road geometry. */
 interface OsrmApi {
     @GET("route/v1/driving/{coords}")
     suspend fun route(
         @Path(value = "coords", encoded = true) coords: String,
-        @Query("overview") overview: String = "false",
+        @Query("overview") overview: String = "simplified",
+        @Query("geometries") geometries: String = "geojson",
     ): OsrmResponse
 }
 
-/**
- * Nominatim — named-place lookup only (FR-08b). Specific names work well
- * (KPI-3 spike); generic category queries do not and are never sent.
- * Requires a descriptive User-Agent (Nominatim usage policy) — added by an
- * interceptor on this client's OkHttp instance below.
- */
+/** Nominatim — named-place fallback lookup (FR-08b). */
 interface NominatimApi {
     @GET("search")
     suspend fun search(
@@ -70,19 +69,74 @@ interface NominatimApi {
         @Query("accept-language") language: String = "id",
     ): List<NominatimResult>
 }
+
+/** Photon (Komoot OSM geocoder) — universal place, POI, landmark, and city search + reverse geocoding. */
+interface PhotonApi {
+    @GET("api")
+    suspend fun search(
+        @Query("q") query: String,
+        @Query("limit") limit: Int = 8,
+        @Query("lat") lat: Double? = null,
+        @Query("lon") lon: Double? = null,
+    ): PhotonResponse
+
+    @GET("reverse")
+    suspend fun reverse(
+        @Query("lat") lat: Double,
+        @Query("lon") lon: Double,
+        @Query("limit") limit: Int = 1,
+    ): PhotonResponse
+}
+
+/** Indonesian Wikipedia API — nearby landmark discovery + destination cover photos. */
+interface WikipediaApi {
+    @GET("w/api.php")
+    suspend fun geosearch(
+        @Query("action") action: String = "query",
+        @Query("generator") generator: String = "geosearch",
+        @Query("ggscoord") coord: String,
+        @Query("ggsradius") radiusMeters: Int = 10000,
+        @Query("ggslimit") limit: Int = 8,
+        @Query("prop") prop: String = "coordinates|pageimages|description",
+        @Query("pithumbsize") thumbSize: Int = 480,
+        @Query("format") format: String = "json",
+    ): WikiGeoResponse
+
+    @GET("api/rest_v1/page/summary/{title}")
+    suspend fun summary(
+        @Path("title") title: String,
+    ): WikiSummaryResponse
+}
+
 object ApiClients {
+    private val userAgentInterceptor = Interceptor { chain ->
+        chain.proceed(
+            chain.request().newBuilder()
+                .header("User-Agent", "BandingJalan/1.0 (Android student project)")
+                .build(),
+        )
+    }
+
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            // NFR-02: every API action resolves or errors within ~12 s.
+            .addInterceptor(userAgentInterceptor)
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .build()
     }
 
-    private fun retrofit(baseUrl: String): Retrofit =
+    private val slowerHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(userAgentInterceptor)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(12, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private fun retrofit(baseUrl: String, client: OkHttpClient = httpClient): Retrofit =
         Retrofit.Builder()
             .baseUrl(baseUrl)
-            .client(httpClient)
+            .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
 
@@ -98,30 +152,15 @@ object ApiClients {
         retrofit("https://router.project-osrm.org/").create(OsrmApi::class.java)
     }
 
-    // Nominatim gets its own client: descriptive User-Agent is mandatory
-    // (usage policy), and its read timeout is 12 s because it runs slower
-    // than the other APIs (still inside the NFR-02 ~12 s budget).
-    private val nominatimHttpClient: OkHttpClient by lazy {
-        val userAgent = Interceptor { chain ->
-            chain.proceed(
-                chain.request().newBuilder()
-                    .header("User-Agent", "BandingJalan/1.0 (student project)")
-                    .build(),
-            )
-        }
-        OkHttpClient.Builder()
-            .addInterceptor(userAgent)
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(12, TimeUnit.SECONDS)
-            .build()
+    val nominatim: NominatimApi by lazy {
+        retrofit("https://nominatim.openstreetmap.org/", slowerHttpClient).create(NominatimApi::class.java)
     }
 
-    val nominatim: NominatimApi by lazy {
-        Retrofit.Builder()
-            .baseUrl("https://nominatim.openstreetmap.org/")
-            .client(nominatimHttpClient)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(NominatimApi::class.java)
+    val photon: PhotonApi by lazy {
+        retrofit("https://photon.komoot.io/").create(PhotonApi::class.java)
+    }
+
+    val wikipediaId: WikipediaApi by lazy {
+        retrofit("https://id.wikipedia.org/").create(WikipediaApi::class.java)
     }
 }
