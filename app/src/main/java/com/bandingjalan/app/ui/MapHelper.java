@@ -1,5 +1,6 @@
 package com.bandingjalan.app.ui;
 
+import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
@@ -7,7 +8,6 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.MotionEvent;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
@@ -47,7 +47,6 @@ import org.maplibre.geojson.LineString;
 import org.maplibre.geojson.Point;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -116,6 +115,7 @@ public final class MapHelper {
 
     /** Creates a TextureView-backed MapView that intercepts parent scroll while touched. */
     @NonNull
+    @SuppressLint("ClickableViewAccessibility")
     public static MapView createTextureMapView(@NonNull Context context) {
         ensureInitialized(context);
         MapLibreMapOptions options = MapLibreMapOptions.createFromAttributes(context)

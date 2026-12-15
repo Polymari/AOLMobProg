@@ -34,6 +34,7 @@ import org.maplibre.android.maps.MapView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class ItineraryFragment extends Fragment {
 
@@ -217,7 +218,7 @@ public class ItineraryFragment extends Fragment {
             for (WeatherSnapshotEntity w : snap.weather) {
                 if (w.fetchedAt > maxFetched) maxFetched = w.fetchedAt;
             }
-            binding.tvItinWeatherHeader.setText("CUACA TERSIMPAN · " + DateWeatherUi.formatFetchedAt(maxFetched).toUpperCase());
+            binding.tvItinWeatherHeader.setText("CUACA TERSIMPAN · " + DateWeatherUi.formatFetchedAt(maxFetched).toUpperCase(Locale.ROOT));
             for (WeatherSnapshotEntity w : snap.weather) {
                 ItemDailyWeatherBinding row = ItemDailyWeatherBinding.inflate(inflater, binding.llItinWeather, false);
                 row.tvDayDate.setText(DateWeatherUi.shortWeatherDate(w.date));

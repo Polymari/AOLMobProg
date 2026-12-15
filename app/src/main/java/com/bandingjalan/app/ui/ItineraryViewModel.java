@@ -86,26 +86,10 @@ public final class ItineraryViewModel extends ViewModel {
     }
 
     @NonNull public LiveData<HomeOriginEntity> observeHomeOrigin() { return candidateRepository.observeHomeOrigin(); }
+    @NonNull public LiveData<DecisionEntity> observeDecision() { return candidateRepository.observeDecision(groupId); }
     @NonNull public LiveData<ItinerarySnapshot> getSnapshot() { return snapshot; }
     @NonNull public LiveData<DestinationMedia> getMedia() { return media; }
     @NonNull public LiveData<List<LatLngPoint>> getRoutePoints() { return routePoints; }
-
-    public void load(@Nullable HomeOriginEntity home) {
-        executors.diskIo().execute(() -> {
-            TripGroupEntity group = tripGroupRepository.groupOnce(groupId);
-            if (group == null) {
-                snapshot.postValue(null);
-                return;
-            }
-            DecisionEntity decision = null;
-            // Read decision via candidateRepository's candidateOnce/placesOnce
-            // Need decision directly; let's load from candidates or decisionDao via helper
-            List<CandidateEntity> cands = candidateRepository.candidatesOnce(groupId);
-            // We'll observe decision from Room LiveData in fragment and pass it in loadWithDecision, or fetch here.
-        });
-    }
-
-    @NonNull public LiveData<DecisionEntity> observeDecision() { return candidateRepository.observeDecision(groupId); }
 
     public void loadForDecision(@Nullable DecisionEntity decision, @Nullable HomeOriginEntity home) {
         if (decision == null) {
