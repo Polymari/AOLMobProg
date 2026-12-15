@@ -2,14 +2,11 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
 }
 
-// FA-1c: Supabase config comes from local.properties (never from source).
+// Supabase config comes from local.properties (never from source).
 // Absent keys compile to empty strings -> the auth gate shows the honest
-// "backend belum dikonfigurasi" state (FullApp spec §11).
+// "backend belum dikonfigurasi" state.
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -29,20 +26,18 @@ android {
         versionName = "1.0.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"" + localProp("SUPABASE_URL") + "\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"" + localProp("SUPABASE_ANON_KEY").ifBlank { localProp("SUPABASE_PUBLISHABLE_KEY") } + "\"")
+        buildConfigField(
+            "String",
+            "SUPABASE_ANON_KEY",
+            "\"" + localProp("SUPABASE_ANON_KEY").ifBlank { localProp("SUPABASE_PUBLISHABLE_KEY") } + "\"",
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Debug signing pinned to a project-local keystore; release signing reads
-    // local.properties (both gitignored so secrets never enter the repository).
+    // Standard Android Studio default debug signing; optional release signing
+    // reads local.properties (gitignored so secrets never enter the repository).
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("${rootDir}/.user-home/.android/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
         val releaseStorePath = localProp("RELEASE_STORE_FILE")
         if (releaseStorePath.isNotBlank()) {
             create("release") {
@@ -56,7 +51,6 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "DEMO_EMAIL", "\"" + localProp("DEMO_EMAIL") + "\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"" + localProp("DEMO_PASSWORD") + "\"")
         }
@@ -67,21 +61,21 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+
     buildFeatures {
-        compose = true
+        viewBinding = true
         buildConfig = true
     }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -90,33 +84,28 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.activity.compose)
-    // Phase 1: Room (SQLite source of truth) + Retrofit (public APIs)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.fragment)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.livedata)
+
+    // Room (SQLite source of truth) + Retrofit (public APIs & Supabase)
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
+    annotationProcessor(libs.androidx.room.compiler)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.extended)
+
+    // Maps (MapLibre Native) & Images (Glide)
     implementation(libs.maplibre.android)
-    implementation(libs.coil.compose)
+    implementation(libs.glide)
+
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.arch.core.testing)
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

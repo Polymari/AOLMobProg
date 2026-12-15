@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/e3_paper">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="18dp">
+
+            <!-- Editorial Header -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="JURNAL PERJALANAN"
+                android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
+                android:textColor="@color/e3_terracotta" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Rencanakan perjalanan akhir pekan"
+                android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
+
+            <!-- Live Weather at Home Origin -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_home_weather"
+                style="@style/Widget.BandingJalan.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/e3_surface_container">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:id="@+id/iv_home_weather_icon"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:contentDescription="Cuaca saat ini"
+                        android:src="@drawable/ic_weather_sun" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_home_weather_city"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CUACA SAAT INI"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+
+                        <TextView
+                            android:id="@+id/tv_home_weather_desc"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Body" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_home_weather_temp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Headline"
+                        android:textColor="@color/e3_terracotta" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 2-Col Setup Readiness Tiles -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_home_tile"
+                    style="@style/Widget.BandingJalan.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="KOTA ASAL"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+
+                        <TextView
+                            android:id="@+id/tv_home_tile_value"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Belum diatur"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.CardTitle" />
+
+                        <TextView
+                            android:id="@+id/tv_home_tile_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Ketuk untuk atur"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_vehicle_tile"
+                    style="@style/Widget.BandingJalan.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="KENDARAAN"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+
+                        <TextView
+                            android:id="@+id/tv_vehicle_tile_value"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Belum diatur"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.CardTitle" />
+
+                        <TextView
+                            android:id="@+id/tv_vehicle_tile_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Untuk hitung bensin"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- Recent Decided Trip Highlight -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_recent_decision"
+                style="@style/Widget.BandingJalan.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/e3_secondary_container"
+                app:strokeColor="@color/e3_secondary_border">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="KEPUTUSAN TERBARU"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
+                            android:textColor="@color/e3_olive_text" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_stamp_olive"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="SIAP"
+                            android:textColor="@color/e3_olive_text"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_decision_winner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Headline" />
+
+                    <TextView
+                        android:id="@+id/tv_decision_meta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_open_decision"
+                        style="@style/Widget.BandingJalan.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Buka Itinerary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Trips Section Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="DAFTAR TRIP KAMU"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+
+                <TextView
+                    android:id="@+id/tv_trips_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Empty state -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_empty_trips"
+                style="@style/Widget.BandingJalan.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Belum ada rencana trip"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Title" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Buat grup trip pertama, tambahkan 2–5 destinasi, lalu bandingkan jarak, cuaca, dan budget bersama."
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_create_first_trip"
+                        style="@style/Widget.BandingJalan.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Buat trip pertama" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Trips Container -->
+            <LinearLayout
+                android:id="@+id/ll_trips_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab_new_trip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:text="Trip baru"
+        android:textColor="@color/e3_white_ink"
+        app:backgroundTint="@color/e3_terracotta"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/e3_white_ink" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

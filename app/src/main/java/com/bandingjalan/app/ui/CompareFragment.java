@@ -1,0 +1,316 @@
+package com.bandingjalan.app.ui;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.bandingjalan.app.AppContainer;
+import com.bandingjalan.app.MainActivity;
+import com.bandingjalan.app.R;
+import com.bandingjalan.app.data.db.CandidateEntity;
+import com.bandingjalan.app.data.db.DecisionEntity;
+import com.bandingjalan.app.data.db.HomeOriginEntity;
+import com.bandingjalan.app.data.db.TripGroupEntity;
+import com.bandingjalan.app.data.repository.LatLngPoint;
+import com.bandingjalan.app.databinding.FragmentCompareBinding;
+import com.bandingjalan.app.databinding.ItemCompareCardBinding;
+import com.bandingjalan.app.domain.Scoring;
+import com.google.android.material.datepicker.MaterialDatePicker;
+
+import org.maplibre.android.maps.MapLibreMap;
+import org.maplibre.android.maps.MapView;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+
+public class CompareFragment extends Fragment {
+
+    private static final String ARG_GROUP_ID = "group_id";
+
+    @NonNull
+    public static CompareFragment newInstance(long groupId) {
+        CompareFragment f = new CompareFragment();
+        Bundle args = new Bundle();
+        args.putLong(ARG_GROUP_ID, groupId);
+        f.setArguments(args);
+        return f;
+    }
+
+    private FragmentCompareBinding binding;
+    private CompareViewModel viewModel;
+    private long groupId;
+
+    private TripGroupEntity latestGroup;
+    private List<CandidateEntity> latestCandidates = Collections.emptyList();
+    private DecisionEntity latestDecision;
+    private HomeOriginEntity latestHome;
+    private List<CompareViewModel.CandidateScoreRow> latestRows = Collections.emptyList();
+    private List<LatLngPoint> latestRoute = Collections.emptyList();
+
+    @Nullable private MapView mapView;
+    @Nullable private MapLibreMap mapLibreMap;
+
+    @Nullable
+    @Override
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+        binding = FragmentCompareBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        MainActivity act = (MainActivity) requireActivity();
+        AppContainer c = act.getContainer();
+        groupId = requireArguments().getLong(ARG_GROUP_ID);
+
+        viewModel = new ViewModelProvider(
+                this,
+                new SimpleViewModelFactory<>(() -> new CompareViewModel(
+                        groupId, c.tripGroupRepository, c.candidateRepository, c.executors
+                ))
+        ).get(CompareViewModel.class);
+
+        binding.btnBack.setOnClickListener(v -> act.goBack());
+
+        binding.toggleCompareView.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            boolean mapMode = checkedId == R.id.btn_view_map;
+            binding.scrollCompareList.setVisibility(mapMode ? View.GONE : View.VISIBLE);
+            binding.llCompareMapMode.setVisibility(mapMode ? View.VISIBLE : View.GONE);
+            if (mapMode) {
+                ensureCompareMap();
+            }
+        });
+
+        binding.btnCompareExpandMap.setOnClickListener(v -> MapHelper.showFullScreenMapDialog(
+                requireContext(),
+                latestGroup != null ? ("Peta " + latestGroup.name) : "Peta Perbandingan",
+                buildComparePins(),
+                latestRoute
+        ));
+
+        viewModel.observeGroup().observe(getViewLifecycleOwner(), g -> {
+            latestGroup = g;
+            if (g != null) {
+                binding.tvCompareTitle.setText(g.name);
+                binding.tvCompareSub.setText(g.peopleCount + " orang · Budget " + Scoring.formatRupiah(g.totalBudget));
+            }
+            viewModel.rebuildScores(latestGroup, latestCandidates, latestDecision);
+        });
+        viewModel.observeCandidates().observe(getViewLifecycleOwner(), list -> {
+            latestCandidates = list != null ? list : Collections.emptyList();
+            viewModel.rebuildScores(latestGroup, latestCandidates, latestDecision);
+        });
+        viewModel.observeDecision().observe(getViewLifecycleOwner(), dec -> {
+            latestDecision = dec;
+            viewModel.rebuildScores(latestGroup, latestCandidates, latestDecision);
+        });
+        viewModel.observeHomeOrigin().observe(getViewLifecycleOwner(), h -> {
+            latestHome = h;
+            refreshCompareMap();
+        });
+        viewModel.getScoreRows().observe(getViewLifecycleOwner(), rows -> {
+            latestRows = rows != null ? rows : Collections.emptyList();
+            renderScoreCards();
+            refreshCompareMap();
+        });
+        viewModel.getSelectedRoute().observe(getViewLifecycleOwner(), route -> {
+            latestRoute = route != null ? route : Collections.emptyList();
+            refreshCompareMap();
+        });
+        viewModel.getMessage().observe(getViewLifecycleOwner(), msg -> {
+            if (msg != null) {
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                viewModel.clearMessage();
+            }
+        });
+    }
+
+    private void renderScoreCards() {
+        MainActivity act = (MainActivity) requireActivity();
+        binding.llCompareCards.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+
+        for (CompareViewModel.CandidateScoreRow row : latestRows) {
+            ItemCompareCardBinding card = ItemCompareCardBinding.inflate(inflater, binding.llCompareCards, false);
+            card.tvCmpName.setText(row.candidate.name + (row.isWinner ? " ★" : ""));
+
+            if (row.budgetStatus.isWithinBudget) {
+                card.tvCmpBudgetPill.setText("Sesuai • sisa " + Scoring.formatRupiah(row.budgetStatus.diff));
+                card.tvCmpBudgetPill.setBackgroundResource(R.drawable.bg_pill_olive);
+                card.tvCmpBudgetPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_olive_text));
+                card.pbCmpBudget.setProgressTintList(ContextCompat.getColorStateList(requireContext(), R.color.e3_olive));
+            } else {
+                card.tvCmpBudgetPill.setText("Lebih " + Scoring.formatRupiah(row.budgetStatus.diff));
+                card.tvCmpBudgetPill.setBackgroundResource(R.drawable.bg_pill_error);
+                card.tvCmpBudgetPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_error));
+                card.pbCmpBudget.setProgressTintList(ContextCompat.getColorStateList(requireContext(), R.color.e3_error));
+            }
+
+            String region = row.candidate.admin1 != null ? row.candidate.admin1 + " · " : "";
+            card.tvCmpRegionRoute.setText(region + Scoring.formatDistance(row.candidate.distanceM)
+                    + " · " + Scoring.formatDuration(row.candidate.durationS));
+            card.tvCmpTotal.setText(Scoring.formatRupiah(row.totalCost));
+            card.tvCmpPerPerson.setText(row.perPersonCost != null
+                    ? ("(≈ " + Scoring.formatRupiah(row.perPersonCost) + "/orang)")
+                    : "");
+            card.pbCmpBudget.setProgress(Math.round(row.budgetStatus.ratio * 100f));
+
+            String fitStr = row.activityFitPct != null ? (row.activityFitPct + "% cocok") : "—";
+            String crowdStr = Scoring.crowdLabel(row.candidate.expectedCrowd);
+            card.tvCmpMetrics.setText("Aktivitas: " + fitStr + " · Ramai: " + crowdStr + " · " + row.placeCount + " tempat");
+            card.tvCmpWeather.setText("Cuaca: " + row.weatherSummary);
+
+            card.btnCmpDetail.setOnClickListener(v -> act.openCandidateDetail(groupId, row.candidate.id));
+            card.btnCmpPick.setText(row.isWinner ? "Terpilih (ubah tanggal)" : "Pilih destinasi ini");
+            card.btnCmpPick.setOnClickListener(v -> showDatePickerAndDecide(row.candidate));
+
+            binding.llCompareCards.addView(card.getRoot());
+        }
+    }
+
+    @NonNull
+    private List<MapHelper.MapPin> buildComparePins() {
+        List<MapHelper.MapPin> pins = new ArrayList<>();
+        if (latestHome != null) {
+            pins.add(new MapHelper.MapPin("home", "Asal: " + latestHome.name, latestHome.lat, latestHome.lng, MapHelper.PinKind.HOME));
+        }
+        for (CompareViewModel.CandidateScoreRow row : latestRows) {
+            if (row.candidate.lat != null && row.candidate.lng != null) {
+                pins.add(new MapHelper.MapPin(
+                        "cand-" + row.candidate.id,
+                        row.candidate.name,
+                        row.candidate.lat,
+                        row.candidate.lng,
+                        row.isWinner ? MapHelper.PinKind.WINNER : MapHelper.PinKind.DESTINATION
+                ));
+            }
+        }
+        return pins;
+    }
+
+    private void ensureCompareMap() {
+        if (mapView == null) {
+            mapView = MapHelper.createTextureMapView(requireContext());
+            binding.flCompareMapHost.removeAllViews();
+            binding.flCompareMapHost.addView(mapView);
+            mapView.onCreate(null);
+            mapView.onStart();
+            mapView.onResume();
+            mapView.getMapAsync(map -> {
+                mapLibreMap = map;
+                MapHelper.renderMap(map, buildComparePins(), latestRoute, this::onPinTapped);
+            });
+            if (!latestRows.isEmpty()) {
+                selectPreviewRow(latestRows.get(0));
+            }
+        } else {
+            refreshCompareMap();
+        }
+    }
+
+    private void refreshCompareMap() {
+        if (mapLibreMap != null) {
+            MapHelper.updateMapData(mapLibreMap, buildComparePins(), latestRoute);
+        }
+    }
+
+    private void onPinTapped(@NonNull MapHelper.MapPin pin) {
+        if (!pin.id.startsWith("cand-")) return;
+        try {
+            long id = Long.parseLong(pin.id.substring(5));
+            for (CompareViewModel.CandidateScoreRow row : latestRows) {
+                if (row.candidate.id == id) {
+                    selectPreviewRow(row);
+                    return;
+                }
+            }
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
+    private void selectPreviewRow(@NonNull CompareViewModel.CandidateScoreRow row) {
+        MainActivity act = (MainActivity) requireActivity();
+        binding.cardMapPreview.setVisibility(View.VISIBLE);
+        binding.tvPreviewName.setText(row.candidate.name);
+        binding.tvPreviewMeta.setText(Scoring.formatDistance(row.candidate.distanceM)
+                + " · " + Scoring.formatDuration(row.candidate.durationS)
+                + " · " + Scoring.formatRupiah(row.totalCost));
+        binding.btnPreviewDetail.setOnClickListener(v -> act.openCandidateDetail(groupId, row.candidate.id));
+        binding.btnPreviewChoose.setOnClickListener(v -> showDatePickerAndDecide(row.candidate));
+        viewModel.loadRouteFor(latestHome, row.candidate);
+    }
+
+    private void showDatePickerAndDecide(@NonNull CandidateEntity candidate) {
+        MainActivity act = (MainActivity) requireActivity();
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText("Tanggal berangkat ke " + candidate.name)
+                .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
+                .build();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+            String dateStr = iso.format(new Date(selection));
+            viewModel.saveDecision(candidate.id, dateStr, () -> act.openItinerary(groupId));
+        });
+        picker.show(getParentFragmentManager(), "trip_date_picker");
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (mapView != null) mapView.onStart();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (mapView != null) mapView.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        if (mapView != null) mapView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        if (mapView != null) mapView.onStop();
+        super.onStop();
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (mapView != null) mapView.onLowMemory();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mapView != null) {
+            mapView.onDestroy();
+            mapView = null;
+            mapLibreMap = null;
+        }
+        super.onDestroyView();
+        binding = null;
+    }
+}

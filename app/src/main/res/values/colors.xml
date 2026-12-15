@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- E3 "Travel Journal" Editorial Palette -->
+    <color name="e3_paper">#FAF6EE</color>
+    <color name="e3_card_surface">#FFFDF9</color>
+    <color name="e3_surface">#FFFCF6</color>
+    <color name="e3_ink">#231F1A</color>
+    <color name="e3_muted">#6B6358</color>
+    <color name="e3_terracotta">#B85630</color>
+    <color name="e3_terracotta_accent">#C96F4A</color>
+    <color name="e3_terracotta_text">#964222</color>
+    <color name="e3_olive">#5D663E</color>
+    <color name="e3_olive_text">#434C2A</color>
+    <color name="e3_line">#E2D7C3</color>
+    <color name="e3_line_strong">#C9BA9E</color>
+    <color name="e3_surface_variant">#EEE5D4</color>
+    <color name="e3_surface_container">#F4EDE0</color>
+    <color name="e3_primary_container">#FBEDE5</color>
+    <color name="e3_primary_border">#EBC3B0</color>
+    <color name="e3_secondary_container">#ECF0DF</color>
+    <color name="e3_secondary_border">#CFD6BC</color>
+    <color name="e3_error">#B3261E</color>
+    <color name="e3_error_container">#FCEBE9</color>
+    <color name="e3_white_ink">#FFFDF9</color>
+    <color name="e3_scrim_dark">#99231F1A</color>
+    <color name="e3_scrim_light">#00231F1A</color>
+</resources>

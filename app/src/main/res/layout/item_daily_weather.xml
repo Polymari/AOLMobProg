@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp">
+
+    <TextView
+        android:id="@+id/tv_day_date"
+        android:layout_width="66dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/e3_ink"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/iv_day_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="Cuaca harian"
+        android:src="@drawable/ic_weather_cloud" />
+
+    <TextView
+        android:id="@+id/tv_day_cond"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/e3_muted"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tv_day_rain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:textColor="@color/e3_olive_text"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tv_day_temps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/e3_ink"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+</LinearLayout>
