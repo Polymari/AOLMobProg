@@ -238,8 +238,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CUACA LIVE &amp; PRAKIRAAN 7 HARI"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Cuaca &amp; prakiraan 7 hari"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                     <LinearLayout
                         android:id="@+id/ll_live_weather_header"
@@ -323,8 +323,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="OBJEK WISATA SEKITAR (WIKIPEDIA)"
-                    android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                    android:text="Objek wisata sekitar"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
@@ -356,8 +356,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TAG AKTIVITAS DESTINASI"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Tag aktivitas"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/cg_cand_tags"
@@ -370,8 +370,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="PERKIRAAN KERAMAIAN: BELUM DINILAI"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Perkiraan keramaian: belum dinilai"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                     <LinearLayout
                         android:id="@+id/ll_crowd_buttons"
@@ -379,6 +379,28 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:orientation="horizontal" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="1 · Sepi"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="5 · Sangat ramai"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -405,8 +427,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="ESTIMASI BIAYA"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                            android:text="Estimasi biaya"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                         <TextView
                             android:id="@+id/tv_budget_total"
@@ -421,6 +443,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tv_budget_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Belum ada item biaya. Tambahkan pengeluaran atau hitung bensin."
                         android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
                         android:textSize="12sp" />
 
@@ -476,8 +507,17 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="DAFTAR TEMPAT &amp; RUTE SINGGAH"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Tempat singgah"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
+
+                    <TextView
+                        android:id="@+id/tv_places_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Belum ada tempat singgah. Cari tempat di bawah atau tambah dari objek sekitar."
+                        android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                        android:textSize="12sp" />
 
                     <LinearLayout
                         android:id="@+id/ll_places_list"

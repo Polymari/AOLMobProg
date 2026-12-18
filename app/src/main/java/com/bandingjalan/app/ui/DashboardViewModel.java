@@ -13,6 +13,7 @@ import com.bandingjalan.app.data.db.HomeOriginEntity;
 import com.bandingjalan.app.data.db.TripGroupEntity;
 import com.bandingjalan.app.data.db.VehicleProfileEntity;
 import com.bandingjalan.app.data.repository.CandidateRepository;
+import com.bandingjalan.app.data.repository.DestinationMedia;
 import com.bandingjalan.app.data.repository.HomeRepository;
 import com.bandingjalan.app.data.repository.LiveWeatherBundle;
 import com.bandingjalan.app.data.repository.TripGroupRepository;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Dashboard & History data coordinator. */
 public final class DashboardViewModel extends ViewModel {
@@ -31,6 +33,9 @@ public final class DashboardViewModel extends ViewModel {
         public final int candidateCount;
         @Nullable public final DecisionEntity decision;
         @Nullable public final String winnerName;
+        @Nullable public final Double winnerDistanceM;
+        @Nullable public final Double winnerDurationS;
+        @Nullable public final String winnerPhotoUrl;
         public final long winnerTotal;
 
         public TripSummary(
@@ -38,12 +43,18 @@ public final class DashboardViewModel extends ViewModel {
                 int candidateCount,
                 @Nullable DecisionEntity decision,
                 @Nullable String winnerName,
+                @Nullable Double winnerDistanceM,
+                @Nullable Double winnerDurationS,
+                @Nullable String winnerPhotoUrl,
                 long winnerTotal
         ) {
             this.group = group;
             this.candidateCount = candidateCount;
             this.decision = decision;
             this.winnerName = winnerName;
+            this.winnerDistanceM = winnerDistanceM;
+            this.winnerDurationS = winnerDurationS;
+            this.winnerPhotoUrl = winnerPhotoUrl;
             this.winnerTotal = winnerTotal;
         }
     }
@@ -56,6 +67,7 @@ public final class DashboardViewModel extends ViewModel {
     private final MutableLiveData<List<TripSummary>> tripSummaries = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<LiveWeatherBundle> homeWeather = new MutableLiveData<>(null);
     private final MutableLiveData<String> message = new MutableLiveData<>(null);
+    private final ConcurrentHashMap<Long, String> photoByCandidateId = new ConcurrentHashMap<>();
 
     public DashboardViewModel(
             @NonNull HomeRepository homeRepository,
@@ -95,23 +107,51 @@ public final class DashboardViewModel extends ViewModel {
         List<TripGroupEntity> copy = new ArrayList<>(groups);
         executors.diskIo().execute(() -> {
             List<TripSummary> out = new ArrayList<>(copy.size());
+            List<CandidateEntity> winnersNeedingPhotos = new ArrayList<>();
             for (TripGroupEntity g : copy) {
                 List<CandidateEntity> cands = candidateRepository.candidatesOnce(g.id);
                 DecisionEntity dec = decisionByGroup.get(g.id);
                 String winnerName = null;
+                Double winnerDist = null;
+                Double winnerDur = null;
+                String photoUrl = null;
                 long winnerTotal = 0L;
                 if (dec != null) {
                     CandidateEntity w = candidateRepository.candidateOnce(dec.candidateId);
                     if (w != null) {
                         winnerName = w.name;
+                        winnerDist = w.distanceM;
+                        winnerDur = w.durationS;
+                        photoUrl = photoByCandidateId.get(w.id);
+                        if (photoUrl == null) {
+                            winnersNeedingPhotos.add(w);
+                        }
                         long bSum = candidateRepository.budgetSumOnce(w.id);
                         long pSum = candidateRepository.placeSumOnce(w.id);
                         winnerTotal = Scoring.candidateTotal(bSum, pSum);
                     }
                 }
-                out.add(new TripSummary(g, cands.size(), dec, winnerName, winnerTotal));
+                out.add(new TripSummary(g, cands.size(), dec, winnerName, winnerDist, winnerDur, photoUrl, winnerTotal));
             }
             tripSummaries.postValue(out);
+
+            if (!winnersNeedingPhotos.isEmpty()) {
+                executors.networkIo().execute(() -> {
+                    boolean fetchedAny = false;
+                    for (CandidateEntity w : winnersNeedingPhotos) {
+                        DestinationMedia media = candidateRepository.fetchDestinationMedia(w.name, w.lat, w.lng);
+                        if (media.photoUrl != null && !media.photoUrl.trim().isEmpty()) {
+                            photoByCandidateId.put(w.id, media.photoUrl);
+                            fetchedAny = true;
+                        } else {
+                            photoByCandidateId.put(w.id, "");
+                        }
+                    }
+                    if (fetchedAny) {
+                        rebuildSummaries(copy, decisions);
+                    }
+                });
+            }
         });
     }
 

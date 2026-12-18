@@ -112,6 +112,7 @@ public class SetupFragment extends Fragment {
 
         binding.btnCandAddManual.setOnClickListener(v -> {
             if (currentGroupId == null) return;
+            UiUtils.hideKeyboard(binding.etCandManual);
             String name = binding.etCandManual.getText() != null ? binding.etCandManual.getText().toString() : "";
             viewModel.addManual(currentGroupId, name);
             binding.etCandManual.setText("");
@@ -152,6 +153,7 @@ public class SetupFragment extends Fragment {
     }
 
     private void saveGroup() {
+        UiUtils.hideKeyboard(binding.etGroupName);
         String name = binding.etGroupName.getText() != null ? binding.etGroupName.getText().toString() : "";
         String people = binding.etPeople.getText() != null ? binding.etPeople.getText().toString() : "";
         String budget = binding.etBudget.getText() != null ? binding.etBudget.getText().toString() : "";
@@ -188,6 +190,7 @@ public class SetupFragment extends Fragment {
     }
 
     private void triggerPlaceSearch() {
+        UiUtils.hideKeyboard(binding.etCandSearch);
         String q = binding.etCandSearch.getText() != null ? binding.etCandSearch.getText().toString() : "";
         viewModel.searchPlaces(q);
     }

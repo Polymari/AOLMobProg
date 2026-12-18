@@ -23,6 +23,7 @@ import com.bandingjalan.app.data.repository.LatLngPoint;
 import com.bandingjalan.app.databinding.FragmentCompareBinding;
 import com.bandingjalan.app.databinding.ItemCompareCardBinding;
 import com.bandingjalan.app.domain.Scoring;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.datepicker.MaterialDatePicker;
 
 import org.maplibre.android.maps.MapLibreMap;
@@ -59,6 +60,7 @@ public class CompareFragment extends Fragment {
     private HomeOriginEntity latestHome;
     private List<CompareViewModel.CandidateScoreRow> latestRows = Collections.emptyList();
     private List<LatLngPoint> latestRoute = Collections.emptyList();
+    private long selectedMapCandidateId = -1L;
 
     @Nullable private MapView mapView;
     @Nullable private MapLibreMap mapLibreMap;
@@ -116,6 +118,7 @@ public class CompareFragment extends Fragment {
         });
         viewModel.observeCandidates().observe(getViewLifecycleOwner(), list -> {
             latestCandidates = list != null ? list : Collections.emptyList();
+            viewModel.backfillMissingDistances(latestHome, latestCandidates);
             viewModel.rebuildScores(latestGroup, latestCandidates, latestDecision);
         });
         viewModel.observeDecision().observe(getViewLifecycleOwner(), dec -> {
@@ -124,11 +127,13 @@ public class CompareFragment extends Fragment {
         });
         viewModel.observeHomeOrigin().observe(getViewLifecycleOwner(), h -> {
             latestHome = h;
+            viewModel.backfillMissingDistances(latestHome, latestCandidates);
             refreshCompareMap();
         });
         viewModel.getScoreRows().observe(getViewLifecycleOwner(), rows -> {
             latestRows = rows != null ? rows : Collections.emptyList();
             renderScoreCards();
+            renderMapChips();
             refreshCompareMap();
         });
         viewModel.getSelectedRoute().observe(getViewLifecycleOwner(), route -> {
@@ -150,39 +155,80 @@ public class CompareFragment extends Fragment {
 
         for (CompareViewModel.CandidateScoreRow row : latestRows) {
             ItemCompareCardBinding card = ItemCompareCardBinding.inflate(inflater, binding.llCompareCards, false);
-            card.tvCmpName.setText(row.candidate.name + (row.isWinner ? " ★" : ""));
+            card.tvCmpName.setText(row.candidate.name);
+            card.tvCmpWinnerBadge.setVisibility(row.isWinner ? View.VISIBLE : View.GONE);
 
-            if (row.budgetStatus.isWithinBudget) {
-                card.tvCmpBudgetPill.setText("Sesuai • sisa " + Scoring.formatRupiah(row.budgetStatus.diff));
+            if (row.isWinner) {
+                card.cardCmpRoot.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.e3_olive));
+                card.cardCmpRoot.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.e3_secondary_container));
+            }
+
+            if (row.totalCost <= 0L) {
+                card.tvCmpBudgetPill.setText("Belum diisi");
+                card.tvCmpBudgetPill.setBackgroundResource(R.drawable.bg_pill_muted);
+                card.tvCmpBudgetPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_muted));
+                card.pbCmpBudget.setVisibility(View.GONE);
+            } else if (row.budgetStatus.isWithinBudget) {
+                card.tvCmpBudgetPill.setText("Sisa " + Scoring.formatRupiah(row.budgetStatus.diff));
                 card.tvCmpBudgetPill.setBackgroundResource(R.drawable.bg_pill_olive);
                 card.tvCmpBudgetPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_olive_text));
+                card.pbCmpBudget.setVisibility(View.VISIBLE);
                 card.pbCmpBudget.setProgressTintList(ContextCompat.getColorStateList(requireContext(), R.color.e3_olive));
+                card.pbCmpBudget.setProgress(Math.round(row.budgetStatus.ratio * 100f));
             } else {
                 card.tvCmpBudgetPill.setText("Lebih " + Scoring.formatRupiah(row.budgetStatus.diff));
                 card.tvCmpBudgetPill.setBackgroundResource(R.drawable.bg_pill_error);
                 card.tvCmpBudgetPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_error));
+                card.pbCmpBudget.setVisibility(View.VISIBLE);
                 card.pbCmpBudget.setProgressTintList(ContextCompat.getColorStateList(requireContext(), R.color.e3_error));
+                card.pbCmpBudget.setProgress(100);
             }
 
-            String region = row.candidate.admin1 != null ? row.candidate.admin1 + " · " : "";
-            card.tvCmpRegionRoute.setText(region + Scoring.formatDistance(row.candidate.distanceM)
-                    + " · " + Scoring.formatDuration(row.candidate.durationS));
-            card.tvCmpTotal.setText(Scoring.formatRupiah(row.totalCost));
+            card.tvCmpRegion.setText(row.candidate.admin1 != null && !row.candidate.admin1.trim().isEmpty()
+                    ? row.candidate.admin1 : row.candidate.source);
+            card.tvCmpTotal.setText(UiUtils.formatCostOrEmpty(row.totalCost));
             card.tvCmpPerPerson.setText(row.perPersonCost != null
-                    ? ("(≈ " + Scoring.formatRupiah(row.perPersonCost) + "/orang)")
+                    ? ("≈ " + Scoring.formatRupiah(row.perPersonCost) + "/orang")
                     : "");
-            card.pbCmpBudget.setProgress(Math.round(row.budgetStatus.ratio * 100f));
 
-            String fitStr = row.activityFitPct != null ? (row.activityFitPct + "% cocok") : "—";
-            String crowdStr = Scoring.crowdLabel(row.candidate.expectedCrowd);
-            card.tvCmpMetrics.setText("Aktivitas: " + fitStr + " · Ramai: " + crowdStr + " · " + row.placeCount + " tempat");
-            card.tvCmpWeather.setText("Cuaca: " + row.weatherSummary);
+            String distStr = row.candidate.distanceM != null
+                    ? (Scoring.formatDistance(row.candidate.distanceM) + " · " + Scoring.formatDuration(row.candidate.durationS))
+                    : "Belum ada rute";
+            card.tvCmpMetricDist.setText(distStr);
+            card.tvCmpMetricFit.setText(row.activityFitPct != null ? (row.activityFitPct + "%") : "—");
+            card.tvCmpMetricCrowd.setText(Scoring.crowdLabel(row.candidate.expectedCrowd));
+
+            String stopsLabel = row.placeCount > 0 ? (" · " + row.placeCount + " tempat") : "";
+            card.tvCmpWeather.setText("Cuaca: " + row.weatherSummary + stopsLabel);
 
             card.btnCmpDetail.setOnClickListener(v -> act.openCandidateDetail(groupId, row.candidate.id));
-            card.btnCmpPick.setText(row.isWinner ? "Terpilih (ubah tanggal)" : "Pilih destinasi ini");
+            card.btnCmpPick.setText(row.isWinner ? "Ubah tanggal" : "Pilih tujuan");
             card.btnCmpPick.setOnClickListener(v -> showDatePickerAndDecide(row.candidate));
 
             binding.llCompareCards.addView(card.getRoot());
+        }
+    }
+
+    private void renderMapChips() {
+        if (binding == null) return;
+        binding.cgMapCandidates.removeAllViews();
+        if (latestRows.isEmpty()) return;
+        if (selectedMapCandidateId == -1L) {
+            selectedMapCandidateId = latestRows.get(0).candidate.id;
+        }
+        CompareViewModel.CandidateScoreRow activeRow = null;
+        for (CompareViewModel.CandidateScoreRow row : latestRows) {
+            Chip chip = new Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle);
+            chip.setText(row.candidate.name);
+            chip.setCheckable(true);
+            boolean checked = row.candidate.id == selectedMapCandidateId;
+            chip.setChecked(checked);
+            if (checked) activeRow = row;
+            chip.setOnClickListener(v -> selectPreviewRow(row));
+            binding.cgMapCandidates.addView(chip);
+        }
+        if (activeRow != null && binding.llCompareMapMode.getVisibility() == View.VISIBLE) {
+            updatePreviewCard(activeRow);
         }
     }
 
@@ -247,15 +293,23 @@ public class CompareFragment extends Fragment {
     }
 
     private void selectPreviewRow(@NonNull CompareViewModel.CandidateScoreRow row) {
+        selectedMapCandidateId = row.candidate.id;
+        renderMapChips();
+        updatePreviewCard(row);
+        viewModel.loadRouteFor(latestHome, row.candidate);
+    }
+
+    private void updatePreviewCard(@NonNull CompareViewModel.CandidateScoreRow row) {
         MainActivity act = (MainActivity) requireActivity();
         binding.cardMapPreview.setVisibility(View.VISIBLE);
         binding.tvPreviewName.setText(row.candidate.name);
-        binding.tvPreviewMeta.setText(Scoring.formatDistance(row.candidate.distanceM)
-                + " · " + Scoring.formatDuration(row.candidate.durationS)
-                + " · " + Scoring.formatRupiah(row.totalCost));
+        String dist = row.candidate.distanceM != null
+                ? (Scoring.formatDistance(row.candidate.distanceM) + " · " + Scoring.formatDuration(row.candidate.durationS))
+                : "Rute tersedia";
+        binding.tvPreviewMeta.setText(dist + " · " + UiUtils.formatCostOrEmpty(row.totalCost));
         binding.btnPreviewDetail.setOnClickListener(v -> act.openCandidateDetail(groupId, row.candidate.id));
+        binding.btnPreviewChoose.setText(row.isWinner ? "Ubah tanggal" : "Pilih tujuan");
         binding.btnPreviewChoose.setOnClickListener(v -> showDatePickerAndDecide(row.candidate));
-        viewModel.loadRouteFor(latestHome, row.candidate);
     }
 
     private void showDatePickerAndDecide(@NonNull CandidateEntity candidate) {

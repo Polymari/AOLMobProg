@@ -85,7 +85,7 @@ public final class HomeRepository {
         if (trimmed.isEmpty()) return Collections.emptyList();
         List<PlaceSearchItem> photonResults = new ArrayList<>();
         try {
-            Response<PhotonDtos.PhotonResponse> resp = photonApi.search(trimmed, 6, -6.2, 106.8).execute();
+            Response<PhotonDtos.PhotonResponse> resp = photonApi.search(trimmed, 12, -6.2, 106.8, 0.5).execute();
             if (resp.isSuccessful() && resp.body() != null && resp.body().features != null) {
                 for (PhotonDtos.PhotonFeature f : resp.body().features) {
                     PlaceSearchItem item = Mappers.toPlaceSearchItem(f);
@@ -95,7 +95,10 @@ public final class HomeRepository {
         } catch (Exception e) {
             Log.w(TAG, "Photon home search failed, falling back to Open-Meteo", e);
         }
-        if (!photonResults.isEmpty()) return photonResults;
+        if (!photonResults.isEmpty()) {
+            CandidateRepository.sortIndonesiaFirst(photonResults, -6.2, 106.8);
+            return photonResults.size() > 6 ? photonResults.subList(0, 6) : photonResults;
+        }
 
         List<PlaceSearchItem> fallback = new ArrayList<>();
         for (GeocodingDtos.GeocodingPlace p : searchPlaces(trimmed)) {

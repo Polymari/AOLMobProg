@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_cmp_root"
     style="@style/Widget.BandingJalan.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -25,30 +26,45 @@
                 android:textAppearance="@style/TextAppearance.BandingJalan.Title" />
 
             <TextView
+                android:id="@+id/tv_cmp_winner_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_stamp_olive"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="Terpilih"
+                android:textColor="@color/e3_olive_text"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tv_cmp_budget_pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_olive"
-                android:paddingHorizontal="10dp"
+                android:background="@drawable/bg_pill_muted"
+                android:paddingHorizontal="9dp"
                 android:paddingVertical="3dp"
-                android:textColor="@color/e3_olive_text"
+                android:textColor="@color/e3_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_cmp_region_route"
+            android:id="@+id/tv_cmp_region"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+            android:textSize="12sp" />
 
         <!-- Budget Total & Per-Person Split -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
+            android:gravity="bottom"
             android:orientation="horizontal">
 
             <TextView
@@ -63,6 +79,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
+                android:paddingBottom="2dp"
                 android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -71,25 +88,102 @@
             android:id="@+id/pb_cmp_budget"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="6dp"
+            android:layout_height="5dp"
             android:layout_marginTop="6dp"
             android:max="100"
             android:progressTint="@color/e3_olive" />
 
-        <!-- Metric Pills -->
-        <TextView
-            android:id="@+id/tv_cmp_metrics"
+        <!-- 3-Column Scannable Metric Strip -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Body"
-            android:textSize="13sp" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_surface_tinted"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.25"
+                android:orientation="vertical"
+                android:paddingEnd="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Jarak &amp; waktu"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tv_cmp_metric_dist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/e3_ink"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.85"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kecocokan"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tv_cmp_metric_fit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/e3_ink"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Keramaian"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tv_cmp_metric_crowd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/e3_ink"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tv_cmp_weather"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
             android:textSize="12sp" />
 
@@ -106,7 +200,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="Ubah detail" />
+                android:maxLines="1"
+                android:text="Detail" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_cmp_pick"
@@ -115,7 +210,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1.2"
-                android:text="Pilih destinasi ini" />
+                android:maxLines="1"
+                android:text="Pilih tujuan" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

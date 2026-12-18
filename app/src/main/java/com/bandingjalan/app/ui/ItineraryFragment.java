@@ -34,7 +34,6 @@ import org.maplibre.android.maps.MapView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 public class ItineraryFragment extends Fragment {
 
@@ -155,13 +154,17 @@ public class ItineraryFragment extends Fragment {
         binding.tvItinDistance.setText("Jarak dari rumah: " + Scoring.formatDistance(snap.candidate.distanceM)
                 + " · " + Scoring.formatDuration(snap.candidate.durationS) + " (tanpa macet)");
 
-        binding.tvItinTotal.setText(Scoring.formatRupiah(snap.totalCost));
+        binding.tvItinTotal.setText(UiUtils.formatCostOrEmpty(snap.totalCost));
         binding.tvItinSplit.setText(snap.perPersonCost != null
                 ? "≈ " + Scoring.formatRupiah(snap.perPersonCost) + "/orang"
                 : "");
 
-        if (snap.budgetStatus.isWithinBudget) {
-            binding.tvItinBudgetBadge.setText("Sesuai • sisa " + Scoring.formatRupiah(snap.budgetStatus.diff));
+        if (snap.totalCost <= 0L) {
+            binding.tvItinBudgetBadge.setText("Belum diisi");
+            binding.tvItinBudgetBadge.setBackgroundResource(R.drawable.bg_pill_muted);
+            binding.tvItinBudgetBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_muted));
+        } else if (snap.budgetStatus.isWithinBudget) {
+            binding.tvItinBudgetBadge.setText("Sisa " + Scoring.formatRupiah(snap.budgetStatus.diff));
             binding.tvItinBudgetBadge.setBackgroundResource(R.drawable.bg_pill_olive);
             binding.tvItinBudgetBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_olive_text));
         } else {
@@ -218,8 +221,10 @@ public class ItineraryFragment extends Fragment {
             for (WeatherSnapshotEntity w : snap.weather) {
                 if (w.fetchedAt > maxFetched) maxFetched = w.fetchedAt;
             }
-            binding.tvItinWeatherHeader.setText("CUACA TERSIMPAN · " + DateWeatherUi.formatFetchedAt(maxFetched).toUpperCase(Locale.ROOT));
-            for (WeatherSnapshotEntity w : snap.weather) {
+            binding.tvItinWeatherHeader.setText("Cuaca tersimpan · " + DateWeatherUi.formatFetchedAt(maxFetched));
+            int startIdx = Math.max(0, snap.weather.size() - 7);
+            for (int i = startIdx; i < snap.weather.size(); i++) {
+                WeatherSnapshotEntity w = snap.weather.get(i);
                 ItemDailyWeatherBinding row = ItemDailyWeatherBinding.inflate(inflater, binding.llItinWeather, false);
                 row.tvDayDate.setText(DateWeatherUi.shortWeatherDate(w.date));
                 row.ivDayIcon.setImageResource(DateWeatherUi.weatherIconRes(w.weatherCode, true));

@@ -70,7 +70,7 @@ public class ProfileFragment extends Fragment {
         viewModel = new ViewModelProvider(
                 this,
                 new SimpleViewModelFactory<>(() -> new ProfileViewModel(
-                        c.homeRepository, c.syncRunner, c.executors
+                        c.homeRepository, c.candidateRepository, c.syncRunner, c.executors
                 ))
         ).get(ProfileViewModel.class);
 
@@ -104,6 +104,7 @@ public class ProfileFragment extends Fragment {
         });
 
         binding.btnSaveVehicle.setOnClickListener(v -> {
+            UiUtils.hideKeyboard(binding.etFuelPrice);
             String kmpl = binding.etKmpl.getText() != null ? binding.etKmpl.getText().toString() : "";
             String price = binding.etFuelPrice.getText() != null ? binding.etFuelPrice.getText().toString() : "";
             viewModel.saveVehicle(kmpl, price);
@@ -144,6 +145,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void triggerOriginSearch() {
+        UiUtils.hideKeyboard(binding.etOriginSearch);
         String q = binding.etOriginSearch.getText() != null ? binding.etOriginSearch.getText().toString() : "";
         viewModel.searchOrigin(q);
     }
@@ -158,7 +160,11 @@ public class ProfileFragment extends Fragment {
             String sub = item.subtitle();
             row.tvPlaceSub.setText(!sub.isEmpty() ? sub : (item.address != null ? item.address : ""));
             row.btnPlaceAdd.setText("Pilih");
-            row.btnPlaceAdd.setOnClickListener(v -> viewModel.saveOrigin(item));
+            row.btnPlaceAdd.setOnClickListener(v -> {
+                UiUtils.hideKeyboard(binding.etOriginSearch);
+                binding.etOriginSearch.setText("");
+                viewModel.saveOrigin(item);
+            });
             binding.llOriginResults.addView(row.getRoot());
         }
     }

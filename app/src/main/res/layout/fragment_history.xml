@@ -13,18 +13,17 @@
         android:paddingTop="18dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ARSIP KEPUTUSAN"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-            android:textColor="@color/e3_terracotta" />
+            android:text="Riwayat perjalanan"
+            android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Riwayat trip tersimpan"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
+            android:text="Keputusan yang sudah disimpan tetap bisa dibuka tanpa sinyal."
+            android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_history_empty"
@@ -50,7 +49,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Trip yang sudah dibandingkan dan ditetapkan pemenangnya akan muncul di sini — bisa dibuka offline kapan saja."
+                    android:text="Trip yang sudah dibandingkan dan ditetapkan pemenangnya akan muncul di sini."
                     android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -59,7 +58,7 @@
             android:id="@+id/ll_history_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical" />
 
     </LinearLayout>

@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="96dp">
+        android:paddingBottom="116dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -17,239 +17,127 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="18dp">
 
-            <!-- Editorial Header -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="JURNAL PERJALANAN"
-                android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-                android:textColor="@color/e3_terracotta" />
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Rencanakan perjalanan akhir pekan"
+                android:text="Rencana perjalanan"
                 android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
 
-            <!-- Live Weather at Home Origin -->
+            <!-- Unified Home Origin + Live Weather Strip -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_home_weather"
+                android:id="@+id/card_origin_weather"
                 style="@style/Widget.BandingJalan.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/e3_surface_container">
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="@color/e3_surface_container"
+                app:strokeColor="@color/e3_line">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
 
                     <ImageView
-                        android:id="@+id/iv_home_weather_icon"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:contentDescription="Cuaca saat ini"
-                        android:src="@drawable/ic_weather_sun" />
+                        android:id="@+id/iv_origin_weather_icon"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:contentDescription="Status lokasi dan cuaca"
+                        android:src="@drawable/ic_location"
+                        app:tint="@color/e3_terracotta" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/tv_home_weather_city"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tv_origin_title"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="CUACA SAAT INI"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Atur kota asal"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.CardTitle" />
 
                         <TextView
-                            android:id="@+id/tv_home_weather_desc"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tv_origin_sub"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Body" />
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Untuk hitung jarak rute &amp; cuaca live"
+                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <TextView
-                        android:id="@+id/tv_home_weather_temp"
+                        android:id="@+id/tv_origin_temp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
                         android:textAppearance="@style/TextAppearance.BandingJalan.Headline"
-                        android:textColor="@color/e3_terracotta" />
+                        android:textColor="@color/e3_terracotta"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="Ubah di Profil"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/e3_muted" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 2-Col Setup Readiness Tiles -->
+            <!-- Compact Vehicle Setup Nudge (hidden once vehicle profile is set) -->
             <LinearLayout
+                android:id="@+id/ll_vehicle_nudge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_surface_tinted"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:visibility="gone">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_home_tile"
-                    style="@style/Widget.BandingJalan.Card"
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="Kendaraan"
+                    android:src="@drawable/ic_fuel"
+                    app:tint="@color/e3_olive" />
+
+                <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1">
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="Atur konsumsi BBM di Profil untuk hitung bensin otomatis"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                    android:textSize="12sp" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="KOTA ASAL"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
-
-                        <TextView
-                            android:id="@+id/tv_home_tile_value"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Belum diatur"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.CardTitle" />
-
-                        <TextView
-                            android:id="@+id/tv_home_tile_sub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Ketuk untuk atur"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_vehicle_tile"
-                    style="@style/Widget.BandingJalan.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="KENDARAAN"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
-
-                        <TextView
-                            android:id="@+id/tv_vehicle_tile_value"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Belum diatur"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.CardTitle" />
-
-                        <TextView
-                            android:id="@+id/tv_vehicle_tile_sub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Untuk hitung bensin"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="Buka Profil"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/e3_muted" />
             </LinearLayout>
 
-            <!-- Recent Decided Trip Highlight -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_recent_decision"
-                style="@style/Widget.BandingJalan.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/e3_secondary_container"
-                app:strokeColor="@color/e3_secondary_border">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="KEPUTUSAN TERBARU"
-                            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-                            android:textColor="@color/e3_olive_text" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_stamp_olive"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:text="SIAP"
-                            android:textColor="@color/e3_olive_text"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tv_decision_winner"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Headline" />
-
-                    <TextView
-                        android:id="@+id/tv_decision_meta"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_open_decision"
-                        style="@style/Widget.BandingJalan.Button.Primary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Buka Itinerary" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Trips Section Header -->
+            <!-- Trips Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -257,8 +145,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="DAFTAR TRIP KAMU"
-                    android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                    android:text="Perjalananmu"
+                    android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                 <TextView
                     android:id="@+id/tv_trips_count"

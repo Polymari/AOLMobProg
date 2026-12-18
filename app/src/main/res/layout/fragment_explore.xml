@@ -14,18 +14,17 @@
         android:paddingTop="18dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="JELAJAHI DESTINASI"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-            android:textColor="@color/e3_terracotta" />
+            android:text="Jelajahi tujuan"
+            android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Cari kota, kafe, pantai, atau titik peta"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
+            android:text="Cari kota, kafe, pantai, atau pilih titik langsung di peta."
+            android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
 
         <!-- Search row + Map Picker -->
         <LinearLayout
@@ -68,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Pilih titik langsung di Peta"
+            android:text="Pilih titik di peta"
             app:icon="@drawable/ic_map"
             app:iconGravity="textStart"
             app:iconTint="@color/e3_terracotta" />
@@ -87,15 +86,15 @@
             android:id="@+id/ll_search_results_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:orientation="vertical"
             android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="HASIL PENCARIAN"
-                android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                android:text="Hasil pencarian"
+                android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
             <LinearLayout
                 android:id="@+id/ll_search_results"
@@ -109,9 +108,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="INSPIRASI AKHIR PEKAN"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+            android:layout_marginTop="22dp"
+            android:text="Inspirasi akhir pekan"
+            android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"

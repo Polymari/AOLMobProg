@@ -222,7 +222,7 @@ public final class CandidateRepository {
         List<PlaceSearchItem> photonResults = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         try {
-            Response<PhotonDtos.PhotonResponse> resp = photonApi.search(trimmed, 8, lat, lng).execute();
+            Response<PhotonDtos.PhotonResponse> resp = photonApi.search(trimmed, 15, lat, lng, 0.5).execute();
             if (resp.isSuccessful() && resp.body() != null && resp.body().features != null) {
                 for (PhotonDtos.PhotonFeature f : resp.body().features) {
                     PlaceSearchItem item = Mappers.toPlaceSearchItem(f);
@@ -237,7 +237,10 @@ public final class CandidateRepository {
         } catch (Exception e) {
             Log.w(TAG, "Photon search failed for '" + trimmed + "', falling back to Open-Meteo", e);
         }
-        if (!photonResults.isEmpty()) return photonResults;
+        if (!photonResults.isEmpty()) {
+            sortIndonesiaFirst(photonResults, lat, lng);
+            return photonResults.size() > 8 ? photonResults.subList(0, 8) : photonResults;
+        }
 
         List<PlaceSearchItem> fallback = new ArrayList<>();
         for (GeocodingDtos.GeocodingPlace p : searchDestinations(trimmed)) {
@@ -392,6 +395,80 @@ public final class CandidateRepository {
             Log.w(TAG, "Route geometry fetch failed for " + key, e);
         }
         return Collections.emptyList();
+    }
+
+    /** Backfills or recalculates OSRM driving distance/duration for all user candidates with coordinates. */
+    public void recalculateDistancesForUser() {
+        HomeOriginEntity home = homeOriginDao.getForUserOnce(currentUserId.getUserId());
+        if (home == null) return;
+        List<CandidateEntity> all = candidateDao.getForUserOnce(currentUserId.getUserId());
+        for (CandidateEntity cand : all) {
+            if (cand.lat == null || cand.lng == null) continue;
+            try {
+                String coords = home.lng + "," + home.lat + ";" + cand.lng + "," + cand.lat;
+                Response<OsrmDtos.OsrmResponse> resp = osrmApi.route(coords, "simplified", "geojson").execute();
+                if (resp.isSuccessful() && resp.body() != null) {
+                    double[] pair = Mappers.firstRouteDistanceDuration(resp.body());
+                    if (pair != null) {
+                        candidateDao.updateDistanceDuration(cand.id, pair[0], pair[1], System.currentTimeMillis());
+                        List<LatLngPoint> geom = Mappers.firstRouteGeometry(resp.body());
+                        if (!geom.isEmpty()) {
+                            routeGeometryCache.put(coordKey(home.lat, home.lng) + "->" + coordKey(cand.lat, cand.lng), geom);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Distance refresh failed for candidate " + cand.id, e);
+            }
+        }
+    }
+
+    /** Refreshes OSRM distance/duration for a single candidate if home origin is set and coords exist. */
+    public void refreshDistanceOnly(long candidateId) {
+        HomeOriginEntity home = homeOriginDao.getForUserOnce(currentUserId.getUserId());
+        CandidateEntity cand = candidateDao.getByIdOnce(candidateId);
+        if (home == null || cand == null || cand.lat == null || cand.lng == null) return;
+        try {
+            String coords = home.lng + "," + home.lat + ";" + cand.lng + "," + cand.lat;
+            Response<OsrmDtos.OsrmResponse> resp = osrmApi.route(coords, "simplified", "geojson").execute();
+            if (resp.isSuccessful() && resp.body() != null) {
+                double[] pair = Mappers.firstRouteDistanceDuration(resp.body());
+                if (pair != null) {
+                    candidateDao.updateDistanceDuration(cand.id, pair[0], pair[1], System.currentTimeMillis());
+                    List<LatLngPoint> geom = Mappers.firstRouteGeometry(resp.body());
+                    if (!geom.isEmpty()) {
+                        routeGeometryCache.put(coordKey(home.lat, home.lng) + "->" + coordKey(cand.lat, cand.lng), geom);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Distance backfill failed for candidate " + candidateId, e);
+        }
+    }
+
+    /** Ranks Indonesian results ahead of foreign homonyms, then nearest to bias coordinates. */
+    public static void sortIndonesiaFirst(@NonNull List<PlaceSearchItem> list, double biasLat, double biasLng) {
+        list.sort((a, b) -> {
+            boolean aId = isInIndonesia(a);
+            boolean bId = isInIndonesia(b);
+            if (aId != bId) return aId ? -1 : 1;
+            double da = approxDistSq(a.lat, a.lng, biasLat, biasLng);
+            double db = approxDistSq(b.lat, b.lng, biasLat, biasLng);
+            return Double.compare(da, db);
+        });
+    }
+
+    private static boolean isInIndonesia(@NonNull PlaceSearchItem item) {
+        if (item.country != null && item.country.toLowerCase(Locale.ROOT).contains("indonesia")) {
+            return true;
+        }
+        return item.lat >= -11.5 && item.lat <= 6.5 && item.lng >= 94.5 && item.lng <= 141.5;
+    }
+
+    private static double approxDistSq(double lat1, double lng1, double lat2, double lng2) {
+        double dLat = lat1 - lat2;
+        double dLng = lng1 - lng2;
+        return dLat * dLat + dLng * dLng;
     }
 
     @NonNull

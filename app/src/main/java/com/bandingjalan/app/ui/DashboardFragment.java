@@ -25,7 +25,6 @@ import com.bandingjalan.app.domain.Scoring;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
-import java.util.Locale;
 
 public class DashboardFragment extends Fragment {
 
@@ -34,6 +33,7 @@ public class DashboardFragment extends Fragment {
     private List<TripGroupEntity> latestGroups;
     private List<DecisionEntity> latestDecisions;
     private HomeOriginEntity latestHome;
+    private LiveWeatherBundle latestWeather;
 
     @Nullable
     @Override
@@ -57,52 +57,26 @@ public class DashboardFragment extends Fragment {
                 ))
         ).get(DashboardViewModel.class);
 
-        binding.cardHomeTile.setOnClickListener(v -> act.openTab(R.id.nav_profile));
-        binding.cardVehicleTile.setOnClickListener(v -> act.openTab(R.id.nav_profile));
+        binding.cardOriginWeather.setOnClickListener(v -> act.openTab(R.id.nav_profile));
+        binding.llVehicleNudge.setOnClickListener(v -> act.openTab(R.id.nav_profile));
         binding.fabNewTrip.setOnClickListener(v -> act.openSetup(null));
         binding.btnCreateFirstTrip.setOnClickListener(v -> act.openSetup(null));
 
         viewModel.observeHomeOrigin().observe(getViewLifecycleOwner(), origin -> {
             latestHome = origin;
+            renderOriginWeatherStrip();
             if (origin != null) {
-                binding.tvHomeTileValue.setText(origin.name);
-                binding.tvHomeTileSub.setText(origin.admin1 != null ? origin.admin1 : "Tersimpan");
                 viewModel.loadHomeWeather(origin, false);
-            } else {
-                binding.tvHomeTileValue.setText("Belum diatur");
-                binding.tvHomeTileSub.setText("Ketuk untuk atur");
-                binding.cardHomeWeather.setVisibility(View.GONE);
             }
         });
 
         viewModel.getHomeWeather().observe(getViewLifecycleOwner(), bundle -> {
-            if (bundle == null || bundle.current == null || latestHome == null) {
-                binding.cardHomeWeather.setVisibility(View.GONE);
-                return;
-            }
-            LiveWeatherBundle.LiveCurrentWeather cur = bundle.current;
-            binding.cardHomeWeather.setVisibility(View.VISIBLE);
-            binding.tvHomeWeatherCity.setText("CUACA SAAT INI • " + latestHome.name.toUpperCase(Locale.ROOT));
-            StringBuilder desc = new StringBuilder(Scoring.weatherCodeLabel(cur.weatherCode));
-            if (cur.humidityPct != null) desc.append(" · Kelembapan ").append(cur.humidityPct).append("%");
-            if (cur.windKmh != null) desc.append(" · Angin ").append(Math.round(cur.windKmh)).append(" km/j");
-            binding.tvHomeWeatherDesc.setText(desc.toString());
-            binding.tvHomeWeatherTemp.setText(Math.round(cur.tempC) + "°C");
-            binding.ivHomeWeatherIcon.setImageResource(DateWeatherUi.weatherIconRes(cur.weatherCode, cur.isDay));
-            binding.ivHomeWeatherIcon.setColorFilter(
-                    ContextCompat.getColor(requireContext(), DateWeatherUi.weatherTintRes(cur.weatherCode, cur.isDay))
-            );
+            latestWeather = bundle;
+            renderOriginWeatherStrip();
         });
 
-        viewModel.observeVehicle().observe(getViewLifecycleOwner(), vehicle -> {
-            if (vehicle != null) {
-                binding.tvVehicleTileValue.setText(String.format(Locale.US, "%.1f km/L", vehicle.consumptionKmpl));
-                binding.tvVehicleTileSub.setText(Scoring.formatRupiah(vehicle.fuelPricePerLiter) + "/L");
-            } else {
-                binding.tvVehicleTileValue.setText("Belum diatur");
-                binding.tvVehicleTileSub.setText("Untuk hitung bensin");
-            }
-        });
+        viewModel.observeVehicle().observe(getViewLifecycleOwner(), vehicle ->
+                binding.llVehicleNudge.setVisibility(vehicle == null ? View.VISIBLE : View.GONE));
 
         viewModel.observeGroups().observe(getViewLifecycleOwner(), groups -> {
             latestGroups = groups;
@@ -124,54 +98,75 @@ public class DashboardFragment extends Fragment {
         });
     }
 
+    private void renderOriginWeatherStrip() {
+        if (binding == null) return;
+        if (latestHome == null) {
+            binding.ivOriginWeatherIcon.setImageResource(R.drawable.ic_location);
+            binding.ivOriginWeatherIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.e3_terracotta));
+            binding.tvOriginTitle.setText("Atur kota asal");
+            binding.tvOriginSub.setText("Untuk hitung jarak rute & cuaca live");
+            binding.tvOriginTemp.setVisibility(View.GONE);
+            return;
+        }
+        if (latestWeather != null && latestWeather.current != null) {
+            LiveWeatherBundle.LiveCurrentWeather cur = latestWeather.current;
+            binding.ivOriginWeatherIcon.setImageResource(DateWeatherUi.weatherIconRes(cur.weatherCode, cur.isDay));
+            binding.ivOriginWeatherIcon.setColorFilter(
+                    ContextCompat.getColor(requireContext(), DateWeatherUi.weatherTintRes(cur.weatherCode, cur.isDay))
+            );
+            binding.tvOriginTitle.setText(latestHome.name + " · " + Scoring.weatherCodeLabel(cur.weatherCode));
+            StringBuilder sub = new StringBuilder();
+            if (cur.humidityPct != null) sub.append("Lembap ").append(cur.humidityPct).append("%");
+            if (cur.windKmh != null) {
+                if (sub.length() > 0) sub.append(" · ");
+                sub.append("Angin ").append(Math.round(cur.windKmh)).append(" km/j");
+            }
+            binding.tvOriginSub.setText(sub.length() > 0 ? sub.toString() : "Kota asal aktif");
+            binding.tvOriginTemp.setText(Math.round(cur.tempC) + "°");
+            binding.tvOriginTemp.setVisibility(View.VISIBLE);
+        } else {
+            binding.ivOriginWeatherIcon.setImageResource(R.drawable.ic_location);
+            binding.ivOriginWeatherIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.e3_olive));
+            binding.tvOriginTitle.setText("Berangkat dari " + latestHome.name);
+            binding.tvOriginSub.setText(latestHome.admin1 != null ? latestHome.admin1 : "Ketuk untuk ubah");
+            binding.tvOriginTemp.setVisibility(View.GONE);
+        }
+    }
+
     private void renderTrips(@NonNull List<DashboardViewModel.TripSummary> summaries) {
         MainActivity act = (MainActivity) requireActivity();
         binding.tvTripsCount.setText(summaries.size() + " trip");
         binding.cardEmptyTrips.setVisibility(summaries.isEmpty() ? View.VISIBLE : View.GONE);
-
-        // Highlight most recent decided trip
-        DashboardViewModel.TripSummary recentDecided = null;
-        for (DashboardViewModel.TripSummary s : summaries) {
-            if (s.decision != null && s.winnerName != null) {
-                recentDecided = s;
-                break;
-            }
-        }
-        if (recentDecided != null) {
-            binding.cardRecentDecision.setVisibility(View.VISIBLE);
-            binding.tvDecisionWinner.setText(recentDecided.winnerName);
-            String dateLabel = DateWeatherUi.formatIndonesianDate(recentDecided.decision.plannedDate);
-            binding.tvDecisionMeta.setText(recentDecided.group.name + " · " + dateLabel
-                    + " · " + Scoring.formatRupiah(recentDecided.winnerTotal));
-            long gid = recentDecided.group.id;
-            binding.btnOpenDecision.setOnClickListener(v -> act.openItinerary(gid));
-        } else {
-            binding.cardRecentDecision.setVisibility(View.GONE);
-        }
 
         binding.llTripsList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (DashboardViewModel.TripSummary s : summaries) {
             ItemTripCardBinding item = ItemTripCardBinding.inflate(inflater, binding.llTripsList, false);
             item.tvTripName.setText(s.group.name);
-            String meta = s.group.peopleCount + " orang · Budget " + Scoring.formatRupiah(s.group.totalBudget)
-                    + " · " + s.candidateCount + " destinasi";
-            item.tvTripMeta.setText(meta);
-
-            if (!s.group.activityTags.trim().isEmpty()) {
-                item.tvTripTags.setVisibility(View.VISIBLE);
-                item.tvTripTags.setText("Minat: " + s.group.activityTags.replace(",", " · "));
-            } else {
-                item.tvTripTags.setVisibility(View.GONE);
-            }
 
             if (s.decision != null && s.winnerName != null) {
-                item.tvTripStatusPill.setText("Dipilih: " + s.winnerName);
-                item.tvTripStatusPill.setBackgroundResource(R.drawable.bg_pill_olive);
-                item.tvTripStatusPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_olive_text));
-                item.btnTripPrimary.setText("Itinerary");
+                item.flTripBanner.setVisibility(View.VISIBLE);
+                item.tvBannerDest.setText(s.winnerName);
+                StringBuilder dateLine = new StringBuilder(DateWeatherUi.formatIndonesianDate(s.decision.plannedDate));
+                if (s.winnerDistanceM != null) {
+                    dateLine.append(" · ").append(Scoring.formatDistance(s.winnerDistanceM));
+                    if (s.winnerDurationS != null) {
+                        dateLine.append(" (").append(Scoring.formatDuration(s.winnerDurationS)).append(")");
+                    }
+                }
+                item.tvBannerDate.setText(dateLine.toString());
+                ImageHelper.loadRemoteImage(item.ivTripBanner, s.winnerPhotoUrl);
+
+                item.tvTripStatusPill.setVisibility(View.GONE);
+                String costLabel = UiUtils.formatCostOrEmpty(s.winnerTotal);
+                item.tvTripMeta.setText(s.group.peopleCount + " orang · Budget "
+                        + Scoring.formatRupiah(s.group.totalBudget) + " · " + costLabel);
+                item.btnTripPrimary.setText("Buka Itinerary");
+                item.btnTripPrimary.setEnabled(true);
                 item.btnTripPrimary.setOnClickListener(v -> act.openItinerary(s.group.id));
             } else {
+                item.flTripBanner.setVisibility(View.GONE);
+                item.tvTripStatusPill.setVisibility(View.VISIBLE);
                 item.tvTripStatusPill.setText(s.candidateCount >= 2 ? "Siap bandingkan" : "Draft");
                 item.tvTripStatusPill.setBackgroundResource(
                         s.candidateCount >= 2 ? R.drawable.bg_pill_terracotta : R.drawable.bg_pill_muted
@@ -180,9 +175,18 @@ public class DashboardFragment extends Fragment {
                         requireContext(),
                         s.candidateCount >= 2 ? R.color.e3_terracotta_text : R.color.e3_muted
                 ));
+                item.tvTripMeta.setText(s.group.peopleCount + " orang · Budget "
+                        + Scoring.formatRupiah(s.group.totalBudget) + " · " + s.candidateCount + " destinasi");
                 item.btnTripPrimary.setText("Bandingkan");
                 item.btnTripPrimary.setEnabled(s.candidateCount >= 2);
                 item.btnTripPrimary.setOnClickListener(v -> act.openCompare(s.group.id));
+            }
+
+            if (!s.group.activityTags.trim().isEmpty()) {
+                item.tvTripTags.setVisibility(View.VISIBLE);
+                item.tvTripTags.setText(s.group.activityTags.replace(",", " · "));
+            } else {
+                item.tvTripTags.setVisibility(View.GONE);
             }
 
             item.btnTripSetup.setOnClickListener(v -> act.openSetup(s.group.id));

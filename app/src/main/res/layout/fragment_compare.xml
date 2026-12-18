@@ -71,21 +71,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_view_list"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.BandingJalan.Button.Toggle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Daftar Skor"
-                android:textAllCaps="false" />
+                android:text="Daftar" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_view_map"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.BandingJalan.Button.Toggle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Peta Perbandingan"
-                android:textAllCaps="false" />
+                android:text="Peta" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
     </LinearLayout>
 
@@ -138,13 +136,33 @@
                 app:tint="@color/e3_ink" />
         </FrameLayout>
 
+        <!-- Candidate Quick Selector Chips -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="10dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cg_map_candidates"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
+        </HorizontalScrollView>
+
         <!-- Selected Candidate Preview Bar -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_map_preview"
             style="@style/Widget.BandingJalan.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="14dp"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="14dp"
             android:visibility="gone">
 
             <LinearLayout
@@ -188,7 +206,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1.2"
-                        android:text="Pilih destinasi ini" />
+                        android:text="Pilih tujuan" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

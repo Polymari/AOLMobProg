@@ -245,12 +245,14 @@ public final class MapHelper {
             SymbolLayer symbolLayer = new SymbolLayer(LAYER_PINS_LABEL, SOURCE_PINS).withProperties(
                     PropertyFactory.textField(Expression.get("label")),
                     PropertyFactory.textFont(new String[]{"Noto Sans Bold"}),
-                    PropertyFactory.textSize(12f),
-                    PropertyFactory.textOffset(new Float[]{0f, -1.6f}),
+                    PropertyFactory.textSize(13f),
+                    PropertyFactory.textOffset(new Float[]{0f, -1.5f}),
                     PropertyFactory.textColor("#231F1A"),
                     PropertyFactory.textHaloColor("#FFFDF9"),
-                    PropertyFactory.textHaloWidth(1.8f),
-                    PropertyFactory.textAnchor(Property.TEXT_ANCHOR_BOTTOM)
+                    PropertyFactory.textHaloWidth(2.4f),
+                    PropertyFactory.textAnchor(Property.TEXT_ANCHOR_BOTTOM),
+                    PropertyFactory.textAllowOverlap(true),
+                    PropertyFactory.textIgnorePlacement(true)
             );
             style.addLayer(symbolLayer);
         }

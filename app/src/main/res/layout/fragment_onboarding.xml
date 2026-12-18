@@ -16,9 +16,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="BANDINGJALAN"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-            android:textColor="@color/e3_terracotta" />
+            android:fontFamily="@font/fraunces"
+            android:text="@string/app_name"
+            android:textColor="@color/e3_terracotta"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_skip"
@@ -50,23 +52,10 @@
                 android:padding="24dp">
 
                 <TextView
-                    android:id="@+id/tv_step_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pill_terracotta"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="4dp"
-                    android:text="01 / 03"
-                    android:textColor="@color/e3_terracotta_text"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
                     android:id="@+id/tv_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Bandingkan 2–5 destinasi sekaligus"
+                    android:text="Bandingkan beberapa tujuan sekaligus"
                     android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
 
                 <TextView
@@ -75,9 +64,37 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:lineSpacingExtra="4dp"
-                    android:text="Cari kota, pantai, kafe, atau pilih titik langsung di peta. Jarak berkendara, estimasi waktu, dan cuaca live terisi otomatis."
+                    android:text="Cari kota, pantai, kafe, atau pilih titik di peta. Jarak berkendara dan cuaca live langsung terisi."
                     android:textAppearance="@style/TextAppearance.BandingJalan.Body"
                     android:textColor="@color/e3_muted" />
+
+                <LinearLayout
+                    android:id="@+id/ll_dots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/dot_0"
+                        android:layout_width="24dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_pill_terracotta" />
+
+                    <View
+                        android:id="@+id/dot_1"
+                        android:layout_width="8dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_pill_muted" />
+
+                    <View
+                        android:id="@+id/dot_2"
+                        android:layout_width="8dp"
+                        android:layout_height="6dp"
+                        android:background="@drawable/bg_pill_muted" />
+                </LinearLayout>
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

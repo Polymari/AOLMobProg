@@ -13,16 +13,8 @@
         android:padding="24dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="CATATAN PERJALANAN"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-            android:textColor="@color/e3_terracotta" />
-
-        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
             android:text="Masuk ke BandingJalan"
             android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
 
@@ -30,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Simpan rencana trip di perangkat &amp; sinkron otomatis saat online."
+            android:text="Rencana trip tersimpan di perangkat dan sinkron otomatis saat online."
             android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
 
         <com.google.android.material.card.MaterialCardView

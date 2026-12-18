@@ -13,16 +13,8 @@
         android:padding="24dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="AKUN BARU"
-            android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow"
-            android:textColor="@color/e3_terracotta" />
-
-        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
             android:text="Buat akun BandingJalan"
             android:textAppearance="@style/TextAppearance.BandingJalan.Display" />
 
@@ -30,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Cukup email &amp; kata sandi minimal 6 karakter."
+            android:text="Cukup email dan kata sandi minimal 6 karakter."
             android:textAppearance="@style/TextAppearance.BandingJalan.Muted" />
 
         <com.google.android.material.card.MaterialCardView

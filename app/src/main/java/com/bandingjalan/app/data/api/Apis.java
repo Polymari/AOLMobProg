@@ -89,7 +89,8 @@ public final class Apis {
                 @Query("q") String query,
                 @Query("limit") int limit,
                 @Query("lat") @Nullable Double lat,
-                @Query("lon") @Nullable Double lon
+                @Query("lon") @Nullable Double lon,
+                @Query("location_bias_scale") @Nullable Double biasScale
         );
 
         @GET("reverse")

@@ -46,7 +46,6 @@ import org.maplibre.android.maps.MapView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class CandidateDetailFragment extends Fragment {
@@ -232,7 +231,7 @@ public class CandidateDetailFragment extends Fragment {
         }
 
         // 5-Step Crowd Meter
-        binding.tvCrowdLabel.setText("PERKIRAAN KERAMAIAN: " + Scoring.crowdLabel(cand.expectedCrowd).toUpperCase(Locale.ROOT));
+        binding.tvCrowdLabel.setText("Perkiraan keramaian: " + Scoring.crowdLabel(cand.expectedCrowd));
         binding.llCrowdButtons.removeAllViews();
         int margin = Math.round(4 * getResources().getDisplayMetrics().density);
         for (int level = 1; level <= 5; level++) {
@@ -395,7 +394,7 @@ public class CandidateDetailFragment extends Fragment {
         long pSum = 0L;
         for (PlaceEntity p : latestPlaces) pSum += p.estCost;
         long total = Scoring.candidateTotal(bSum, pSum);
-        binding.tvBudgetTotal.setText(Scoring.formatRupiah(total));
+        binding.tvBudgetTotal.setText(UiUtils.formatCostOrEmpty(total));
 
         if (latestGroup != null) {
             Long pp = Scoring.perPersonCost(total, latestGroup.peopleCount);
@@ -407,6 +406,7 @@ public class CandidateDetailFragment extends Fragment {
     }
 
     private void renderBudgetList() {
+        binding.tvBudgetEmpty.setVisibility(latestBudgets.isEmpty() ? View.VISIBLE : View.GONE);
         binding.llBudgetList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (BudgetItemEntity item : latestBudgets) {
@@ -421,6 +421,7 @@ public class CandidateDetailFragment extends Fragment {
     }
 
     private void renderPlacesList() {
+        binding.tvPlacesEmpty.setVisibility(latestPlaces.isEmpty() ? View.VISIBLE : View.GONE);
         binding.llPlacesList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (PlaceEntity p : latestPlaces) {
@@ -440,6 +441,7 @@ public class CandidateDetailFragment extends Fragment {
     }
 
     private void triggerPlaceSearch() {
+        UiUtils.hideKeyboard(binding.etPlaceSearch);
         String q = binding.etPlaceSearch.getText() != null ? binding.etPlaceSearch.getText().toString() : "";
         Double lat = latestCandidate != null ? latestCandidate.lat : null;
         Double lng = latestCandidate != null ? latestCandidate.lng : null;

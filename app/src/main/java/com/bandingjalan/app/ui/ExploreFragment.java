@@ -100,6 +100,7 @@ public class ExploreFragment extends Fragment {
     }
 
     private void triggerSearch() {
+        UiUtils.hideKeyboard(binding.etExploreSearch);
         String q = binding.etExploreSearch.getText() != null ? binding.etExploreSearch.getText().toString() : "";
         viewModel.search(q);
     }

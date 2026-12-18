@@ -13,6 +13,7 @@ import com.bandingjalan.app.data.api.dto.WikiDtos;
 import com.bandingjalan.app.data.db.CandidateEntity;
 import com.bandingjalan.app.data.db.PlaceEntity;
 import com.bandingjalan.app.data.db.WeatherSnapshotEntity;
+import com.bandingjalan.app.data.repository.CandidateRepository;
 import com.bandingjalan.app.data.repository.LatLngPoint;
 import com.bandingjalan.app.data.repository.LiveWeatherBundle;
 import com.bandingjalan.app.data.repository.Mappers;
@@ -174,5 +175,17 @@ public class MapperAndPresetTest {
         assertNotNull(entity);
         assertEquals("Farmhouse Lembang", entity.name);
         assertEquals(35_000L, entity.estCost);
+    }
+
+    @Test
+    public void indonesiaFirstSearchSortingRanksDomesticAboveForeign() {
+        PlaceSearchItem portugal = new PlaceSearchItem("Braga", "Braga", "Portugal", 41.55, -8.42, null, null, "Kota", Collections.emptySet(), null);
+        PlaceSearchItem brazil = new PlaceSearchItem("Braga", "Rio Grande do Sul", "Brasil", -27.61, -53.73, null, null, "Kota", Collections.emptySet(), null);
+        PlaceSearchItem bandung = new PlaceSearchItem("Braga", "Bandung, Jawa Barat", "Indonesia", -6.917, 107.609, null, null, "Kawasan", Collections.emptySet(), null);
+
+        java.util.List<PlaceSearchItem> list = new java.util.ArrayList<>(Arrays.asList(portugal, brazil, bandung));
+        CandidateRepository.sortIndonesiaFirst(list, -6.2088, 106.8456);
+        assertEquals("Indonesia", list.get(0).country);
+        assertEquals("Bandung, Jawa Barat", list.get(0).admin1);
     }
 }

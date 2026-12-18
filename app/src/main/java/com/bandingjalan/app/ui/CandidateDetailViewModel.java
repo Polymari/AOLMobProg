@@ -106,9 +106,12 @@ public final class CandidateDetailViewModel extends ViewModel {
                 List<NearbyLandmark> list = candidateRepository.fetchNearbyLandmarks(lat, lng);
                 nearbyLandmarks.postValue(list);
             });
-            // 4. OSRM route geometry if home is set
+            // 4. OSRM route geometry + backfill distance if missing
             if (home != null) {
                 executors.networkIo().execute(() -> {
+                    if (candidate.distanceM == null || candidate.durationS == null) {
+                        candidateRepository.refreshDistanceOnly(candidateId);
+                    }
                     List<LatLngPoint> geom = candidateRepository.fetchRouteGeometry(home.lat, home.lng, lat, lng);
                     routePoints.postValue(geom);
                 });

@@ -79,12 +79,10 @@
         <item name="android:textColor">@color/e3_ink</item>
     </style>
 
-    <style name="TextAppearance.BandingJalan.Eyebrow" parent="TextAppearance.Material3.LabelSmall">
+    <style name="TextAppearance.BandingJalan.SectionTitle" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textAllCaps">true</item>
-        <item name="android:letterSpacing">0.08</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:textColor">@color/e3_muted</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/e3_ink</item>
     </style>
 
     <style name="TextAppearance.BandingJalan.Body" parent="TextAppearance.Material3.BodyMedium">
@@ -109,12 +107,21 @@
     </style>
 
     <style name="Widget.BandingJalan.Button.Primary" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/e3_terracotta</item>
-        <item name="android:textColor">@color/e3_white_ink</item>
+        <item name="backgroundTint">@color/btn_primary_bg</item>
+        <item name="android:textColor">@color/btn_primary_text</item>
         <item name="cornerRadius">14dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Widget.BandingJalan.Button.Toggle" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/toggle_btn_bg</item>
+        <item name="android:textColor">@color/toggle_btn_text</item>
+        <item name="strokeColor">@color/e3_line_strong</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minHeight">42dp</item>
     </style>
 
     <style name="Widget.BandingJalan.Button.Secondary" parent="Widget.Material3.Button.TonalButton">

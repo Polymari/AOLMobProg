@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel;
 import com.bandingjalan.app.AppExecutors;
 import com.bandingjalan.app.data.db.HomeOriginEntity;
 import com.bandingjalan.app.data.db.VehicleProfileEntity;
+import com.bandingjalan.app.data.repository.CandidateRepository;
 import com.bandingjalan.app.data.repository.HomeRepository;
 import com.bandingjalan.app.data.repository.PlaceSearchItem;
 import com.bandingjalan.app.data.sync.RoomSyncRunner;
@@ -20,6 +21,7 @@ import java.util.List;
 /** Profile tab ViewModel: home origin (search/GPS/map), vehicle profile, and manual cloud sync. */
 public final class ProfileViewModel extends ViewModel {
     private final HomeRepository homeRepository;
+    private final CandidateRepository candidateRepository;
     @Nullable private final RoomSyncRunner syncRunner;
     private final AppExecutors executors;
 
@@ -30,10 +32,12 @@ public final class ProfileViewModel extends ViewModel {
 
     public ProfileViewModel(
             @NonNull HomeRepository homeRepository,
+            @NonNull CandidateRepository candidateRepository,
             @Nullable RoomSyncRunner syncRunner,
             @NonNull AppExecutors executors
     ) {
         this.homeRepository = homeRepository;
+        this.candidateRepository = candidateRepository;
         this.syncRunner = syncRunner;
         this.executors = executors;
     }
@@ -78,6 +82,7 @@ public final class ProfileViewModel extends ViewModel {
                 homeRepository.saveOrigin(item);
                 originResults.postValue(Collections.emptyList());
                 message.postValue("Kota asal disimpan: " + item.name);
+                executors.networkIo().execute(candidateRepository::recalculateDistancesForUser);
             } catch (Exception e) {
                 message.postValue(UiErrorMapper.toUserMessage(e));
             } finally {
@@ -94,6 +99,7 @@ public final class ProfileViewModel extends ViewModel {
                 homeRepository.saveOrigin(item);
                 originResults.postValue(Collections.emptyList());
                 message.postValue("Kota asal diperbarui: " + item.name);
+                executors.networkIo().execute(candidateRepository::recalculateDistancesForUser);
             } catch (Exception e) {
                 message.postValue(UiErrorMapper.toUserMessage(e));
             } finally {

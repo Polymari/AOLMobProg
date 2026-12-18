@@ -119,7 +119,7 @@ public final class CompareViewModel extends ViewModel {
                 Integer fit = Scoring.activityFitPct(groupTags, Scoring.parseTags(c.activityTags), placeCats);
 
                 List<WeatherSnapshotEntity> weather = candidateRepository.weatherOnce(c.id);
-                String weatherStr = ShareText.weatherSummary(weather);
+                String weatherStr = UiUtils.formatWeatherRangeId(weather);
 
                 rows.add(new CandidateScoreRow(
                         c, total, perPerson, status, fit, places.size(), weatherStr, c.id == winnerId
@@ -127,6 +127,16 @@ public final class CompareViewModel extends ViewModel {
             }
             scoreRows.postValue(rows);
         });
+    }
+
+    public void backfillMissingDistances(@Nullable HomeOriginEntity home, @Nullable List<CandidateEntity> candidates) {
+        if (home == null || candidates == null) return;
+        for (CandidateEntity c : candidates) {
+            if (c.lat != null && c.lng != null && (c.distanceM == null || c.durationS == null)) {
+                final long cid = c.id;
+                executors.networkIo().execute(() -> candidateRepository.refreshDistanceOnly(cid));
+            }
+        }
     }
 
     public void loadRouteFor(@Nullable HomeOriginEntity home, @Nullable CandidateEntity candidate) {

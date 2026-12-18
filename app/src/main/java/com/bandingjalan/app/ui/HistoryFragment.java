@@ -7,13 +7,11 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bandingjalan.app.AppContainer;
 import com.bandingjalan.app.MainActivity;
-import com.bandingjalan.app.R;
 import com.bandingjalan.app.data.db.DecisionEntity;
 import com.bandingjalan.app.data.db.TripGroupEntity;
 import com.bandingjalan.app.databinding.FragmentHistoryBinding;
@@ -79,13 +77,21 @@ public class HistoryFragment extends Fragment {
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (DashboardViewModel.TripSummary s : decided) {
             ItemTripCardBinding item = ItemTripCardBinding.inflate(inflater, binding.llHistoryList, false);
-            item.tvTripName.setText(s.winnerName);
-            item.tvTripStatusPill.setText("TERPILIH");
-            item.tvTripStatusPill.setBackgroundResource(R.drawable.bg_stamp_olive);
-            item.tvTripStatusPill.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_olive_text));
+            item.flTripBanner.setVisibility(View.VISIBLE);
+            item.tvBannerDest.setText(s.winnerName);
+            StringBuilder dateLine = new StringBuilder(DateWeatherUi.formatIndonesianDate(s.decision.plannedDate));
+            if (s.winnerDistanceM != null) {
+                dateLine.append(" · ").append(Scoring.formatDistance(s.winnerDistanceM));
+                if (s.winnerDurationS != null) {
+                    dateLine.append(" (").append(Scoring.formatDuration(s.winnerDurationS)).append(")");
+                }
+            }
+            item.tvBannerDate.setText(dateLine.toString());
+            ImageHelper.loadRemoteImage(item.ivTripBanner, s.winnerPhotoUrl);
 
-            String dateStr = DateWeatherUi.formatIndonesianDate(s.decision.plannedDate);
-            item.tvTripMeta.setText(s.group.name + " · " + dateStr + " · Total " + Scoring.formatRupiah(s.winnerTotal));
+            item.tvTripName.setText(s.group.name);
+            item.tvTripStatusPill.setVisibility(View.GONE);
+            item.tvTripMeta.setText(s.group.peopleCount + " orang · " + UiUtils.formatCostOrEmpty(s.winnerTotal));
             item.btnTripSetup.setText("Bandingkan");
             item.btnTripSetup.setOnClickListener(v -> act.openCompare(s.group.id));
             item.btnTripPrimary.setText("Buka Itinerary");

@@ -167,8 +167,9 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="TOTAL PERKIRAAN"
-                                    android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                                    android:text="Total perkiraan"
+                                    android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
+                                    android:textSize="12sp" />
 
                                 <TextView
                                     android:id="@+id/tv_itin_total"
@@ -277,8 +278,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="RUTE SINGGAH &amp; TEMPAT"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Rute singgah &amp; tempat"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                     <LinearLayout
                         android:id="@+id/ll_itin_places"
@@ -305,8 +306,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="RINCIAN BIAYA"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Rincian biaya"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                     <LinearLayout
                         android:id="@+id/ll_itin_budgets"
@@ -334,8 +335,8 @@
                         android:id="@+id/tv_itin_weather_header"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CUACA TERSIMPAN (OFFLINE)"
-                        android:textAppearance="@style/TextAppearance.BandingJalan.Eyebrow" />
+                        android:text="Cuaca tersimpan"
+                        android:textAppearance="@style/TextAppearance.BandingJalan.SectionTitle" />
 
                     <LinearLayout
                         android:id="@+id/ll_itin_weather"
