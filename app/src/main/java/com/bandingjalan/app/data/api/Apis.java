@@ -5,12 +5,10 @@ import androidx.annotation.Nullable;
 
 import com.bandingjalan.app.data.api.dto.ForecastDtos;
 import com.bandingjalan.app.data.api.dto.GeocodingDtos;
-import com.bandingjalan.app.data.api.dto.NominatimResult;
 import com.bandingjalan.app.data.api.dto.OsrmDtos;
 import com.bandingjalan.app.data.api.dto.PhotonDtos;
 import com.bandingjalan.app.data.api.dto.WikiDtos;
 
-import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Interceptor;
@@ -70,18 +68,6 @@ public final class Apis {
         );
     }
 
-    /** Nominatim — named-place fallback lookup. */
-    public interface NominatimApi {
-        @GET("search")
-        Call<List<NominatimResult>> search(
-                @Query("q") String query,
-                @Query("format") String format,
-                @Query("limit") int limit,
-                @Query("addressdetails") int addressDetails,
-                @Query("accept-language") String language
-        );
-    }
-
     /** Photon (Komoot OSM geocoder) — universal place, POI, landmark, and city search + reverse. */
     public interface PhotonApi {
         @GET("api")
@@ -128,11 +114,9 @@ public final class Apis {
     );
 
     private static volatile OkHttpClient httpClient;
-    private static volatile OkHttpClient slowerHttpClient;
     private static volatile OpenMeteoApi openMeteo;
     private static volatile OpenMeteoForecastApi openMeteoForecast;
     private static volatile OsrmApi osrm;
-    private static volatile NominatimApi nominatim;
     private static volatile PhotonApi photon;
     private static volatile WikipediaApi wikipediaId;
 
@@ -149,21 +133,6 @@ public final class Apis {
             }
         }
         return httpClient;
-    }
-
-    private static OkHttpClient getSlowerHttpClient() {
-        if (slowerHttpClient == null) {
-            synchronized (Apis.class) {
-                if (slowerHttpClient == null) {
-                    slowerHttpClient = new OkHttpClient.Builder()
-                            .addInterceptor(USER_AGENT_INTERCEPTOR)
-                            .connectTimeout(10, TimeUnit.SECONDS)
-                            .readTimeout(12, TimeUnit.SECONDS)
-                            .build();
-                }
-            }
-        }
-        return slowerHttpClient;
     }
 
     private static Retrofit retrofit(@NonNull String baseUrl, @NonNull OkHttpClient client) {
@@ -211,19 +180,6 @@ public final class Apis {
             }
         }
         return osrm;
-    }
-
-    @NonNull
-    public static NominatimApi nominatim() {
-        if (nominatim == null) {
-            synchronized (Apis.class) {
-                if (nominatim == null) {
-                    nominatim = retrofit("https://nominatim.openstreetmap.org/", getSlowerHttpClient())
-                            .create(NominatimApi.class);
-                }
-            }
-        }
-        return nominatim;
     }
 
     @NonNull

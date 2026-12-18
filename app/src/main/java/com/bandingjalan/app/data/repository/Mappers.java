@@ -5,14 +5,11 @@ import androidx.annotation.Nullable;
 
 import com.bandingjalan.app.data.api.dto.ForecastDtos;
 import com.bandingjalan.app.data.api.dto.GeocodingDtos;
-import com.bandingjalan.app.data.api.dto.NominatimResult;
 import com.bandingjalan.app.data.api.dto.OsrmDtos;
 import com.bandingjalan.app.data.api.dto.PhotonDtos;
 import com.bandingjalan.app.data.api.dto.WikiDtos;
 import com.bandingjalan.app.data.db.CandidateEntity;
 import com.bandingjalan.app.data.db.DbConstants;
-import com.bandingjalan.app.data.db.HomeOriginEntity;
-import com.bandingjalan.app.data.db.PlaceEntity;
 import com.bandingjalan.app.data.db.WeatherSnapshotEntity;
 import com.bandingjalan.app.domain.Scoring;
 
@@ -128,12 +125,6 @@ public final class Mappers {
                 Scoring.tagsToCsv(item.suggestedTags),
                 createdAt
         );
-    }
-
-    @Nullable
-    public static HomeOriginEntity toHomeOrigin(@NonNull GeocodingDtos.GeocodingPlace place) {
-        if (isBlank(place.name) || place.latitude == null || place.longitude == null) return null;
-        return new HomeOriginEntity(place.name, regionLabel(place), place.latitude, place.longitude, "", 0L, 1);
     }
 
     @NonNull
@@ -264,48 +255,6 @@ public final class Mappers {
         }
         out.sort((a, b) -> Boolean.compare(b.thumbnailUrl != null, a.thumbnailUrl != null));
         return out;
-    }
-
-    @Nullable
-    public static String shortName(@NonNull NominatimResult result) {
-        if (result.displayName == null) return null;
-        String[] parts = result.displayName.split(",");
-        if (parts.length == 0) return null;
-        String first = parts[0].trim();
-        return first.isEmpty() ? null : first;
-    }
-
-    @Nullable
-    public static LatLngPoint coords(@NonNull NominatimResult result) {
-        if (result.lat == null || result.lon == null) return null;
-        try {
-            return new LatLngPoint(Double.parseDouble(result.lat), Double.parseDouble(result.lon));
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
-    @Nullable
-    public static PlaceEntity toPlaceEntity(
-            @NonNull NominatimResult result,
-            long candidateId,
-            @NonNull String category,
-            long estCost
-    ) {
-        String name = shortName(result);
-        LatLngPoint pt = coords(result);
-        if (name == null || pt == null) return null;
-        return new PlaceEntity(
-                candidateId,
-                name,
-                category.trim(),
-                result.displayName != null ? result.displayName.trim() : null,
-                pt.lat,
-                pt.lng,
-                estCost,
-                DbConstants.PLACE_SOURCE_NOMINATIM,
-                System.currentTimeMillis()
-        );
     }
 
     @Nullable

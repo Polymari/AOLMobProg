@@ -10,7 +10,6 @@ import com.bandingjalan.app.data.PresetDestination;
 import com.bandingjalan.app.data.api.Apis;
 import com.bandingjalan.app.data.api.dto.ForecastDtos;
 import com.bandingjalan.app.data.api.dto.GeocodingDtos;
-import com.bandingjalan.app.data.api.dto.NominatimResult;
 import com.bandingjalan.app.data.api.dto.OsrmDtos;
 import com.bandingjalan.app.data.api.dto.PhotonDtos;
 import com.bandingjalan.app.data.api.dto.WikiDtos;
@@ -57,7 +56,6 @@ public final class CandidateRepository {
     private final Apis.OpenMeteoApi geocodingApi;
     private final Apis.OpenMeteoForecastApi forecastApi;
     private final Apis.OsrmApi osrmApi;
-    private final Apis.NominatimApi nominatimApi;
     private final Apis.PhotonApi photonApi;
     private final Apis.WikipediaApi wikipediaApi;
     private final HomeRepository.UserIdSupplier currentUserId;
@@ -78,7 +76,6 @@ public final class CandidateRepository {
             @NonNull Apis.OpenMeteoApi geocodingApi,
             @NonNull Apis.OpenMeteoForecastApi forecastApi,
             @NonNull Apis.OsrmApi osrmApi,
-            @NonNull Apis.NominatimApi nominatimApi,
             @NonNull Apis.PhotonApi photonApi,
             @NonNull Apis.WikipediaApi wikipediaApi,
             @NonNull HomeRepository.UserIdSupplier currentUserId
@@ -93,7 +90,6 @@ public final class CandidateRepository {
         this.geocodingApi = geocodingApi;
         this.forecastApi = forecastApi;
         this.osrmApi = osrmApi;
-        this.nominatimApi = nominatimApi;
         this.photonApi = photonApi;
         this.wikipediaApi = wikipediaApi;
         this.currentUserId = currentUserId;
@@ -113,7 +109,6 @@ public final class CandidateRepository {
     @NonNull public LiveData<DecisionEntity> observeDecision(long groupId) { return decisionDao.observeForGroup(groupId); }
     @NonNull public LiveData<List<DecisionEntity>> observeAllDecisions() { return decisionDao.observeAll(); }
     @NonNull public LiveData<HomeOriginEntity> observeHomeOrigin() { return homeOriginDao.observeForUser(currentUserId.getUserId()); }
-    @NonNull public LiveData<VehicleProfileEntity> observeVehicleProfile() { return vehicleProfileDao.observeForUser(currentUserId.getUserId()); }
 
     @Nullable public CandidateEntity candidateOnce(long candidateId) { return candidateDao.getByIdOnce(candidateId); }
     @NonNull public List<CandidateEntity> candidatesOnce(long groupId) { return candidateDao.getForGroupOnce(groupId); }
@@ -124,16 +119,6 @@ public final class CandidateRepository {
     public long placeSumOnce(long candidateId) { return placeDao.costSumOnce(candidateId); }
 
     // ---------- creation ----------
-
-    public long addFromGeocoding(long groupId, @NonNull GeocodingDtos.GeocodingPlace place) {
-        CandidateEntity shell = Mappers.toCandidateShell(place, groupId, System.currentTimeMillis());
-        if (shell == null) {
-            throw new IllegalArgumentException("Hasil pencarian tidak lengkap (koordinat kosong).");
-        }
-        long id = candidateDao.insert(shell);
-        enrich(id);
-        return id;
-    }
 
     public long addFromPlaceSearch(long groupId, @NonNull PlaceSearchItem item) {
         CandidateEntity shell = Mappers.toCandidateShell(item, groupId, System.currentTimeMillis());
@@ -325,28 +310,6 @@ public final class CandidateRepository {
         }
 
         return new EnrichResult(true, distanceOk, weatherOk, home != null);
-    }
-
-    public boolean refreshWeather(long candidateId) {
-        CandidateEntity candidate = candidateDao.getByIdOnce(candidateId);
-        if (candidate == null || candidate.lat == null || candidate.lng == null) return false;
-        try {
-            long fetchedAt = System.currentTimeMillis();
-            Response<ForecastDtos.ForecastResponse> resp = forecastApi.forecast(
-                    candidate.lat, candidate.lng, Apis.CURRENT_FIELDS, Apis.HOURLY_FIELDS, Apis.DAILY_FIELDS, "auto", 7
-            ).execute();
-            if (resp.isSuccessful() && resp.body() != null) {
-                liveWeatherCache.put(coordKey(candidate.lat, candidate.lng), Mappers.toLiveWeatherBundle(resp.body(), fetchedAt));
-                List<WeatherSnapshotEntity> snapshots = Mappers.toSnapshots(resp.body(), candidateId, fetchedAt);
-                if (!snapshots.isEmpty()) {
-                    weatherSnapshotDao.upsertAll(snapshots);
-                    return true;
-                }
-            }
-        } catch (Exception e) {
-            Log.w(TAG, "Weather refresh failed for candidate " + candidateId, e);
-        }
-        return false;
     }
 
     @Nullable
@@ -666,30 +629,6 @@ public final class CandidateRepository {
 
     public void deletePlace(long placeId) {
         placeDao.deleteWithTombstone(placeId, System.currentTimeMillis());
-    }
-
-    @NonNull
-    public List<NominatimResult> searchNamedPlaces(@NonNull String query) throws IOException {
-        String trimmed = query.trim();
-        if (trimmed.isEmpty()) return Collections.emptyList();
-        Response<List<NominatimResult>> resp = nominatimApi.search(trimmed, "jsonv2", 5, 1, "id").execute();
-        if (!resp.isSuccessful()) throw new HttpException(resp);
-        List<NominatimResult> body = resp.body();
-        if (body == null) return Collections.emptyList();
-        List<NominatimResult> out = new ArrayList<>();
-        for (NominatimResult r : body) {
-            if (r != null && Mappers.shortName(r) != null && Mappers.coords(r) != null) {
-                out.add(r);
-            }
-        }
-        return out;
-    }
-
-    public long addPlaceFromNominatim(long candidateId, @NonNull NominatimResult result, @NonNull String category, long estCost) {
-        if (estCost < 0L) throw new IllegalArgumentException("Estimasi biaya tidak boleh negatif.");
-        PlaceEntity entity = Mappers.toPlaceEntity(result, candidateId, category, estCost);
-        if (entity == null) throw new IllegalArgumentException("Hasil pencarian tempat tidak lengkap.");
-        return placeDao.insert(entity);
     }
 
     // ---------- manual candidate upgrade ----------

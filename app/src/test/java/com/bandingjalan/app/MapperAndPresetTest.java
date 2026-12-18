@@ -6,12 +6,10 @@ import com.bandingjalan.app.data.PresetDestination;
 import com.bandingjalan.app.data.Presets;
 import com.bandingjalan.app.data.api.dto.ForecastDtos;
 import com.bandingjalan.app.data.api.dto.GeocodingDtos;
-import com.bandingjalan.app.data.api.dto.NominatimResult;
 import com.bandingjalan.app.data.api.dto.OsrmDtos;
 import com.bandingjalan.app.data.api.dto.PhotonDtos;
 import com.bandingjalan.app.data.api.dto.WikiDtos;
 import com.bandingjalan.app.data.db.CandidateEntity;
-import com.bandingjalan.app.data.db.PlaceEntity;
 import com.bandingjalan.app.data.db.WeatherSnapshotEntity;
 import com.bandingjalan.app.data.repository.CandidateRepository;
 import com.bandingjalan.app.data.repository.LatLngPoint;
@@ -166,15 +164,6 @@ public class MapperAndPresetTest {
         List<NearbyLandmark> list = Mappers.toNearbyLandmarks(resp);
         assertEquals(2, list.size());
         assertEquals("Gedung Sate", list.get(0).title);
-    }
-
-    @Test
-    public void nominatimMapsToPlaceEntity() {
-        NominatimResult r = new NominatimResult("Farmhouse Lembang, Bandung Barat", "-6.832", "107.605", "tourism", "attraction");
-        PlaceEntity entity = Mappers.toPlaceEntity(r, 3L, "family-friendly", 35_000L);
-        assertNotNull(entity);
-        assertEquals("Farmhouse Lembang", entity.name);
-        assertEquals(35_000L, entity.estCost);
     }
 
     @Test

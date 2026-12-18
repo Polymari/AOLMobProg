@@ -236,64 +236,68 @@
                         </com.google.android.material.button.MaterialButtonToggleGroup>
 
                         <!-- Mode 1: Universal Search + Map Picker -->
-                        <LinearLayout
+                        <androidx.constraintlayout.widget.ConstraintLayout
                             android:id="@+id/ll_mode_search"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:orientation="vertical">
+                            android:layout_marginTop="12dp">
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/til_cand_search"
+                                style="@style/Widget.BandingJalan.TextInputLayout"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
+                                android:layout_marginEnd="8dp"
+                                android:hint="Cari kota, pantai, kafe, tempat..."
+                                app:layout_constraintEnd_toStartOf="@id/btn_cand_search"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent">
 
-                                <com.google.android.material.textfield.TextInputLayout
-                                    style="@style/Widget.BandingJalan.TextInputLayout"
-                                    android:layout_width="0dp"
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/et_cand_search"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:hint="Cari kota, pantai, kafe, tempat...">
+                                    android:imeOptions="actionSearch"
+                                    android:inputType="text"
+                                    android:singleLine="true" />
+                            </com.google.android.material.textfield.TextInputLayout>
 
-                                    <com.google.android.material.textfield.TextInputEditText
-                                        android:id="@+id/et_cand_search"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:imeOptions="actionSearch"
-                                        android:inputType="text"
-                                        android:singleLine="true" />
-                                </com.google.android.material.textfield.TextInputLayout>
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btn_cand_search"
-                                    style="@style/Widget.BandingJalan.Button.Primary"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:minWidth="0dp"
-                                    android:paddingHorizontal="14dp"
-                                    android:text="Cari" />
-                            </LinearLayout>
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btn_cand_search"
+                                style="@style/Widget.BandingJalan.Button.Primary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minWidth="0dp"
+                                android:paddingHorizontal="14dp"
+                                android:text="Cari"
+                                app:layout_constraintBottom_toBottomOf="@id/til_cand_search"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="@id/til_cand_search" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_cand_map_pick"
                                 style="@style/Widget.BandingJalan.Button.Outlined"
-                                android:layout_width="match_parent"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="Pilih titik di Peta"
+                                android:text="Pilih titik di peta"
                                 app:icon="@drawable/ic_map"
                                 app:iconGravity="textStart"
-                                app:iconTint="@color/e3_terracotta" />
+                                app:iconTint="@color/e3_terracotta"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/til_cand_search" />
 
                             <LinearLayout
                                 android:id="@+id/ll_cand_search_results"
-                                android:layout_width="match_parent"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:orientation="vertical" />
-                        </LinearLayout>
+                                android:orientation="vertical"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@id/btn_cand_map_pick" />
+                        </androidx.constraintlayout.widget.ConstraintLayout>
 
                         <!-- Mode 2: Presets -->
                         <LinearLayout

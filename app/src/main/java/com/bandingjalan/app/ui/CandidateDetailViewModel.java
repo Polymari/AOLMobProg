@@ -12,7 +12,6 @@ import com.bandingjalan.app.data.db.CandidateEntity;
 import com.bandingjalan.app.data.db.HomeOriginEntity;
 import com.bandingjalan.app.data.db.PlaceEntity;
 import com.bandingjalan.app.data.db.TripGroupEntity;
-import com.bandingjalan.app.data.db.VehicleProfileEntity;
 import com.bandingjalan.app.data.db.WeatherSnapshotEntity;
 import com.bandingjalan.app.data.repository.CandidateRepository;
 import com.bandingjalan.app.data.repository.DestinationMedia;
@@ -66,7 +65,6 @@ public final class CandidateDetailViewModel extends ViewModel {
     @NonNull public LiveData<List<PlaceEntity>> observePlaces() { return candidateRepository.observePlaces(candidateId); }
     @NonNull public LiveData<List<WeatherSnapshotEntity>> observeWeather() { return candidateRepository.observeWeather(candidateId); }
     @NonNull public LiveData<HomeOriginEntity> observeHomeOrigin() { return candidateRepository.observeHomeOrigin(); }
-    @NonNull public LiveData<VehicleProfileEntity> observeVehicle() { return candidateRepository.observeVehicleProfile(); }
 
     @NonNull public LiveData<LiveWeatherBundle> getLiveWeather() { return liveWeather; }
     @NonNull public LiveData<DestinationMedia> getMedia() { return media; }
@@ -247,10 +245,6 @@ public final class CandidateDetailViewModel extends ViewModel {
                 busy.postValue(false);
             }
         });
-    }
-
-    public void clearPlaceSearchResults() {
-        placeSearchResults.setValue(Collections.emptyList());
     }
 
     public void addPlaceFromSearch(@NonNull PlaceSearchItem item, @NonNull String category, long estCost) {

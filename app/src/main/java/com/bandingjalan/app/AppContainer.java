@@ -83,7 +83,6 @@ public final class AppContainer {
                 Apis.openMeteo(),
                 Apis.openMeteoForecast(),
                 Apis.osrm(),
-                Apis.nominatim(),
                 Apis.photon(),
                 Apis.wikipediaId(),
                 userIdSupplier

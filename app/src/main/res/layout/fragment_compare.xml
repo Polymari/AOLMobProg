@@ -87,32 +87,36 @@
         </com.google.android.material.button.MaterialButtonToggleGroup>
     </LinearLayout>
 
-    <!-- List View Mode -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_compare_list"
+    <!-- Content Host: List or Map Mode -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="28dp">
+        android:layout_weight="1">
 
-        <LinearLayout
-            android:id="@+id/ll_compare_cards"
+        <!-- List View Mode -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll_compare_list"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="6dp" />
-    </androidx.core.widget.NestedScrollView>
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="28dp">
 
-    <!-- Map View Mode -->
-    <LinearLayout
-        android:id="@+id/ll_compare_map_mode"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:visibility="gone">
+            <LinearLayout
+                android:id="@+id/ll_compare_cards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="6dp" />
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- Map View Mode -->
+        <LinearLayout
+            android:id="@+id/ll_compare_map_mode"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -210,6 +214,7 @@
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-    </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 
 </LinearLayout>

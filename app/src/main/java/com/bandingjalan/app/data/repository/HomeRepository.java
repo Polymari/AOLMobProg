@@ -127,17 +127,6 @@ public final class HomeRepository {
         );
     }
 
-    public void saveOrigin(@NonNull GeocodingDtos.GeocodingPlace place) {
-        HomeOriginEntity base = Mappers.toHomeOrigin(place);
-        if (base == null) {
-            throw new IllegalArgumentException("Hasil pencarian tidak lengkap (koordinat kosong).");
-        }
-        String userId = currentUserId.getUserId();
-        long now = System.currentTimeMillis();
-        homeOriginDao.clearForUser(userId);
-        homeOriginDao.upsert(new HomeOriginEntity(base.name, base.admin1, base.lat, base.lng, userId, now, 1));
-    }
-
     public void saveOrigin(@NonNull PlaceSearchItem item) {
         String userId = currentUserId.getUserId();
         long now = System.currentTimeMillis();
