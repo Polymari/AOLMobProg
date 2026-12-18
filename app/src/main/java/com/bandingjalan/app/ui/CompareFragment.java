@@ -219,6 +219,7 @@ public class CompareFragment extends Fragment {
         CompareViewModel.CandidateScoreRow activeRow = null;
         for (CompareViewModel.CandidateScoreRow row : latestRows) {
             Chip chip = new Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle);
+            chip.setTag(row.candidate.id);
             chip.setText(row.candidate.name);
             chip.setCheckable(true);
             boolean checked = row.candidate.id == selectedMapCandidateId;
@@ -294,7 +295,14 @@ public class CompareFragment extends Fragment {
 
     private void selectPreviewRow(@NonNull CompareViewModel.CandidateScoreRow row) {
         selectedMapCandidateId = row.candidate.id;
-        renderMapChips();
+        // Update chip checked state in-place instead of tearing down and re-inflating the ChipGroup.
+        for (int i = 0; i < binding.cgMapCandidates.getChildCount(); i++) {
+            View child = binding.cgMapCandidates.getChildAt(i);
+            if (child instanceof Chip) {
+                Object tag = child.getTag();
+                ((Chip) child).setChecked(tag instanceof Long && (Long) tag == selectedMapCandidateId);
+            }
+        }
         updatePreviewCard(row);
         viewModel.loadRouteFor(latestHome, row.candidate);
     }

@@ -22,8 +22,8 @@ android {
         applicationId = "com.bandingjalan.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "2.2.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"" + localProp("SUPABASE_URL") + "\"")
         buildConfigField(
@@ -33,6 +33,7 @@ android {
         )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        resourceConfigurations += listOf("en", "in", "id")
     }
 
     // Standard Android Studio default debug signing; optional release signing
@@ -58,7 +59,12 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
             buildConfigField("String", "DEMO_EMAIL", "\"\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            ndk {
+                // Ship ARM ABIs for real Android devices; debug builds keep x86_64 for emulators.
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -81,8 +87,14 @@ android {
     }
 
     packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "DebugProbesKt.bin",
+            )
         }
     }
 }

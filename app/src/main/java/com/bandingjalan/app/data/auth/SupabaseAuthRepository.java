@@ -22,7 +22,7 @@ public final class SupabaseAuthRepository implements AuthRepository {
     private final String demoEmail;
     private final String demoPassword;
     private final SessionStore store;
-    @Nullable private final SupabaseAuthApi api;
+    private volatile SupabaseAuthApi api;
 
     private final MutableLiveData<AuthSession> sessionLive = new MutableLiveData<>(null);
     private volatile AuthSession currentSession;
@@ -39,22 +39,29 @@ public final class SupabaseAuthRepository implements AuthRepository {
         this.demoEmail = demoEmail;
         this.demoPassword = demoPassword;
         this.store = store;
+    }
 
-        if (isConfigured()) {
-            String base = supabaseUrl.endsWith("/") ? supabaseUrl : (supabaseUrl + "/");
-            OkHttpClient client = new OkHttpClient.Builder()
-                    .connectTimeout(10, TimeUnit.SECONDS)
-                    .readTimeout(10, TimeUnit.SECONDS)
-                    .build();
-            this.api = new Retrofit.Builder()
-                    .baseUrl(base)
-                    .client(client)
-                    .addConverterFactory(GsonConverterFactory.create())
-                    .build()
-                    .create(SupabaseAuthApi.class);
-        } else {
-            this.api = null;
+    @Nullable
+    private SupabaseAuthApi getApiOrNull() {
+        if (!isConfigured()) return null;
+        if (api == null) {
+            synchronized (this) {
+                if (api == null) {
+                    String base = supabaseUrl.endsWith("/") ? supabaseUrl : (supabaseUrl + "/");
+                    OkHttpClient client = new OkHttpClient.Builder()
+                            .connectTimeout(10, TimeUnit.SECONDS)
+                            .readTimeout(10, TimeUnit.SECONDS)
+                            .build();
+                    api = new Retrofit.Builder()
+                            .baseUrl(base)
+                            .client(client)
+                            .addConverterFactory(GsonConverterFactory.create())
+                            .build()
+                            .create(SupabaseAuthApi.class);
+                }
+            }
         }
+        return api;
     }
 
     @Override
@@ -86,9 +93,10 @@ public final class SupabaseAuthRepository implements AuthRepository {
             setSession(null);
             return;
         }
-        if (saved.isExpired() && !isBlank(saved.refreshToken) && api != null) {
+        SupabaseAuthApi client = getApiOrNull();
+        if (saved.isExpired() && !isBlank(saved.refreshToken) && client != null) {
             try {
-                Response<SupabaseAuthApi.AuthTokenResponse> resp = api.refreshGrant(
+                Response<SupabaseAuthApi.AuthTokenResponse> resp = client.refreshGrant(
                         anonKey,
                         "refresh_token",
                         new SupabaseAuthApi.RefreshGrantRequest(saved.refreshToken)
@@ -174,9 +182,10 @@ public final class SupabaseAuthRepository implements AuthRepository {
         AuthSession prev = currentSession;
         setSession(null);
         store.clear();
-        if (api != null && prev != null) {
+        SupabaseAuthApi client = getApiOrNull();
+        if (client != null && prev != null) {
             try {
-                api.logout(anonKey, "Bearer " + prev.accessToken).execute();
+                client.logout(anonKey, "Bearer " + prev.accessToken).execute();
             } catch (Exception ignored) {
                 // Best effort; local session is already cleared.
             }
@@ -185,10 +194,11 @@ public final class SupabaseAuthRepository implements AuthRepository {
 
     @NonNull
     private SupabaseAuthApi requireApi() throws AuthException {
-        if (api == null) {
+        SupabaseAuthApi client = getApiOrNull();
+        if (client == null) {
             throw new AuthException(AuthErrorKind.NOT_CONFIGURED, AuthMessages.NOT_CONFIGURED);
         }
-        return api;
+        return client;
     }
 
     @NonNull

@@ -1,5 +1,7 @@
 package com.bandingjalan.app.data.api;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -9,8 +11,10 @@ import com.bandingjalan.app.data.api.dto.OsrmDtos;
 import com.bandingjalan.app.data.api.dto.PhotonDtos;
 import com.bandingjalan.app.data.api.dto.WikiDtos;
 
+import java.io.File;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Cache;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import retrofit2.Call;
@@ -113,6 +117,7 @@ public final class Apis {
                     .build()
     );
 
+    private static volatile File cacheDir;
     private static volatile OkHttpClient httpClient;
     private static volatile OpenMeteoApi openMeteo;
     private static volatile OpenMeteoForecastApi openMeteoForecast;
@@ -120,15 +125,24 @@ public final class Apis {
     private static volatile PhotonApi photon;
     private static volatile WikipediaApi wikipediaId;
 
+    /** Configures an optional 10 MB OkHttp disk cache (non-blocking, lazy-opened on first request). */
+    public static void initCacheDir(@NonNull Context context) {
+        cacheDir = new File(context.getApplicationContext().getCacheDir(), "http_cache");
+    }
+
     private static OkHttpClient getHttpClient() {
         if (httpClient == null) {
             synchronized (Apis.class) {
                 if (httpClient == null) {
-                    httpClient = new OkHttpClient.Builder()
+                    OkHttpClient.Builder builder = new OkHttpClient.Builder()
                             .addInterceptor(USER_AGENT_INTERCEPTOR)
                             .connectTimeout(10, TimeUnit.SECONDS)
-                            .readTimeout(10, TimeUnit.SECONDS)
-                            .build();
+                            .readTimeout(10, TimeUnit.SECONDS);
+                    File dir = cacheDir;
+                    if (dir != null) {
+                        builder.cache(new Cache(dir, 10L * 1024L * 1024L));
+                    }
+                    httpClient = builder.build();
                 }
             }
         }

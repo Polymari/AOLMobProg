@@ -7,10 +7,12 @@ import androidx.annotation.Nullable;
 
 import com.bandingjalan.app.data.api.Apis;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
-/** Glide image loader that includes the Wikimedia-compliant User-Agent header. */
+/** Glide image loader with Wikimedia User-Agent, disk caching, and bounded bitmap decode size. */
 public final class ImageHelper {
 
     private ImageHelper() {}
@@ -28,7 +30,10 @@ public final class ImageHelper {
         GlideUrl glideUrl = new GlideUrl(url.trim(), HEADERS);
         Glide.with(target)
                 .load(glideUrl)
+                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                .override(960, 540)
                 .centerCrop()
+                .transition(DrawableTransitionOptions.withCrossFade(180))
                 .into(target);
     }
 }

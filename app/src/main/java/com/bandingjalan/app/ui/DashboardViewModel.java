@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Dashboard & History data coordinator. */
 public final class DashboardViewModel extends ViewModel {
@@ -57,6 +58,11 @@ public final class DashboardViewModel extends ViewModel {
             this.winnerPhotoUrl = winnerPhotoUrl;
             this.winnerTotal = winnerTotal;
         }
+
+        @NonNull
+        public TripSummary withPhotoUrl(@Nullable String newUrl) {
+            return new TripSummary(group, candidateCount, decision, winnerName, winnerDistanceM, winnerDurationS, newUrl, winnerTotal);
+        }
     }
 
     private final HomeRepository homeRepository;
@@ -68,6 +74,7 @@ public final class DashboardViewModel extends ViewModel {
     private final MutableLiveData<LiveWeatherBundle> homeWeather = new MutableLiveData<>(null);
     private final MutableLiveData<String> message = new MutableLiveData<>(null);
     private final ConcurrentHashMap<Long, String> photoByCandidateId = new ConcurrentHashMap<>();
+    private final AtomicInteger rebuildGen = new AtomicInteger(0);
 
     public DashboardViewModel(
             @NonNull HomeRepository homeRepository,
@@ -104,8 +111,10 @@ public final class DashboardViewModel extends ViewModel {
                 decisionByGroup.putIfAbsent(d.groupId, d);
             }
         }
+        final int gen = rebuildGen.incrementAndGet();
         List<TripGroupEntity> copy = new ArrayList<>(groups);
         executors.diskIo().execute(() -> {
+            if (gen != rebuildGen.get()) return;
             List<TripSummary> out = new ArrayList<>(copy.size());
             List<CandidateEntity> winnersNeedingPhotos = new ArrayList<>();
             for (TripGroupEntity g : copy) {
@@ -133,6 +142,7 @@ public final class DashboardViewModel extends ViewModel {
                 }
                 out.add(new TripSummary(g, cands.size(), dec, winnerName, winnerDist, winnerDur, photoUrl, winnerTotal));
             }
+            if (gen != rebuildGen.get()) return;
             tripSummaries.postValue(out);
 
             if (!winnersNeedingPhotos.isEmpty()) {
@@ -140,15 +150,18 @@ public final class DashboardViewModel extends ViewModel {
                     boolean fetchedAny = false;
                     for (CandidateEntity w : winnersNeedingPhotos) {
                         DestinationMedia media = candidateRepository.fetchDestinationMedia(w.name, w.lat, w.lng);
-                        if (media.photoUrl != null && !media.photoUrl.trim().isEmpty()) {
-                            photoByCandidateId.put(w.id, media.photoUrl);
-                            fetchedAny = true;
-                        } else {
-                            photoByCandidateId.put(w.id, "");
-                        }
+                        String resolved = (media.photoUrl != null && !media.photoUrl.trim().isEmpty()) ? media.photoUrl : "";
+                        photoByCandidateId.put(w.id, resolved);
+                        if (!resolved.isEmpty()) fetchedAny = true;
                     }
-                    if (fetchedAny) {
-                        rebuildSummaries(copy, decisions);
+                    if (fetchedAny && gen == rebuildGen.get()) {
+                        // Patch photo URLs in-memory instead of re-querying Room for all trips.
+                        List<TripSummary> patched = new ArrayList<>(out.size());
+                        for (TripSummary s : out) {
+                            String url = (s.decision != null) ? photoByCandidateId.get(s.decision.candidateId) : null;
+                            patched.add(url != null ? s.withPhotoUrl(url) : s);
+                        }
+                        tripSummaries.postValue(patched);
                     }
                 });
             }

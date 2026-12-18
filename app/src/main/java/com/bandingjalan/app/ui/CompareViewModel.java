@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Compare scoreboard & map comparison ViewModel. */
 public final class CompareViewModel extends ViewModel {
@@ -66,6 +68,8 @@ public final class CompareViewModel extends ViewModel {
     private final MutableLiveData<List<CandidateScoreRow>> scoreRows = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<List<LatLngPoint>> selectedRoute = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<String> message = new MutableLiveData<>(null);
+    private final AtomicInteger scoreGen = new AtomicInteger(0);
+    private final Set<String> backfilledDistanceKeys = ConcurrentHashMap.newKeySet();
 
     public CompareViewModel(
             long groupId,
@@ -100,13 +104,16 @@ public final class CompareViewModel extends ViewModel {
             scoreRows.setValue(Collections.emptyList());
             return;
         }
+        final int gen = scoreGen.incrementAndGet();
         List<CandidateEntity> copy = new ArrayList<>(candidates);
         long winnerId = decision != null ? decision.candidateId : -1L;
         Set<String> groupTags = Scoring.parseTags(group.activityTags);
 
         executors.diskIo().execute(() -> {
+            if (gen != scoreGen.get()) return;
             List<CandidateScoreRow> rows = new ArrayList<>(copy.size());
             for (CandidateEntity c : copy) {
+                if (gen != scoreGen.get()) return;
                 long budgetSum = candidateRepository.budgetSumOnce(c.id);
                 long placeSum = candidateRepository.placeSumOnce(c.id);
                 long total = Scoring.candidateTotal(budgetSum, placeSum);
@@ -125,7 +132,9 @@ public final class CompareViewModel extends ViewModel {
                         c, total, perPerson, status, fit, places.size(), weatherStr, c.id == winnerId
                 ));
             }
-            scoreRows.postValue(rows);
+            if (gen == scoreGen.get()) {
+                scoreRows.postValue(rows);
+            }
         });
     }
 
@@ -133,8 +142,11 @@ public final class CompareViewModel extends ViewModel {
         if (home == null || candidates == null) return;
         for (CandidateEntity c : candidates) {
             if (c.lat != null && c.lng != null && (c.distanceM == null || c.durationS == null)) {
-                final long cid = c.id;
-                executors.networkIo().execute(() -> candidateRepository.refreshDistanceOnly(cid));
+                String key = c.id + "|" + home.lat + "," + home.lng;
+                if (backfilledDistanceKeys.add(key)) {
+                    final long cid = c.id;
+                    executors.networkIo().execute(() -> candidateRepository.refreshDistanceOnly(cid));
+                }
             }
         }
     }

@@ -75,6 +75,9 @@ public class CandidateDetailFragment extends Fragment {
 
     @Nullable private MapView mapView;
     @Nullable private MapLibreMap mapLibreMap;
+    @Nullable private String lastTagsCsv = null;
+    private int lastCrowdSentinel = Integer.MIN_VALUE;
+    @Nullable private String lastMapSig = null;
 
     @Nullable
     @Override
@@ -218,42 +221,49 @@ public class CandidateDetailFragment extends Fragment {
         binding.btnNavigateGmaps.setEnabled(hasCoords);
         binding.btnAttachCoords.setText(hasCoords ? "Ubah titik" : "Tautkan peta");
 
-        // Tags
-        Set<String> activeTags = Scoring.parseTags(cand.activityTags);
-        binding.cgCandTags.removeAllViews();
-        for (String tag : Scoring.ACTIVITY_TAGS) {
-            Chip chip = new Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle);
-            chip.setText(tag);
-            chip.setCheckable(true);
-            chip.setChecked(activeTags.contains(tag));
-            chip.setOnClickListener(v -> viewModel.toggleTag(activeTags, tag));
-            binding.cgCandTags.addView(chip);
+        // Tags (only re-inflate when tag CSV actually changed)
+        if (!cand.activityTags.equals(lastTagsCsv)) {
+            lastTagsCsv = cand.activityTags;
+            Set<String> activeTags = Scoring.parseTags(cand.activityTags);
+            binding.cgCandTags.removeAllViews();
+            for (String tag : Scoring.ACTIVITY_TAGS) {
+                Chip chip = new Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle);
+                chip.setText(tag);
+                chip.setCheckable(true);
+                chip.setChecked(activeTags.contains(tag));
+                chip.setOnClickListener(v -> viewModel.toggleTag(activeTags, tag));
+                binding.cgCandTags.addView(chip);
+            }
         }
 
-        // 5-Step Crowd Meter
-        binding.tvCrowdLabel.setText("Perkiraan keramaian: " + Scoring.crowdLabel(cand.expectedCrowd));
-        binding.llCrowdButtons.removeAllViews();
-        int margin = Math.round(4 * getResources().getDisplayMetrics().density);
-        for (int level = 1; level <= 5; level++) {
-            final int lvl = level;
-            boolean selected = cand.expectedCrowd != null && cand.expectedCrowd == lvl;
-            MaterialButton btn = new MaterialButton(
-                    requireContext(),
-                    null,
-                    selected ? com.google.android.material.R.attr.materialButtonStyle
-                            : com.google.android.material.R.attr.materialButtonOutlinedStyle
-            );
-            btn.setText(Integer.toString(lvl));
-            btn.setMinWidth(0);
-            btn.setPadding(0, 0, 0, 0);
-            if (selected) {
-                btn.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.e3_terracotta));
-                btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_white_ink));
+        // 5-Step Crowd Meter (only re-inflate when crowd level actually changed)
+        int crowdVal = cand.expectedCrowd != null ? cand.expectedCrowd : -1;
+        if (crowdVal != lastCrowdSentinel) {
+            lastCrowdSentinel = crowdVal;
+            binding.tvCrowdLabel.setText("Perkiraan keramaian: " + Scoring.crowdLabel(cand.expectedCrowd));
+            binding.llCrowdButtons.removeAllViews();
+            int margin = Math.round(4 * getResources().getDisplayMetrics().density);
+            for (int level = 1; level <= 5; level++) {
+                final int lvl = level;
+                boolean selected = cand.expectedCrowd != null && cand.expectedCrowd == lvl;
+                MaterialButton btn = new MaterialButton(
+                        requireContext(),
+                        null,
+                        selected ? com.google.android.material.R.attr.materialButtonStyle
+                                : com.google.android.material.R.attr.materialButtonOutlinedStyle
+                );
+                btn.setText(Integer.toString(lvl));
+                btn.setMinWidth(0);
+                btn.setPadding(0, 0, 0, 0);
+                if (selected) {
+                    btn.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.e3_terracotta));
+                    btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.e3_white_ink));
+                }
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                lp.setMargins(margin, 0, margin, 0);
+                btn.setOnClickListener(v -> viewModel.setCrowd(selected ? null : lvl));
+                binding.llCrowdButtons.addView(btn, lp);
             }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(margin, 0, margin, 0);
-            btn.setOnClickListener(v -> viewModel.setCrowd(selected ? null : lvl));
-            binding.llCrowdButtons.addView(btn, lp);
         }
     }
 
@@ -282,7 +292,11 @@ public class CandidateDetailFragment extends Fragment {
             return;
         }
         binding.cardDetailMap.setVisibility(View.VISIBLE);
+        String sig = pins.size() + "|" + latestRoute.size() + "|"
+                + latestCandidate.lat + "," + latestCandidate.lng + "|"
+                + (latestHome != null ? latestHome.lat + "," + latestHome.lng : "");
         if (mapView == null) {
+            lastMapSig = sig;
             mapView = MapHelper.createTextureMapView(requireContext());
             binding.flDetailMapHost.removeAllViews();
             binding.flDetailMapHost.addView(mapView);
@@ -293,7 +307,8 @@ public class CandidateDetailFragment extends Fragment {
                 mapLibreMap = map;
                 MapHelper.renderMap(map, buildMapPins(), latestRoute, null);
             });
-        } else if (mapLibreMap != null) {
+        } else if (mapLibreMap != null && !sig.equals(lastMapSig)) {
+            lastMapSig = sig;
             MapHelper.updateMapData(mapLibreMap, pins, latestRoute);
         }
     }
@@ -569,6 +584,9 @@ public class CandidateDetailFragment extends Fragment {
             mapView = null;
             mapLibreMap = null;
         }
+        lastTagsCsv = null;
+        lastCrowdSentinel = Integer.MIN_VALUE;
+        lastMapSig = null;
         super.onDestroyView();
         binding = null;
     }
