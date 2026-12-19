@@ -152,8 +152,34 @@
                     android:id="@+id/tv_trips_count"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
                     android:textAppearance="@style/TextAppearance.BandingJalan.Muted"
                     android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_join_trip"
+                    style="@style/Widget.BandingJalan.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="Gabung"
+                    android:textSize="12sp"
+                    app:icon="@drawable/ic_group"
+                    app:iconPadding="6dp"
+                    app:iconSize="16dp" />
+
+                <ImageButton
+                    android:id="@+id/btn_sync_now"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Sinkronkan trip"
+                    android:src="@drawable/ic_sync"
+                    app:tint="@color/e3_terracotta" />
             </LinearLayout>
 
             <!-- Empty state -->

@@ -62,6 +62,33 @@ public class DashboardFragment extends Fragment {
         binding.fabNewTrip.setOnClickListener(v -> act.openSetup(null));
         binding.btnCreateFirstTrip.setOnClickListener(v -> act.openSetup(null));
 
+        binding.btnJoinTrip.setOnClickListener(v -> CollaborationDialogs.showJoinTripDialog(
+                this,
+                c,
+                () -> viewModel.rebuildSummaries(latestGroups, latestDecisions)
+        ));
+
+        binding.btnSyncNow.setOnClickListener(v -> {
+            if (c.syncRunner == null) {
+                Toast.makeText(requireContext(), "Sinkronisasi cloud belum aktif.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String uid = c.currentUserId();
+            if (uid.trim().isEmpty()) return;
+            binding.btnSyncNow.setEnabled(false);
+            c.executors.networkIo().execute(() -> {
+                com.bandingjalan.app.data.sync.SyncRunResult res = c.syncRunner.syncNow(uid);
+                c.executors.mainThread().execute(() -> {
+                    if (binding == null) return;
+                    binding.btnSyncNow.setEnabled(true);
+                    Toast.makeText(requireContext(), res.message, Toast.LENGTH_SHORT).show();
+                    if (res.ok && res.applied > 0) {
+                        viewModel.rebuildSummaries(latestGroups, latestDecisions);
+                    }
+                });
+            });
+        });
+
         viewModel.observeHomeOrigin().observe(getViewLifecycleOwner(), origin -> {
             latestHome = origin;
             renderOriginWeatherStrip();

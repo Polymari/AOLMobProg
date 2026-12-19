@@ -51,6 +51,26 @@ public interface SupabaseAuthApi {
         }
     }
 
+    final class IdTokenGrantRequest {
+        public final String provider;
+        public final String id_token;
+        @Nullable public final String nonce;
+
+        public IdTokenGrantRequest(String provider, String idToken, @Nullable String nonce) {
+            this.provider = provider;
+            this.id_token = idToken;
+            this.nonce = nonce;
+        }
+    }
+
+    final class RecoverPasswordRequest {
+        public final String email;
+
+        public RecoverPasswordRequest(String email) {
+            this.email = email;
+        }
+    }
+
     @POST("auth/v1/signup")
     Call<AuthTokenResponse> signUp(
             @Header("apikey") String anonKey,
@@ -69,6 +89,19 @@ public interface SupabaseAuthApi {
             @Header("apikey") String anonKey,
             @Query("grant_type") String grantType,
             @Body RefreshGrantRequest request
+    );
+
+    @POST("auth/v1/token")
+    Call<AuthTokenResponse> idTokenGrant(
+            @Header("apikey") String anonKey,
+            @Query("grant_type") String grantType,
+            @Body IdTokenGrantRequest request
+    );
+
+    @POST("auth/v1/recover")
+    Call<Void> recoverPassword(
+            @Header("apikey") String anonKey,
+            @Body RecoverPasswordRequest request
     );
 
     @POST("auth/v1/logout")

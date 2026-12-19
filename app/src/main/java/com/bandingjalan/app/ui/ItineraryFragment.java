@@ -92,6 +92,11 @@ public class ItineraryFragment extends Fragment {
             intent.putExtra(Intent.EXTRA_TEXT, latestSnapshot.shareText);
             startActivity(Intent.createChooser(intent, "Bagikan itinerary"));
         };
+        binding.btnItineraryCollab.setOnClickListener(v -> {
+            if (latestSnapshot != null) {
+                CollaborationDialogs.showTripCollabDialog(this, c, latestSnapshot.group);
+            }
+        });
         binding.btnItineraryShare.setOnClickListener(shareAction);
         binding.btnItinShareCta.setOnClickListener(shareAction);
 

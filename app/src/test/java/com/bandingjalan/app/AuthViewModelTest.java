@@ -6,7 +6,9 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
 import com.bandingjalan.app.data.auth.AuthSession;
 import com.bandingjalan.app.data.auth.FakeAuthRepository;
+import com.bandingjalan.app.data.sync.CollaborationRepository;
 import com.bandingjalan.app.ui.AuthViewModel;
+import com.bandingjalan.app.ui.GoogleSignInHelper;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -66,5 +68,39 @@ public class AuthViewModelTest {
         vm.restore();
         assertFalse(vm.currentState().restoring);
         assertEquals(stored, vm.currentState().session);
+    }
+
+    @Test
+    public void googleIdTokenAndPasswordResetFlow() {
+        FakeAuthRepository repo = new FakeAuthRepository(Collections.emptyMap(), null, null, true, null);
+        AuthViewModel vm = new AuthViewModel(repo, AppExecutors.directForTests(), false, true);
+
+        assertTrue(vm.currentState().isGoogleConfigured);
+
+        // Invalid reset email shows error
+        vm.sendPasswordReset("invalid-email");
+        assertNotNull(vm.currentState().error);
+        assertNull(vm.currentState().notice);
+
+        // Valid reset email sends recovery notice
+        vm.sendPasswordReset("user@gmail.com");
+        assertNull(vm.currentState().error);
+        assertNotNull(vm.currentState().notice);
+        assertEquals(Collections.singletonList("user@gmail.com"), repo.passwordResetEmails);
+
+        // Google ID token sign-in opens session
+        vm.signInWithGoogleIdToken("sample-google-jwt", "raw-nonce-123");
+        assertNotNull(vm.currentState().session);
+        assertEquals("google-user@gmail.com", vm.currentState().session.email);
+
+        // SHA-256 nonce helper produces expected 64-char hex digest
+        assertEquals(
+                "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                GoogleSignInHelper.sha256Hex("hello")
+        );
+
+        // Collaboration invite code normalization & display formatting
+        assertEquals("K7M4XP", CollaborationRepository.normalizeCode(" k7m-4xp "));
+        assertEquals("K7M 4XP", CollaborationRepository.formatCodeDisplay("k7m4xp"));
     }
 }

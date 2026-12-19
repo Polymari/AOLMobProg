@@ -62,7 +62,8 @@ public class MainActivity extends AppCompatActivity implements AppNavigator {
                 new SimpleViewModelFactory<>(() -> new AuthViewModel(
                         container.authRepository,
                         container.executors,
-                        container.isDemoConfigured()
+                        container.isDemoConfigured(),
+                        container.isGoogleConfigured()
                 ))
         ).get(AuthViewModel.class);
 

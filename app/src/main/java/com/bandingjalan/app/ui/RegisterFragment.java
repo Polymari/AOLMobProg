@@ -41,11 +41,36 @@ public class RegisterFragment extends Fragment {
             vm.register(email, pass, confirm);
         });
 
+        binding.btnGoogle.setOnClickListener(v -> {
+            vm.setGoogleBusy(true);
+            GoogleSignInHelper.requestGoogleIdToken(requireActivity(), new GoogleSignInHelper.Callback() {
+                @Override
+                public void onSuccess(@NonNull String idToken, @NonNull String rawNonce) {
+                    vm.signInWithGoogleIdToken(idToken, rawNonce);
+                }
+
+                @Override
+                public void onCancelled() {
+                    vm.setGoogleBusy(false);
+                }
+
+                @Override
+                public void onError(@NonNull String message) {
+                    vm.reportError(message);
+                }
+            });
+        });
+
         binding.btnGoLogin.setOnClickListener(v -> act.openLogin());
 
         vm.getState().observe(getViewLifecycleOwner(), state -> {
             binding.btnRegister.setEnabled(!state.busy && state.isConfigured);
             binding.btnRegister.setText(state.busy ? "Mendaftar..." : "Daftar");
+
+            boolean showGoogle = state.isGoogleConfigured && state.isConfigured;
+            binding.llGoogleDivider.setVisibility(showGoogle ? View.VISIBLE : View.GONE);
+            binding.btnGoogle.setVisibility(showGoogle ? View.VISIBLE : View.GONE);
+            binding.btnGoogle.setEnabled(!state.busy);
 
             if (!state.isConfigured) {
                 binding.tvErrorBanner.setText(AuthMessages.NOT_CONFIGURED);

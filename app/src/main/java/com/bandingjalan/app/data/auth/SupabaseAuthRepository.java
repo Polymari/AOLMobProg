@@ -177,6 +177,52 @@ public final class SupabaseAuthRepository implements AuthRepository {
         return signIn(demoEmail, demoPassword);
     }
 
+    @NonNull
+    @Override
+    public AuthSession signInWithGoogleIdToken(@NonNull String idToken, @Nullable String rawNonce) throws AuthException {
+        SupabaseAuthApi client = requireApi();
+        if (isBlank(idToken)) {
+            throw new AuthException(AuthErrorKind.UNKNOWN, "Token Google tidak valid. Coba lagi.");
+        }
+        try {
+            Response<SupabaseAuthApi.AuthTokenResponse> resp = client.idTokenGrant(
+                    anonKey,
+                    "id_token",
+                    new SupabaseAuthApi.IdTokenGrantRequest("google", idToken, isBlank(rawNonce) ? null : rawNonce)
+            ).execute();
+            if (!resp.isSuccessful() || resp.body() == null) {
+                throw mapHttp(resp, false);
+            }
+            return persist(resp.body(), "");
+        } catch (AuthException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new AuthException(AuthErrorKind.NETWORK, AuthMessages.NETWORK);
+        }
+    }
+
+    @Override
+    public void sendPasswordReset(@NonNull String email) throws AuthException {
+        SupabaseAuthApi client = requireApi();
+        String trimmed = email.trim();
+        try {
+            Response<Void> resp = client.recoverPassword(
+                    anonKey,
+                    new SupabaseAuthApi.RecoverPasswordRequest(trimmed)
+            ).execute();
+            if (!resp.isSuccessful()) {
+                if (resp.code() == 429) {
+                    throw new AuthException(AuthErrorKind.UNKNOWN, "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.");
+                }
+                throw mapHttp(resp, false);
+            }
+        } catch (AuthException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new AuthException(AuthErrorKind.NETWORK, AuthMessages.NETWORK);
+        }
+    }
+
     @Override
     public void signOut() {
         AuthSession prev = currentSession;

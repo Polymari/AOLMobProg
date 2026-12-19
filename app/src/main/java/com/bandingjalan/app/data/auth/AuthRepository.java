@@ -25,5 +25,10 @@ public interface AuthRepository {
     @NonNull
     AuthSession signInDemo() throws AuthException;
 
+    @NonNull
+    AuthSession signInWithGoogleIdToken(@NonNull String idToken, @Nullable String rawNonce) throws AuthException;
+
+    void sendPasswordReset(@NonNull String email) throws AuthException;
+
     void signOut();
 }

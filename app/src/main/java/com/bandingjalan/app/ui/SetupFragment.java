@@ -49,6 +49,7 @@ public class SetupFragment extends Fragment {
     private FragmentSetupBinding binding;
     private SetupViewModel viewModel;
     @Nullable private Long currentGroupId;
+    @Nullable private TripGroupEntity loadedGroup;
     private boolean groupPrefilled = false;
     private HomeOriginEntity currentHome;
     private final Set<String> selectedTags = new LinkedHashSet<>();
@@ -81,6 +82,11 @@ public class SetupFragment extends Fragment {
 
         binding.btnBack.setOnClickListener(v -> act.goBack());
         binding.tvSetupToolbarTitle.setText(currentGroupId == null ? "Buat Trip Baru" : "Atur Trip");
+        binding.btnSetupCollab.setOnClickListener(v -> {
+            if (loadedGroup != null) {
+                CollaborationDialogs.showTripCollabDialog(this, c, loadedGroup);
+            }
+        });
 
         setupTagChips();
         setupAddModeToggle();
@@ -142,7 +148,10 @@ public class SetupFragment extends Fragment {
     }
 
     private void prefillGroup(@Nullable TripGroupEntity group) {
-        if (group == null || groupPrefilled) return;
+        if (group == null) return;
+        loadedGroup = group;
+        binding.btnSetupCollab.setVisibility(View.VISIBLE);
+        if (groupPrefilled) return;
         groupPrefilled = true;
         binding.etGroupName.setText(group.name);
         binding.etPeople.setText(Integer.toString(group.peopleCount));

@@ -22,8 +22,8 @@ android {
         applicationId = "com.bandingjalan.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.2.0"
+        versionCode = 5
+        versionName = "2.3.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"" + localProp("SUPABASE_URL") + "\"")
         buildConfigField(
@@ -31,6 +31,7 @@ android {
             "SUPABASE_ANON_KEY",
             "\"" + localProp("SUPABASE_ANON_KEY").ifBlank { localProp("SUPABASE_PUBLISHABLE_KEY") } + "\"",
         )
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"" + localProp("GOOGLE_WEB_CLIENT_ID") + "\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("en", "in", "id")
@@ -115,9 +116,12 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
 
-    // Maps (MapLibre Native) & Images (Glide)
+    // Maps (MapLibre Native), Images (Glide), & Google Sign-In (Credential Manager)
     implementation(libs.maplibre.android)
     implementation(libs.glide)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.arch.core.testing)

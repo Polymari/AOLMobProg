@@ -112,7 +112,13 @@ public final class PostgrestRemoteDataSource implements RemoteDataSource {
             String filterCol = "tombstone".equals(recordTable) ? "deleted_at" : "updated_at";
             Map<String, String> query = new LinkedHashMap<>();
             query.put("select", "*");
-            query.put("user_id", "eq." + userId);
+            // Personal tables remain strictly scoped by user_id; trip-scoped tables rely on
+            // Supabase RLS (can_access_trip) so both owned and shared collaborative trips sync.
+            if ("home_origin".equals(recordTable)
+                    || "vehicle_profile".equals(recordTable)
+                    || "tombstone".equals(recordTable)) {
+                query.put("user_id", "eq." + userId);
+            }
             query.put(filterCol, "gt." + sinceIso);
             query.put("order", filterCol + ".asc");
             query.put("limit", "1000");

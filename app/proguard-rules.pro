@@ -17,6 +17,7 @@
 -keep interface com.bandingjalan.app.data.api.Apis$* { *; }
 -keep interface com.bandingjalan.app.data.auth.SupabaseAuthApi { *; }
 -keep interface com.bandingjalan.app.data.sync.PostgrestRemoteDataSource$PostgrestApi { *; }
+-keep interface com.bandingjalan.app.data.sync.CollaborationRepository$CollabApi { *; }
 
 # Keep Room database, DAOs, and entities safe under R8 full mode.
 -keep class com.bandingjalan.app.data.db.** { *; }

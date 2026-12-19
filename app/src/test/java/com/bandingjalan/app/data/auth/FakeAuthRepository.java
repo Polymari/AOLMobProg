@@ -98,6 +98,28 @@ public final class FakeAuthRepository implements AuthRepository {
         return signIn(demoEmail, demoPassword);
     }
 
+    public final java.util.List<String> passwordResetEmails = new java.util.ArrayList<>();
+
+    @NonNull
+    @Override
+    public AuthSession signInWithGoogleIdToken(@NonNull String idToken, @Nullable String rawNonce) throws AuthException {
+        if (!configured) {
+            throw new AuthException(AuthErrorKind.NOT_CONFIGURED, AuthMessages.NOT_CONFIGURED);
+        }
+        if (idToken.trim().isEmpty()) {
+            throw new AuthException(AuthErrorKind.INVALID_CREDENTIALS, "Token Google tidak valid.");
+        }
+        return openSession("google-user@gmail.com");
+    }
+
+    @Override
+    public void sendPasswordReset(@NonNull String email) throws AuthException {
+        if (!configured) {
+            throw new AuthException(AuthErrorKind.NOT_CONFIGURED, AuthMessages.NOT_CONFIGURED);
+        }
+        passwordResetEmails.add(email.trim());
+    }
+
     @Override
     public void signOut() {
         storedSession = null;

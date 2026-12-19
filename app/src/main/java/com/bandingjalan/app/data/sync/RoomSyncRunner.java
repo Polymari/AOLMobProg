@@ -59,6 +59,13 @@ public final class RoomSyncRunner {
         return "last_pull_" + userId;
     }
 
+    /** Resets the pull cursor so the next sync fetches full history (e.g. after joining a shared trip). */
+    public void resetPullCursor(@NonNull String userId) {
+        if (!userId.trim().isEmpty()) {
+            prefs.edit().putLong(lastPullKey(userId), 0L).apply();
+        }
+    }
+
     @NonNull
     public SyncRunResult syncNow(@NonNull String userId) {
         if (userId.trim().isEmpty()) {
@@ -215,30 +222,33 @@ public final class RoomSyncRunner {
     }
 
     public int applyRemoteRecords(@NonNull List<SyncRecord> records, @NonNull String userId) {
-        int applied = 0;
-        List<SyncRecord> deletes = new ArrayList<>();
-        List<SyncRecord> upserts = new ArrayList<>();
-        for (SyncRecord r : records) {
-            if (r.deleted) deletes.add(r);
-            else upserts.add(r);
-        }
-        deletes.sort((a, b) -> Integer.compare(SyncMappers.applyRank(b.table), SyncMappers.applyRank(a.table)));
-        for (SyncRecord r : deletes) {
-            try {
-                if (applyDelete(r)) applied++;
-            } catch (Exception e) {
-                Log.w(TAG, "applyDelete " + r.getKey() + " gagal: " + e.getMessage());
+        if (records.isEmpty()) return 0;
+        final int[] applied = {0};
+        database.runInTransaction(() -> {
+            List<SyncRecord> deletes = new ArrayList<>();
+            List<SyncRecord> upserts = new ArrayList<>();
+            for (SyncRecord r : records) {
+                if (r.deleted) deletes.add(r);
+                else upserts.add(r);
             }
-        }
-        upserts.sort(Comparator.comparingInt(r -> SyncMappers.applyRank(r.table)));
-        for (SyncRecord r : upserts) {
-            try {
-                if (applyUpsert(r, userId)) applied++;
-            } catch (Exception e) {
-                Log.w(TAG, "applyUpsert " + r.getKey() + " gagal: " + e.getMessage());
+            deletes.sort((a, b) -> Integer.compare(SyncMappers.applyRank(b.table), SyncMappers.applyRank(a.table)));
+            for (SyncRecord r : deletes) {
+                try {
+                    if (applyDelete(r)) applied[0]++;
+                } catch (Exception e) {
+                    Log.w(TAG, "applyDelete " + r.getKey() + " gagal: " + e.getMessage());
+                }
             }
-        }
-        return applied;
+            upserts.sort(Comparator.comparingInt(r -> SyncMappers.applyRank(r.table)));
+            for (SyncRecord r : upserts) {
+                try {
+                    if (applyUpsert(r, userId)) applied[0]++;
+                } catch (Exception e) {
+                    Log.w(TAG, "applyUpsert " + r.getKey() + " gagal: " + e.getMessage());
+                }
+            }
+        });
+        return applied[0];
     }
 
     private boolean applyDelete(@NonNull SyncRecord record) {

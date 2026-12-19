@@ -31,6 +31,16 @@
             android:layout_weight="1"
             android:text="Atur Trip"
             android:textAppearance="@style/TextAppearance.BandingJalan.Title" />
+
+        <ImageButton
+            android:id="@+id/btn_setup_collab"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Kolaborasi trip"
+            android:src="@drawable/ic_group"
+            android:visibility="gone"
+            app:tint="@color/e3_terracotta" />
     </LinearLayout>
 
     <View

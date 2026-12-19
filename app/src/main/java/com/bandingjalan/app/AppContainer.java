@@ -14,6 +14,7 @@ import com.bandingjalan.app.data.db.BandingJalanDatabase;
 import com.bandingjalan.app.data.repository.CandidateRepository;
 import com.bandingjalan.app.data.repository.HomeRepository;
 import com.bandingjalan.app.data.repository.TripGroupRepository;
+import com.bandingjalan.app.data.sync.CollaborationRepository;
 import com.bandingjalan.app.data.sync.PostgrestRemoteDataSource;
 import com.bandingjalan.app.data.sync.RoomSyncRunner;
 import com.bandingjalan.app.data.sync.SyncClaimer;
@@ -25,6 +26,7 @@ public final class AppContainer {
     public final AuthRepository authRepository;
     public final SyncClaimer syncClaimer;
     @Nullable public final RoomSyncRunner syncRunner;
+    @Nullable public final CollaborationRepository collaborationRepository;
     public final HomeRepository homeRepository;
     public final TripGroupRepository tripGroupRepository;
     public final CandidateRepository candidateRepository;
@@ -43,17 +45,24 @@ public final class AppContainer {
         this.syncClaimer = new SyncClaimer(database);
 
         if (authRepository.isConfigured()) {
+            PostgrestRemoteDataSource.TokenSupplier tokenSupplier = () -> {
+                AuthSession s = authRepository.getCurrentSession();
+                return s != null ? s.accessToken : "";
+            };
             PostgrestRemoteDataSource remote = new PostgrestRemoteDataSource(
                     BuildConfig.SUPABASE_URL,
                     BuildConfig.SUPABASE_ANON_KEY,
-                    () -> {
-                        AuthSession s = authRepository.getCurrentSession();
-                        return s != null ? s.accessToken : "";
-                    }
+                    tokenSupplier
             );
             this.syncRunner = new RoomSyncRunner(appContext, database, remote);
+            this.collaborationRepository = new CollaborationRepository(
+                    BuildConfig.SUPABASE_URL,
+                    BuildConfig.SUPABASE_ANON_KEY,
+                    tokenSupplier
+            );
         } else {
             this.syncRunner = null;
+            this.collaborationRepository = null;
         }
 
         HomeRepository.UserIdSupplier userIdSupplier = () -> {
@@ -97,5 +106,9 @@ public final class AppContainer {
 
     public boolean isDemoConfigured() {
         return !BuildConfig.DEMO_EMAIL.trim().isEmpty() && !BuildConfig.DEMO_PASSWORD.trim().isEmpty();
+    }
+
+    public boolean isGoogleConfigured() {
+        return !BuildConfig.GOOGLE_WEB_CLIENT_ID.trim().isEmpty();
     }
 }
